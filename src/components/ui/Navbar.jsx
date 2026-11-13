@@ -22,6 +22,12 @@ const Navbar = () => {
   const [rplPos, setRplPos] = useState({ top: 0, left: 0 });
   const [isLaporanOpen, setIsLaporanOpen] = useState(false);
 
+  // 🔥 STATE UNTUK DROPDOWN PENGATURAN (PERSIS SEPERTI STRUKTUR RPL)
+  const [isPengaturanOpen, setIsPengaturanOpen] = useState(false);
+  const [isPengaturanAnimating, setIsPengaturanAnimating] = useState(false);
+  const pengaturanRef = useRef(null);
+  const [pengaturanPos, setPengaturanPos] = useState({ top: 0, left: 0 });
+
   const handleProfileClick = () => {
     if (profileRef.current) {
       const rect = profileRef.current.getBoundingClientRect();
@@ -31,11 +37,15 @@ const Navbar = () => {
       });
     }
     
-    // Tutup dropdown RPL jika profil dibuka
+    // Tutup dropdown RPL & Pengaturan jika profil dibuka
     if (isRplOpen) {
       setIsRplAnimating(false);
       setIsRplOpen(false);
       setIsLaporanOpen(false);
+    }
+    if (isPengaturanOpen) {
+      setIsPengaturanAnimating(false);
+      setIsPengaturanOpen(false);
     }
 
     if (isProfileOpen) {
@@ -59,10 +69,14 @@ const Navbar = () => {
       });
     }
 
-    // Tutup profil jika RPL dibuka
+    // Tutup profil & Pengaturan jika RPL dibuka
     if (isProfileOpen) {
       setIsAnimating(false);
       setIsProfileOpen(false);
+    }
+    if (isPengaturanOpen) {
+      setIsPengaturanAnimating(false);
+      setIsPengaturanOpen(false);
     }
 
     if (isRplOpen) {
@@ -72,6 +86,38 @@ const Navbar = () => {
     } else {
       setIsRplOpen(true);
       setTimeout(() => setIsRplAnimating(true), 10);
+    }
+  };
+
+  const handlePengaturanClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (pengaturanRef.current) {
+      const rect = pengaturanRef.current.getBoundingClientRect();
+      setPengaturanPos({
+        top: rect.bottom + 6,
+        left: Math.max(16, rect.left)
+      });
+    }
+
+    // Tutup profil & RPL jika Pengaturan dibuka
+    if (isProfileOpen) {
+      setIsAnimating(false);
+      setIsProfileOpen(false);
+    }
+    if (isRplOpen) {
+      setIsRplAnimating(false);
+      setIsRplOpen(false);
+      setIsLaporanOpen(false);
+    }
+
+    if (isPengaturanOpen) {
+      setIsPengaturanAnimating(false);
+      setTimeout(() => setIsPengaturanOpen(false), 200);
+    } else {
+      setIsPengaturanOpen(true);
+      setTimeout(() => setIsPengaturanAnimating(true), 10);
     }
   };
 
@@ -93,12 +139,28 @@ const Navbar = () => {
           setIsLaporanOpen(false);
         }
       }
+
+      if (pengaturanRef.current && !pengaturanRef.current.contains(event.target)) {
+        const pengaturanElement = document.getElementById('pengaturan-dropdown-portal');
+        if (pengaturanElement && !pengaturanElement.contains(event.target)) {
+          setIsPengaturanAnimating(false);
+          setTimeout(() => setIsPengaturanOpen(false), 200);
+        }
+      }
     }
 
     function handleWindowChange() {
       if (isRplOpen && rplRef.current) {
         const rect = rplRef.current.getBoundingClientRect();
         setRplPos({
+          top: rect.bottom + 6,
+          left: Math.max(16, rect.left)
+        });
+      }
+
+      if (isPengaturanOpen && pengaturanRef.current) {
+        const rect = pengaturanRef.current.getBoundingClientRect();
+        setPengaturanPos({
           top: rect.bottom + 6,
           left: Math.max(16, rect.left)
         });
@@ -114,7 +176,7 @@ const Navbar = () => {
       window.removeEventListener("scroll", handleWindowChange);
       window.removeEventListener("resize", handleWindowChange);
     };
-  }, [isRplOpen]);
+  }, [isRplOpen, isPengaturanOpen]);
 
   const handleLogout = () => {
     logout();
@@ -130,6 +192,9 @@ const Navbar = () => {
     // Halaman Pencarian Pendaftar (/admin/ods_pencarianpendaftar) merupakan bagian dari One Day Service
     if (path === '/admin/one_day_service') {
       return currentPath.startsWith('/admin/one_day_service') || currentPath.startsWith('/admin/ods_pencarianpendaftar');
+    }
+    if (path === '/admin/login_as') {
+      return currentPath.startsWith('/admin/login_as') || currentPath.startsWith('/admin/login-as');
     }
     return currentPath.startsWith(path);
   };
@@ -277,11 +342,34 @@ const Navbar = () => {
             </button>
           </div>
           
-          <div className={getDivClass('/pengaturan')}>
-            <div className="h-[36px] flex items-center gap-1.5">
-              <span>Pengaturan</span> 
-              <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" /></svg>
-            </div>
+          {/* 🔥 PENGATURAN DENGAN DROPDOWN PERSIS SEPERTI STRUKTUR RPL */}
+          <div ref={pengaturanRef} className="relative flex items-center">
+            <button 
+              onClick={handlePengaturanClick} 
+              className={`flex items-center gap-1.5 cursor-pointer outline-none transition-colors ${
+                currentPath.startsWith('/admin/pengaturan') || 
+                currentPath.startsWith('/admin/periode_pendaftaran') || 
+                currentPath.startsWith('/admin/program_studi') || 
+                currentPath.startsWith('/admin/seleksi_pendaftaran') || 
+                currentPath.startsWith('/admin/syarat_seleksi') || 
+                currentPath.startsWith('/admin/jadwal_seleksi') || 
+                currentPath.startsWith('/admin/ukt') || 
+                currentPath.startsWith('/admin/pengaturan_pmb')
+                  ? 'text-white border-b-[2px] border-white pb-1 font-medium'
+                  : 'text-white/95 border-b-[2px] border-transparent hover:text-white pb-1'
+              }`}
+            >
+              <div className="h-[36px] flex flex-col justify-center leading-[1.15] text-left">
+                <span>Pengaturan</span>
+              </div>
+              <svg 
+                className={`w-3.5 h-3.5 text-white/90 transition-transform duration-300 ${isPengaturanOpen ? 'rotate-180' : ''}`} 
+                fill="currentColor" 
+                viewBox="0 0 20 20"
+              >
+                <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+              </svg>
+            </button>
           </div>
           <div className={getDivClass('/seleksi')}>
             <div className="h-[36px] flex items-center gap-1.5">
@@ -308,7 +396,7 @@ const Navbar = () => {
             </div>
           </div>
           
-          <Link to="#" className={`flex items-center ${getLinkClass('/login-as')}`}>
+          <Link to="/admin/login_as" className={`flex items-center ${getLinkClass('/admin/login_as')}`}>
             <div className="h-[36px] flex flex-col justify-center text-right leading-[1.15]">
               <span>Login</span>
               <span>As</span>
@@ -532,6 +620,95 @@ const Navbar = () => {
                 Hasil Penilaian Seleksi RPL
               </Link>
             </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* 🔥 DROPDOWN PENGATURAN (TEMA IJO PURE PERSIS NAVBAR & RPL) */}
+      {isPengaturanOpen && createPortal(
+        <div 
+          id="pengaturan-dropdown-portal"
+          className={`fixed w-[280px] bg-[#047857] text-white rounded-xl shadow-2xl z-[90] overflow-visible origin-top-left transition-all duration-200 ease-out border border-white/20 ${
+            isPengaturanAnimating ? 'opacity-100 scale-100 translate-y-0 visible' : 'opacity-0 scale-95 -translate-y-2 invisible'
+          }`}
+          style={{
+            top: `${pengaturanPos.top}px`,
+            left: `${pengaturanPos.left}px`,
+          }}
+        >
+          {/* Header Judul Kategori */}
+          <div className="px-6 pt-5 pb-3">
+            <h4 className="text-[11px] font-bold text-white/80 uppercase tracking-wider">
+              PENGATURAN
+            </h4>
+          </div>
+
+          <div className="border-t border-white/15 mx-6 mb-1"></div>
+
+          {/* Daftar Menu Items Pengaturan */}
+          <div className="py-1 text-[13.5px]">
+            <Link 
+              to="/admin/pengaturan/periode" 
+              onClick={() => { setIsPengaturanAnimating(false); setTimeout(() => setIsPengaturanOpen(false), 200); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              Periode Pendaftaran
+            </Link>
+
+            <Link 
+              to="/admin/pengaturan/prodi" 
+              onClick={() => { setIsPengaturanAnimating(false); setTimeout(() => setIsPengaturanOpen(false), 200); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              Program Studi
+            </Link>
+
+            <div className="border-t border-white/15 mx-6 my-1"></div>
+
+            <Link 
+              to="/admin/pengaturan/seleksi" 
+              onClick={() => { setIsPengaturanAnimating(false); setTimeout(() => setIsPengaturanOpen(false), 200); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              Seleksi Pendaftaran
+            </Link>
+
+            <Link 
+              to="/admin/pengaturan/syarat" 
+              onClick={() => { setIsPengaturanAnimating(false); setTimeout(() => setIsPengaturanOpen(false), 200); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              Syarat Seleksi
+            </Link>
+
+            <div className="border-t border-white/15 mx-6 my-1"></div>
+
+            <Link 
+              to="/admin/pengaturan/jadwal" 
+              onClick={() => { setIsPengaturanAnimating(false); setTimeout(() => setIsPengaturanOpen(false), 200); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              Jadwal Seleksi
+            </Link>
+
+            <Link 
+              to="/admin/pengaturan/ukt" 
+              onClick={() => { setIsPengaturanAnimating(false); setTimeout(() => setIsPengaturanOpen(false), 200); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              UKT (Uang Kuliah Tunggal)
+            </Link>
+
+            <div className="border-t border-white/15 mx-6 my-1"></div>
+
+            <Link 
+              to="/admin/pengaturan/pmb" 
+              onClick={() => { setIsPengaturanAnimating(false); setTimeout(() => setIsPengaturanOpen(false), 200); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              Pengaturan PMB
+            </Link>
           </div>
         </div>,
         document.body

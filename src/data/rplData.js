@@ -1,59 +1,194 @@
-// Data Master Asesor RPL
+// Data Master Asesor RPL (Sesuai Tampilan Resmi SIAKAD UIKA)
 export const INITIAL_ASESOR_DATA = [
   {
     id: 1,
+    nidn: '0416067004',
+    nama: 'INDAH SRI REDJEKI, S.Pd., M.Pd.',
+    homebase: 'S1 - Pendidikan Bahasa Inggris',
+    dapatLogin: true,
+    noRegistrasi: '',
+    asosiasiProfesi: '',
+    noKeanggotaan: '',
+    jabatanAsosiasi: '',
+    alamatKantorAsosiasi: '',
+    teleponAsosiasi: '',
+    pekerjaan: '',
+    namaInstansi: '',
+    jabatanInstansi: '',
+    bidangKeahlian: '',
+    prodi: 'S1 - Pendidikan Bahasa Inggris',
+    fakultas: 'Fakultas Keguruan Dan Ilmu Pendidikan',
+    noSk: 'SK-ASESOR/UIKA/2026/001',
+    sertifikat: 'BNSP-RPL-2026-001',
+    status: 'Aktif'
+  },
+  {
+    id: 2,
+    nidn: '0424128902',
+    nama: 'Dr. DESTY ANGGIE MUSTIKA, S.H., M.H.',
+    homebase: '',
+    dapatLogin: true,
+    prodi: 'S1 - Ilmu Hukum',
+    fakultas: 'Fakultas Hukum',
+    noSk: 'SK-ASESOR/UIKA/2026/002',
+    sertifikat: 'BNSP-RPL-2026-002',
+    status: 'Aktif'
+  },
+  {
+    id: 3,
+    nidn: '0420029407',
+    nama: 'HOLVA LOVANA SIREGAR, S.Pd., M.Pd.',
+    homebase: '',
+    dapatLogin: true,
+    prodi: 'S1 - Pendidikan Bahasa Inggris',
+    fakultas: 'Fakultas Keguruan Dan Ilmu Pendidikan',
+    noSk: 'SK-ASESOR/UIKA/2026/003',
+    sertifikat: 'BNSP-RPL-2026-003',
+    status: 'Aktif'
+  },
+  {
+    id: 4,
+    nidn: '0408049001',
+    nama: 'ANI SAFITRI, S.Pd., M.Pd.',
+    homebase: '',
+    dapatLogin: true,
+    prodi: 'S1 - Teknologi Pendidikan',
+    fakultas: 'Fakultas Keguruan Dan Ilmu Pendidikan',
+    noSk: 'SK-ASESOR/UIKA/2026/004',
+    sertifikat: 'BNSP-RPL-2026-004',
+    status: 'Aktif'
+  },
+  {
+    id: 5,
+    nidn: '2113097502',
+    nama: 'Dr. ASEP GUNAWAN, M.Ag.',
+    homebase: '',
+    dapatLogin: true,
+    prodi: 'S1 - Pendidikan Agama Islam',
+    fakultas: 'Fakultas Agama Islam',
+    noSk: 'SK-ASESOR/UIKA/2026/005',
+    sertifikat: 'BNSP-RPL-2026-005',
+    status: 'Aktif'
+  },
+  {
+    id: 6,
+    nidn: '2103036601',
+    nama: 'H. IKHWAN HAMDANI, Drs., M.Ag.',
+    homebase: '',
+    dapatLogin: true,
+    prodi: 'S1 - Bimbingan Dan Konseling Pendidikan Islam',
+    fakultas: 'Fakultas Agama Islam',
+    noSk: 'SK-ASESOR/UIKA/2026/006',
+    sertifikat: 'BNSP-RPL-2026-006',
+    status: 'Aktif'
+  },
+  {
+    id: 7,
+    nidn: '1407098901',
+    nama: 'Dr. YENI RAINI, S.Pd., M.Pd.',
+    homebase: '',
+    dapatLogin: true,
+    prodi: 'S1 - Pendidikan Masyarakat',
+    fakultas: 'Fakultas Keguruan Dan Ilmu Pendidikan',
+    noSk: 'SK-ASESOR/UIKA/2026/007',
+    sertifikat: 'BNSP-RPL-2026-007',
+    status: 'Aktif'
+  },
+  {
+    id: 8,
+    nidn: '0431019202',
+    nama: 'RESTY JAYANTI, S.SiT., M.Kes.',
+    homebase: '',
+    dapatLogin: true,
+    prodi: 'S1 - Kesehatan Masyarakat',
+    fakultas: 'Fakultas Ilmu Kesehatan',
+    noSk: 'SK-ASESOR/UIKA/2026/008',
+    sertifikat: 'BNSP-RPL-2026-008',
+    status: 'Aktif'
+  },
+  {
+    id: 9,
+    nidn: '0430068803',
+    nama: 'MOVI RIANA RAHMAWANTI, S.S., M.A.',
+    homebase: '',
+    dapatLogin: true,
+    prodi: 'S1 - Pendidikan Bahasa Inggris',
+    fakultas: 'Fakultas Keguruan Dan Ilmu Pendidikan',
+    noSk: 'SK-ASESOR/UIKA/2026/009',
+    sertifikat: 'BNSP-RPL-2026-009',
+    status: 'Aktif'
+  },
+  {
+    id: 10,
+    nidn: '0430067201',
+    nama: 'Hj. NURUL CHAYATI, Ir., MT.',
+    homebase: '',
+    dapatLogin: true,
+    prodi: 'S1 - Teknik Sipil',
+    fakultas: 'Fakultas Teknik Dan Sains',
+    noSk: 'SK-ASESOR/UIKA/2026/010',
+    sertifikat: 'BNSP-RPL-2026-010',
+    status: 'Aktif'
+  },
+  {
+    id: 11,
     nidn: '0412038501',
     nama: 'Dr. H. Ahmad Fauzi, M.Pd.I.',
+    homebase: '',
+    dapatLogin: true,
     prodi: 'S2 - Pendidikan Agama Islam (S2)',
     fakultas: 'Fakultas Agama Islam',
     noSk: 'SK-ASESOR/UIKA/2025/089',
     sertifikat: 'BNSP-RPL-2024-0012',
-    status: 'Aktif',
-    totalAsesmen: 14
+    status: 'Aktif'
   },
   {
-    id: 2,
+    id: 12,
     nidn: '0425087802',
     nama: 'Dr. Imas Maesaroh, M.Si.',
+    homebase: '',
+    dapatLogin: true,
     prodi: 'S1 - Teknik Informatika',
-    fakultas: 'Fakultas Teknik dan Sains',
+    fakultas: 'Fakultas Teknik Dan Sains',
     noSk: 'SK-ASESOR/UIKA/2025/090',
     sertifikat: 'BNSP-RPL-2024-0045',
-    status: 'Aktif',
-    totalAsesmen: 22
+    status: 'Aktif'
   },
   {
-    id: 3,
+    id: 13,
     nidn: '0415068203',
     nama: 'Prof. Dr. H. Hendri Tanjung, Ph.D.',
+    homebase: '',
+    dapatLogin: true,
     prodi: 'S2 - Ekonomi Syariah (S2)',
     fakultas: 'Sekolah Pascasarjana',
     noSk: 'SK-ASESOR/UIKA/2025/091',
     sertifikat: 'BNSP-RPL-2023-0118',
-    status: 'Aktif',
-    totalAsesmen: 18
+    status: 'Aktif'
   },
   {
-    id: 4,
+    id: 14,
     nidn: '0403118904',
     nama: 'Budi Hartono, M.Kom.',
+    homebase: '',
+    dapatLogin: true,
     prodi: 'S1 - Teknik Informatika',
-    fakultas: 'Fakultas Teknik dan Sains',
+    fakultas: 'Fakultas Teknik Dan Sains',
     noSk: 'SK-ASESOR/UIKA/2025/092',
     sertifikat: 'BNSP-RPL-2025-0008',
-    status: 'Aktif',
-    totalAsesmen: 9
+    status: 'Aktif'
   },
   {
-    id: 5,
+    id: 15,
     nidn: '0418047901',
     nama: 'Dra. Hj. Siti Nurhasanah, M.M.',
+    homebase: '',
+    dapatLogin: true,
     prodi: 'S1 - Manajemen',
-    fakultas: 'Fakultas Ekonomi dan Bisnis',
+    fakultas: 'Fakultas Ekonomi Dan Bisnis',
     noSk: 'SK-ASESOR/UIKA/2024/044',
     sertifikat: 'BNSP-RPL-2023-0092',
-    status: 'Tidak Aktif',
-    totalAsesmen: 31
+    status: 'Aktif'
   }
 ];
 

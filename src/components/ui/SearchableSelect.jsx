@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 
-const SearchableSelect = ({ options, value, onChange, placeholder }) => {
+const SearchableSelect = ({ options, value, onChange, placeholder, disabled = false }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const wrapperRef = useRef(null);
@@ -58,8 +58,12 @@ const SearchableSelect = ({ options, value, onChange, placeholder }) => {
   return (
     <div className="relative w-full" ref={wrapperRef}>
       <div 
-        className="w-full appearance-none border border-gray-400 rounded-sm py-1.5 px-3 text-[13px] text-gray-700 bg-white cursor-pointer flex justify-between items-center"
-        onClick={() => setIsOpen(!isOpen)}
+        className={`w-full appearance-none border border-gray-400 rounded-sm py-1.5 px-3 text-[13px] text-gray-700 bg-white flex justify-between items-center transition-colors ${
+          disabled ? 'cursor-not-allowed opacity-60 bg-gray-50' : 'cursor-pointer hover:border-gray-500'
+        }`}
+        onClick={() => {
+          if (!disabled) setIsOpen(!isOpen);
+        }}
       >
         <span className={`${value ? 'text-gray-700' : 'text-gray-400'} truncate pr-2`}>
           {value ? formatOptionText(value, true) : placeholder}

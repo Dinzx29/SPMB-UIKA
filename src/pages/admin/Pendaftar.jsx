@@ -47,6 +47,16 @@ const Pendaftar = () => {
   const [isResetPassModalOpen, setIsResetPassModalOpen] = useState(false);
   const [isResetPassAnimating, setIsResetPassAnimating] = useState(false);
 
+  // STATE UNTUK MODAL IMPORT PENDAFTAR
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isImportAnimating, setIsImportAnimating] = useState(false);
+  const [importFile, setImportFile] = useState(null);
+  const [importPeriode, setImportPeriode] = useState('-- Semua Periode --');
+  const [importJalur, setImportJalur] = useState('-- Pilih Jalur Pendaftaran --');
+  const [importGelombang, setImportGelombang] = useState('-- Pilih Gelombang --');
+  const [importSistemKuliah, setImportSistemKuliah] = useState('-- Pilih Sistem Kuliah --');
+  const [importPeriodeDaftar, setImportPeriodeDaftar] = useState('-- Pilih Periode Daftar --');
+
   // STATE UNTUK CUSTOM ALERT POPUP (MENGGANTIKAN BROWSER ALERT "localhost:xxxx says")
   const [alertModal, setAlertModal] = useState({
     isOpen: false,
@@ -141,6 +151,32 @@ const Pendaftar = () => {
     setTimeout(() => setIsResetPassModalOpen(false), 300);
   };
 
+  // LOGIKA BUKA/TUTUP MODAL IMPORT PENDAFTAR
+  const openImportModal = () => {
+    setIsImportModalOpen(true);
+    setTimeout(() => setIsImportAnimating(true), 50);
+  };
+
+  const closeImportModal = () => {
+    setIsImportAnimating(false);
+    setTimeout(() => {
+      setIsImportModalOpen(false);
+      setImportFile(null);
+    }, 300);
+  };
+
+  const handleExecuteImport = () => {
+    if (!importFile) {
+      showAlert('Silakan pilih berkas Excel terlebih dahulu!', 'Perhatian', 'warning');
+      return;
+    }
+    const fileName = importFile.name;
+    closeImportModal();
+    setTimeout(() => {
+      showAlert(`Data pendaftar dari file "${fileName}" berhasil di-import ke sistem!`, 'Berhasil', 'success');
+    }, 350);
+  };
+
   const handleProdiChange = (value) => {
     setProdi(value);
     if (value === '-- Semua Unit / Program Studi --' || value === 'Universitas Ibn Khaldun') {
@@ -233,12 +269,12 @@ const Pendaftar = () => {
     { no: 15, status: 'Tidak Memiliki Prodi', jumlah: '', ket: '' },
   ];
 
-  // DUMMY DATA PENDAFTAR (TABEL UTAMA - WARNA DAN DATA PERSIS SEPERTI DI FOTO)
+  // DUMMY DATA PENDAFTAR (TABEL UTAMA)
   const pendaftarData = [
     {
       id: 1,
       inisial: 'UB',
-      warna: 'bg-[#4a3838]',
+      warna: 'bg-stone-700',
       isFoto: false,
       nama: 'UBAIDILLAH',
       kode: '4112560008',
@@ -252,7 +288,7 @@ const Pendaftar = () => {
     {
       id: 2,
       inisial: 'RK',
-      warna: 'bg-[#1b5e52]',
+      warna: 'bg-emerald-800',
       isFoto: false,
       nama: 'RICKA KRISNAWATI',
       kode: '4112560007',
@@ -266,7 +302,7 @@ const Pendaftar = () => {
     {
       id: 3,
       inisial: 'AS',
-      warna: 'bg-[#28442e]',
+      warna: 'bg-teal-800',
       isFoto: false,
       nama: 'AHMAD SOGI',
       kode: '4112560006',
@@ -294,7 +330,7 @@ const Pendaftar = () => {
     {
       id: 5,
       inisial: 'DD',
-      warna: 'bg-[#b91c1c]',
+      warna: 'bg-rose-800',
       isFoto: false,
       nama: 'DIORA DICKY FAURILIO',
       kode: '4112560004',
@@ -308,7 +344,7 @@ const Pendaftar = () => {
     {
       id: 6,
       inisial: 'AI',
-      warna: 'bg-[#1e3a8a]',
+      warna: 'bg-blue-900',
       isFoto: false,
       nama: 'ASEP IRVAN SOPANDI',
       kode: '4112560003',
@@ -321,16 +357,16 @@ const Pendaftar = () => {
     },
   ];
 
-  // Helper Penentu Warna Badge Status sesuai Foto
+  // Helper Penentu Warna Badge Status yang Formal dan Kontras
   const getStatusBadgeStyle = (st) => {
     if (st === 'Belum Finalisasi' || st.includes('Tidak Lulus') || st.includes('Batal')) {
-      return 'bg-[#dd4b39] text-white'; // Merah
+      return 'bg-red-600 text-white'; // Merah formal
     }
     if (st.includes('Lulus') || st.includes('Sudah')) {
-      return 'bg-[#00a65a] text-white'; // Hijau
+      return 'bg-emerald-600 text-white'; // Hijau formal
     }
     // Belum Diterima Prodi, Belum Memiliki NIM, Cadangan, Rekomendasi
-    return 'bg-[#f39c12] text-white'; // Oranye / Kuning Tua
+    return 'bg-amber-600 text-white'; // Amber/Oranye formal
   };
 
   const filteredData = pendaftarData.filter((item) => {
@@ -362,39 +398,40 @@ const Pendaftar = () => {
   });
 
   return (
-    <div className="relative flex flex-col gap-5 w-full font-sans bg-[#f5f6f8] p-5 min-h-screen">
+    <div className="relative flex flex-col gap-5 w-full font-sans bg-[#f8fafc] p-4 sm:p-6 min-h-screen text-slate-800">
 
       <div className="max-w-[1700px] w-full mx-auto flex flex-col gap-5">
 
         {/* HEADER & BREADCRUMB */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
           <div>
-            <div className="flex items-center gap-1.5 text-[13px] text-gray-500 mb-2">
-              <svg className="w-4 h-4 cursor-pointer text-gray-600 hover:text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="flex items-center gap-1.5 text-[13px] text-gray-600 mb-2">
+              <svg className="w-4 h-4 cursor-pointer" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
               <span className="text-gray-400">›</span>
-              <span className="text-gray-600">Pendaftar</span>
+              <span className="hover:text-emerald-600 transition-colors font-medium">Pendaftar</span>
             </div>
             <div className="flex items-baseline gap-3">
-              <h2 className="text-[26px] font-bold text-[#1e293b] tracking-tight">Pendaftar</h2>
-              <span className="text-[16px] text-gray-400 font-light">Daftar Biodata Pendaftar</span>
+              <h2 className="text-[26px] font-bold text-gray-900">Pendaftar</h2>
+              <span className="text-[16px] text-gray-400 font-thin">Daftar Biodata Pendaftar</span>
             </div>
           </div>
         </div>
 
-        {/* KOTAK FILTER (BORDER TOP ORANYE) */}
-        <div className="w-full bg-white border-t-[3px] border-t-[#f59e0b] rounded-sm p-5 shadow-sm relative z-20">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-3.5">
+        {/* KOTAK FILTER (KONSISTEN PERSIS SEPERTI DI DASHBOARD) */}
+        <div className="w-full bg-white border-t-2 border-t-[#f59e0b] rounded-md p-5 shadow-sm relative z-20">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
 
             {/* Kolom Kiri */}
-            <div className="space-y-3.5">
+            <div className="space-y-3">
               <div className="flex items-center gap-3 relative z-50">
                 <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Periode</label>
                 <div className="relative w-full max-w-[360px]">
                   <SearchableSelect options={periodeOptions} value={periode} onChange={setPeriode} placeholder="Pilih Periode..." />
                 </div>
               </div>
+
               <div className="flex items-center gap-3 relative z-40">
                 <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Gelombang</label>
                 <div className="relative w-full max-w-[360px]">
@@ -409,49 +446,30 @@ const Pendaftar = () => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 relative z-20" ref={pilihanRef}>
+              <div className="flex items-center gap-3 relative z-20">
                 <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Pilihan</label>
-                <div
-                  className={`relative w-full max-w-[360px] transition-all duration-200 
-                    ${isPilihanDisabled ? 'cursor-not-allowed opacity-60 bg-gray-50 pointer-events-auto' : ''}`}
-                  title={isPilihanDisabled ? "Pilih Fakultas atau Program Studi terlebih dahulu" : ""}
-                >
-                  <div className={isPilihanDisabled ? 'pointer-events-none' : ''}>
-                    <button
-                      onClick={() => setIsPilihanOpen(!isPilihanOpen)}
-                      className="flex items-center justify-between w-full h-[34px] border border-gray-300 rounded-sm py-1.5 px-3 text-[13px] text-gray-700 outline-none bg-white hover:border-gray-400 focus:border-[#f59e0b]"
-                    >
-                      <span className="truncate">{pilihan}</span>
-                      <svg className="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
-                    </button>
-                    {isPilihanOpen && (
-                      <div className="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-sm shadow-lg py-1">
-                        {pilihanOptions.map((opt, idx) => (
-                          <button
-                            key={idx}
-                            onClick={() => { setPilihan(opt); setIsPilihanOpen(false); }}
-                            className={`flex items-center w-full text-left px-4 py-2 text-[13px] transition-colors ${pilihan === opt ? 'bg-[#3b82f6] text-white' : 'text-gray-700 hover:bg-gray-100'
-                              }`}
-                          >
-                            <span className="w-5 shrink-0">{pilihan === opt && '✓'}</span>{opt}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                <div className="relative w-full max-w-[360px]">
+                  <SearchableSelect
+                    options={pilihanOptions}
+                    value={pilihan}
+                    onChange={setPilihan}
+                    placeholder="Pilih Pilihan..."
+                    disabled={isPilihanDisabled}
+                  />
                 </div>
               </div>
             </div>
 
             {/* Kolom Kanan */}
-            <div className="space-y-3.5">
-              <div className="flex items-center gap-3 relative z-10">
+            <div className="space-y-3">
+              <div className="flex items-center gap-3 relative z-20">
                 <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Jalur Pendaftaran</label>
                 <div className="relative w-full max-w-[360px]">
                   <SearchableSelect options={jalurOptions} value={jalur} onChange={setJalur} placeholder="Pilih Jalur..." />
                 </div>
               </div>
-              <div className="flex items-center gap-3 relative z-0">
+
+              <div className="flex items-center gap-3 relative z-10">
                 <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Sistem Kuliah</label>
                 <div className="relative w-full max-w-[360px]">
                   <SearchableSelect options={sistemKuliahOptions} value={sistemKuliah} onChange={setSistemKuliah} placeholder="Pilih Sistem Kuliah..." />
@@ -461,53 +479,54 @@ const Pendaftar = () => {
               <div className="flex items-center gap-3 relative z-0" ref={statusRef}>
                 <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Status Pendaftar</label>
                 <div className="relative w-full max-w-[360px]">
-                  <button
+                  <div
+                    className="w-full appearance-none border border-gray-400 rounded-sm py-1.5 px-3 text-[13px] text-gray-700 bg-white cursor-pointer flex justify-between items-center transition-colors hover:border-gray-500 h-[34px]"
                     onClick={() => setIsStatusOpen(!isStatusOpen)}
-                    className="flex items-center justify-between w-full h-[34px] border border-gray-300 rounded-sm py-1.5 px-3 text-[13px] text-gray-700 outline-none bg-white hover:border-gray-400 focus:border-[#f59e0b]"
                   >
-                    <div className="flex flex-wrap gap-1.5 overflow-hidden">
-                      {statusPendaftar.length > 0 ? (
-                        statusPendaftar.map((val, idx) => (
-                          <span key={idx} className="flex items-center gap-1.5 bg-white border border-gray-300 text-gray-700 px-1.5 py-0.2 rounded text-[12px] shadow-xs">
-                            {val}
-                            <svg onClick={(e) => handleRemoveStatusChip(e, val)} className="w-3 h-3 cursor-pointer text-gray-500 hover:text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
-                          </span>
-                        ))
-                      ) : (
-                        <span className="text-gray-500 text-[13px]">-- Semua Status Pendaftar --</span>
-                      )}
-                    </div>
-                    <svg className="w-3.5 h-3.5 text-gray-400 shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
-                  </button>
+                    <span className={`${statusPendaftar.length > 0 ? 'text-gray-700 font-medium' : 'text-gray-400'} truncate pr-2`}>
+                      {statusPendaftar.length === 0
+                        ? '-- Semua Status Pendaftar --'
+                        : statusPendaftar.length === 1
+                        ? statusPendaftar[0]
+                        : `${statusPendaftar.length} Status Dipilih (${statusPendaftar.join(', ')})`}
+                    </span>
+                    <svg className={`w-3.5 h-3.5 text-gray-600 transition-transform shrink-0 ${isStatusOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
 
                   {isStatusOpen && (
-                    <div className="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-sm shadow-lg py-1 max-h-[300px] overflow-y-auto">
-                      <button
+                    <div className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-sm shadow-xl max-h-60 overflow-y-auto py-1">
+                      <div
                         onClick={() => { setStatusPendaftar([]); setIsStatusOpen(false); }}
-                        className={`flex items-center w-full text-left px-4 py-2 text-[13px] transition-colors ${statusPendaftar.length === 0 ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+                        className={`px-3 py-2 text-[13px] cursor-pointer hover:bg-blue-50 flex items-center justify-between ${
+                          statusPendaftar.length === 0 ? 'bg-blue-100 font-semibold text-blue-900' : 'text-gray-700'
+                        }`}
                       >
-                        <span className="w-5 shrink-0">{statusPendaftar.length === 0 && '✓'}</span>
-                        -- Semua Status Pendaftar --
-                      </button>
+                        <span>-- Semua Status Pendaftar --</span>
+                        {statusPendaftar.length === 0 && <span className="text-blue-600 font-bold">✓</span>}
+                      </div>
 
                       {statusPendaftarGroups.map((item, idx) => {
                         if (item.isGroupHeader) {
                           return (
-                            <div key={idx} className="px-4 py-1 mt-1 text-[12px] font-bold text-gray-500 bg-gray-100 border-y border-gray-200">
+                            <div key={idx} className="px-3 py-1.5 text-[11px] font-bold text-gray-500 uppercase tracking-wider bg-gray-100 border-y border-gray-200">
                               {item.label}
                             </div>
                           );
                         }
                         const isSelected = statusPendaftar.includes(item.value);
                         return (
-                          <button
+                          <div
                             key={idx}
                             onClick={() => handleStatusSelect(item.value)}
-                            className={`flex items-center w-full text-left px-4 py-2 text-[13px] transition-colors ${isSelected ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+                            className={`px-3 py-2 text-[13px] cursor-pointer hover:bg-blue-50 flex items-center justify-between ${
+                              isSelected ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700'
+                            }`}
                           >
-                            <span className="w-5 shrink-0">{isSelected && '✓'}</span>
-                            {item.label}
-                          </button>
+                            <span>{item.label}</span>
+                            {isSelected && <span className="text-blue-600 font-bold">✓</span>}
+                          </div>
                         );
                       })}
                     </div>
@@ -520,39 +539,49 @@ const Pendaftar = () => {
           </div>
         </div>
 
-        {/* TABEL PENDAFTAR (BORDER TOP HIJAU) */}
-        <div className="w-full bg-white rounded-sm shadow-sm border-t-[3px] border-t-[#00a65a] p-4 relative z-10">
+        {/* TABEL PENDAFTAR (FORMAL CARD DENGAN ACCENT TOP HIJAU UIKA) */}
+        <div className="w-full bg-white border border-slate-200/90 border-t-4 border-t-emerald-600 rounded-lg p-5 shadow-xs relative z-10 transition-all">
 
-          {/* TOOLBAR ATAS (PERSIS SEPERTI DI FOTO) */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
+          {/* TOOLBAR ATAS: FILTER SEARCH & BUTTONS */}
+          <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3.5 mb-5 pb-4 border-b border-slate-100">
 
             {/* Bagian Kiri: Dropdown Filter Kategori & Search Input Terpadu */}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
 
-              <select
-                value={toolbarFilterValue}
-                onChange={(e) => setToolbarFilterValue(e.target.value)}
-                className="border border-gray-300 rounded-sm h-[34px] px-3 text-[13px] outline-none bg-white min-w-[180px] text-gray-700 cursor-pointer shadow-xs hover:border-gray-400 focus:border-emerald-500"
-              >
-                {toolbarFilterOptions.map((opt, idx) => (
-                  <option key={idx} value={opt}>{opt}</option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  value={toolbarFilterValue}
+                  onChange={(e) => setToolbarFilterValue(e.target.value)}
+                  className="appearance-none border border-slate-300 rounded-md h-[36px] pl-3 pr-8 text-[13px] font-medium outline-none bg-white min-w-[190px] text-slate-700 cursor-pointer shadow-2xs hover:border-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                >
+                  {toolbarFilterOptions.map((opt, idx) => (
+                    <option key={idx} value={opt}>{opt}</option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-500">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
+                </div>
+              </div>
 
-              {/* Input Group Pencarian Terpadu dengan Tombol Hijau & Biru Tua */}
-              <div className="flex items-center h-[34px] rounded-sm border border-gray-300 bg-white overflow-hidden shadow-xs focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500 transition-all">
+              {/* Input Group Pencarian Terpadu dengan Tombol Cari & Reset */}
+              <div className="flex items-center h-[36px] rounded-md border border-slate-300 bg-white overflow-hidden shadow-2xs focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all">
+                <div className="pl-3 text-slate-400">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </div>
                 <input
                   type="text"
-                  placeholder="Cari Pendaftar"
+                  placeholder="Ketik kata kunci pencarian..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-full pl-3 pr-2 text-[13px] outline-none w-[220px] sm:w-[260px] text-gray-700 bg-transparent placeholder-gray-400"
+                  className="h-full pl-2.5 pr-3 text-[13px] outline-none w-[200px] sm:w-[260px] text-slate-700 bg-transparent placeholder-slate-400"
                 />
-                <div className="flex items-center h-full border-l border-gray-300 shrink-0">
+                <div className="flex items-center h-full border-l border-slate-200 shrink-0">
                   <button
                     type="button"
-                    title="Cari"
-                    className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 h-full flex items-center justify-center transition-colors cursor-pointer"
+                    title="Cari Data"
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 h-full flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -562,10 +591,10 @@ const Pendaftar = () => {
                     type="button"
                     title="Reset Pencarian"
                     onClick={() => { setSearchQuery(''); setToolbarFilterValue('-- Semua --'); }}
-                    className="bg-[#286090] hover:bg-[#204d74] text-white px-3.5 h-full flex items-center justify-center transition-colors cursor-pointer"
+                    className="bg-[#0f3b66] hover:bg-[#0a2745] text-white px-3.5 h-full flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
                   </button>
                 </div>
@@ -577,19 +606,19 @@ const Pendaftar = () => {
             <div className="flex flex-wrap items-center gap-2">
 
               {/* Tombol Tambah (Hijau) */}
-              <button 
+              <button
                 onClick={() => navigate('/admin/data_pendaftar')}
-                className="flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 h-[34px] rounded-sm text-[13px] font-medium transition-colors shadow-xs cursor-pointer"
+                className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 h-[36px] rounded-md text-[13px] font-semibold transition-all shadow-2xs hover:shadow-xs active:scale-[0.98] cursor-pointer"
               >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M12 4v16m8-8H4" />
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
                 </svg>
                 Tambah
               </button>
 
               {/* Tombol Hapus (Merah) */}
-              <button className="flex items-center gap-1.5 bg-[#dd4b39] hover:bg-[#c23321] text-white px-3.5 h-[34px] rounded-sm text-[13px] font-medium transition-colors shadow-xs">
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <button className="flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white px-3.5 h-[36px] rounded-md text-[13px] font-semibold transition-all shadow-2xs hover:shadow-xs active:scale-[0.98]">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                 </svg>
                 Hapus
@@ -599,26 +628,32 @@ const Pendaftar = () => {
               <div className="relative" ref={aksiRef}>
                 <button
                   onClick={() => setIsAksiOpen(!isAksiOpen)}
-                  className="flex items-center gap-1.5 bg-[#f39c12] hover:bg-[#e08e0b] text-white px-3.5 h-[34px] rounded-sm text-[13px] font-medium transition-colors shadow-xs"
+                  className="flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white px-3.5 h-[36px] rounded-md text-[13px] font-semibold transition-all shadow-2xs hover:shadow-xs active:scale-[0.98]"
                 >
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
                   Aksi
-                  <svg className="w-3 h-3 ml-0.5" fill="currentColor" viewBox="0 0 20 20">
+                  <svg className="w-3.5 h-3.5 ml-0.5 opacity-80" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
                   </svg>
                 </button>
 
                 {isAksiOpen && (
-                  <div className="absolute z-50 mt-1 right-0 w-[250px] bg-white border border-gray-200 rounded-md shadow-lg py-1">
-                    <button onClick={() => { openReviewModal(); setIsAksiOpen(false); }} className="block w-full text-left px-4 py-2 text-[14px] text-gray-700 hover:bg-gray-100">Review Data Pendaftar</button>
-                    <button onClick={() => { openKipModal(); setIsAksiOpen(false); }} className="block w-full text-left px-4 py-2 text-[14px] text-gray-700 hover:bg-gray-100">Set KIP Kuliah</button>
-                    <button onClick={() => { openFinalisasiModal(); setIsAksiOpen(false); }} className="block w-full text-left px-4 py-2 text-[14px] text-gray-700 hover:bg-gray-100">Set Finalisasi</button>
-                    <button onClick={() => { openUpdateModal(); setIsAksiOpen(false); }} className="block w-full text-left px-4 py-2 text-[14px] text-gray-700 hover:bg-gray-100">Update Data Pendaftar</button>
-                    <button onClick={() => { openResetPassModal(); setIsAksiOpen(false); }} className="block w-full text-left px-4 py-2 text-[14px] text-gray-700 hover:bg-gray-100">Reset Password Pendaftar</button>
-                    <button onClick={() => { showAlert('Fitur Import Data siap digunakan!', 'Informasi', 'info'); setIsAksiOpen(false); }} className="block w-full text-left px-4 py-2 text-[14px] text-gray-700 hover:bg-gray-100">Import</button>
+                  <div className="absolute z-50 mt-1.5 right-0 w-[240px] bg-white border border-slate-200 rounded-lg shadow-xl py-1.5 divide-y divide-slate-100">
+                    <div className="py-1">
+                      <button onClick={() => { openReviewModal(); setIsAksiOpen(false); }} className="w-full text-left px-4 py-2 text-[13px] text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">Review Data Pendaftar</button>
+                      <button onClick={() => { openKipModal(); setIsAksiOpen(false); }} className="w-full text-left px-4 py-2 text-[13px] text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">Set KIP Kuliah</button>
+                      <button onClick={() => { openFinalisasiModal(); setIsAksiOpen(false); }} className="w-full text-left px-4 py-2 text-[13px] text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">Set Finalisasi</button>
+                    </div>
+                    <div className="py-1">
+                      <button onClick={() => { openUpdateModal(); setIsAksiOpen(false); }} className="w-full text-left px-4 py-2 text-[13px] text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">Update Data Pendaftar</button>
+                      <button onClick={() => { openResetPassModal(); setIsAksiOpen(false); }} className="w-full text-left px-4 py-2 text-[13px] text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">Reset Password Pendaftar</button>
+                    </div>
+                    <div className="py-1">
+                      <button onClick={() => { openImportModal(); setIsAksiOpen(false); }} className="w-full text-left px-4 py-2 text-[13px] text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">Import</button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -626,7 +661,7 @@ const Pendaftar = () => {
               {/* Tombol Leads Maukuliah (Biru Cyan) */}
               <button
                 onClick={() => navigate('/admin/list_leads')}
-                className="flex items-center gap-1.5 bg-[#00c0ef] hover:bg-[#00acd6] text-white px-3.5 h-[34px] rounded-sm text-[13px] font-medium transition-colors shadow-xs"
+                className="flex items-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white px-3.5 h-[36px] rounded-md text-[13px] font-semibold transition-all shadow-2xs hover:shadow-xs active:scale-[0.98]"
               >
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" />
@@ -636,59 +671,59 @@ const Pendaftar = () => {
             </div>
           </div>
 
-          {/* TABEL DATA PENDAFTAR (WARNA & TATA LETAK PERSIS SEPERTI DI FOTO) */}
-          <div className="overflow-x-auto border border-[#cbd5e1] rounded-sm">
-            <table className="w-full text-left text-[13px] text-gray-700 border-collapse min-w-[1000px]">
+          {/* TABEL DATA PENDAFTAR ELEGAN & FORMAL */}
+          <div className="overflow-x-auto border border-slate-200 rounded-md shadow-2xs">
+            <table className="w-full text-left text-[13px] text-slate-700 border-collapse min-w-[1000px]">
               <thead>
-                <tr className="bg-[#004b87] text-white">
-                  <th className="px-3 py-3 font-semibold border-r border-[#005a9c] w-[4%] text-center">
-                    <div className="w-4 h-4 bg-white/20 border-2 border-white rounded-[2px] mx-auto cursor-pointer"></div>
+                <tr className="bg-[#0f3b66] text-white">
+                  <th className="px-3 py-3.5 font-semibold border-r border-[#1a4e80] w-[4%] text-center">
+                    <input type="checkbox" className="w-4 h-4 cursor-pointer accent-blue-600 rounded" />
                   </th>
-                  <th className="px-3 py-3 font-semibold border-r border-[#005a9c] w-[9%] text-center">
+                  <th className="px-3 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-[#1a4e80] w-[9%] text-center">
                     Foto<br />Pendaftar
                   </th>
-                  <th className="px-3 py-3 font-semibold border-r border-[#005a9c] w-[17%] text-center">
-                    Nama & Kode<br />Pendaftar
+                  <th className="px-4 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-[#1a4e80] w-[18%] text-left">
+                    Nama & Kode Pendaftar
                   </th>
-                  <th className="px-3 py-3 font-semibold border-r border-[#005a9c] w-[17%] text-center">
+                  <th className="px-4 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-[#1a4e80] w-[18%] text-left">
                     Jalur Pendaftaran
                   </th>
-                  <th className="px-3 py-3 font-semibold border-r border-[#005a9c] w-[18%] text-center">
+                  <th className="px-4 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-[#1a4e80] w-[18%] text-left">
                     Program Studi
                   </th>
-                  <th className="px-3 py-3 font-semibold border-r border-[#005a9c] w-[13%] text-center">
+                  <th className="px-3 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-[#1a4e80] w-[13%] text-center">
                     Status<br />Pendaftar
                   </th>
-                  <th className="px-3 py-3 font-semibold border-r border-[#005a9c] w-[14%] text-center">
+                  <th className="px-4 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-[#1a4e80] w-[14%] text-left">
                     Kontak
                   </th>
-                  <th className="px-3 py-3 font-semibold text-center w-[8%]">
+                  <th className="px-3 py-3.5 font-semibold text-xs tracking-wider uppercase text-center w-[8%]">
                     Aksi
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-200/80">
                 {filteredData.length > 0 ? (
                   filteredData.map((item, index) => (
                     <tr
                       key={item.id}
-                      className={`border-b border-[#e5e7eb] transition-colors ${index % 2 === 0 ? 'bg-white hover:bg-[#f1f5f9]' : 'bg-[#f9fafc] hover:bg-[#f1f5f9]'
+                      className={`transition-colors ${index % 2 === 0 ? 'bg-white hover:bg-slate-50/80' : 'bg-[#fafbfc] hover:bg-slate-50/80'
                         }`}
                     >
                       {/* Checkbox */}
-                      <td className="px-3 py-3.5 text-center border-r border-[#e5e7eb] align-top">
-                        <input type="checkbox" className="w-4 h-4 cursor-pointer border-gray-300 rounded-sm" />
+                      <td className="px-3 py-3.5 text-center border-r border-slate-200/70 align-top">
+                        <input type="checkbox" className="w-4 h-4 cursor-pointer accent-blue-600 rounded mt-1" />
                       </td>
 
                       {/* Foto / Inisial */}
-                      <td className="px-3 py-3.5 border-r border-[#e5e7eb] align-top">
+                      <td className="px-3 py-3.5 border-r border-slate-200/70 align-top">
                         <div className="flex justify-center items-center">
                           {item.isFoto ? (
-                            <div className="w-[58px] h-[58px] bg-gray-200 flex items-center justify-center overflow-hidden rounded-sm border border-gray-300">
-                              <span className="text-gray-400 text-[9px] text-center font-bold leading-tight uppercase">FOTO<br />PENDAFTAR</span>
+                            <div className="w-[52px] h-[52px] bg-slate-100 flex items-center justify-center overflow-hidden rounded-md border border-slate-200 shadow-2xs">
+                              <span className="text-slate-400 text-[9px] text-center font-bold leading-tight uppercase tracking-tight">FOTO<br />PENDAFTAR</span>
                             </div>
                           ) : (
-                            <div className={`w-[58px] h-[58px] ${item.warna} text-white flex items-center justify-center rounded-sm font-bold text-2xl tracking-tight shadow-xs`}>
+                            <div className={`w-[52px] h-[52px] ${item.warna} text-white flex items-center justify-center rounded-md font-bold text-xl tracking-tight shadow-2xs border border-white/20`}>
                               {item.inisial}
                             </div>
                           )}
@@ -696,40 +731,48 @@ const Pendaftar = () => {
                       </td>
 
                       {/* Nama & Kode */}
-                      <td className="px-3 py-3.5 border-r border-[#e5e7eb] align-top">
-                        <p className="text-[#0073b7] hover:underline font-bold text-[13.5px] leading-tight mb-1 cursor-pointer tracking-tight uppercase">
+                      <td className="px-4 py-3.5 border-r border-slate-200/70 align-top">
+                        <button
+                          type="button"
+                          onClick={() => navigate('/admin/data_pendaftar')}
+                          className="text-[#0f3b66] hover:text-blue-700 hover:underline font-bold text-[13.5px] leading-tight mb-1 text-left tracking-tight uppercase transition-colors"
+                        >
                           {item.nama}
-                        </p>
-                        <p className="text-gray-700 text-[12.5px] font-normal">{item.kode}</p>
+                        </button>
+                        <div>
+                          <span className="font-mono text-slate-500 text-[11.5px] bg-slate-100 px-2 py-0.5 rounded border border-slate-200/70 inline-block">
+                            {item.kode}
+                          </span>
+                        </div>
                       </td>
 
                       {/* Jalur Pendaftaran */}
-                      <td className="px-3 py-3.5 border-r border-[#e5e7eb] align-top">
-                        <p className="font-bold text-gray-900 text-[13px] leading-tight mb-1">{item.jalur}</p>
-                        <p className="text-gray-700 text-[12.5px] leading-snug">{item.ketJalur}</p>
+                      <td className="px-4 py-3.5 border-r border-slate-200/70 align-top">
+                        <p className="font-bold text-slate-900 text-[13px] leading-snug mb-1">{item.jalur}</p>
+                        <p className="text-slate-600 text-[12px] leading-relaxed">{item.ketJalur}</p>
                       </td>
 
                       {/* Program Studi dengan Nomor Lingkaran Hitam */}
-                      <td className="px-3 py-3.5 border-r border-[#e5e7eb] align-top">
+                      <td className="px-4 py-3.5 border-r border-slate-200/70 align-top">
                         <div className="flex flex-col gap-1.5">
                           {item.prodi.map((prd, i) => (
                             <div key={i} className="flex items-start gap-1.5">
-                              <span className="bg-[#4b5563] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5">
+                              <span className="bg-slate-700 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                                 {i + 1}
                               </span>
-                              <span className="text-gray-900 text-[13px] leading-tight">{prd}</span>
+                              <span className="text-slate-900 text-[12.5px] font-medium leading-tight">{prd}</span>
                             </div>
                           ))}
                         </div>
                       </td>
 
-                      {/* Status Pendaftar (Badge Warna Persis di Foto) */}
-                      <td className="px-3 py-3.5 text-center border-r border-[#e5e7eb] align-top">
-                        <div className="flex flex-col items-center gap-1">
+                      {/* Status Pendaftar (Badge Warna Formal) */}
+                      <td className="px-3 py-3.5 text-center border-r border-slate-200/70 align-top">
+                        <div className="flex flex-col items-center gap-1.5">
                           {item.status.map((st, idx) => (
                             <span
                               key={idx}
-                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-sm w-full max-w-[135px] text-center shadow-xs ${getStatusBadgeStyle(st)}`}
+                              className={`text-[11px] font-semibold px-2.5 py-1 rounded-md w-full max-w-[135px] text-center shadow-2xs tracking-tight ${getStatusBadgeStyle(st)}`}
                             >
                               {st}
                             </span>
@@ -738,21 +781,21 @@ const Pendaftar = () => {
                       </td>
 
                       {/* Kontak (Ikon Email & Telepon Biru) */}
-                      <td className="px-3 py-3.5 border-r border-[#e5e7eb] align-top">
-                        <div className="flex flex-col gap-1.5 text-[13px]">
-                          <a href={`mailto:${item.email}`} className="flex items-center gap-1.5 text-[#0073b7] hover:underline">
-                            <svg className="w-3.5 h-3.5 shrink-0 text-[#0073b7]" fill="currentColor" viewBox="0 0 20 20">
+                      <td className="px-4 py-3.5 border-r border-slate-200/70 align-top">
+                        <div className="flex flex-col gap-1.5 text-[12.5px]">
+                          <a href={`mailto:${item.email}`} className="flex items-center gap-1.5 text-blue-700 hover:text-blue-900 hover:underline transition-colors">
+                            <svg className="w-3.5 h-3.5 shrink-0 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
                               <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
                               <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
                             </svg>
                             <span className="truncate">{item.email}</span>
                           </a>
                           {item.telepon && (
-                            <a href={`tel:${item.telepon}`} className="flex items-center gap-1.5 text-[#0073b7] hover:underline">
-                              <svg className="w-3.5 h-3.5 shrink-0 text-[#0073b7]" fill="currentColor" viewBox="0 0 20 20">
+                            <a href={`tel:${item.telepon}`} className="flex items-center gap-1.5 text-slate-700 hover:text-blue-800 hover:underline transition-colors">
+                              <svg className="w-3.5 h-3.5 shrink-0 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 4V3z" />
                               </svg>
-                              <span>{item.telepon}</span>
+                              <span className="font-mono text-xs">{item.telepon}</span>
                             </a>
                           )}
                         </div>
@@ -760,11 +803,11 @@ const Pendaftar = () => {
 
                       {/* Aksi (Tombol Mata Cyan & Tombol Tempat Sampah Merah) */}
                       <td className="px-3 py-3.5 text-center align-top">
-                        <div className="flex justify-center items-center gap-1">
+                        <div className="flex justify-center items-center gap-1.5">
                           <button
                             title="Detail Pendaftar"
                             onClick={() => navigate('/admin/data_pendaftar')}
-                            className="bg-[#00c0ef] hover:bg-[#00acd6] text-white p-1.5 rounded-sm transition-colors shadow-xs cursor-pointer"
+                            className="bg-sky-600 hover:bg-sky-700 text-white p-2 rounded-md transition-all shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer"
                           >
                             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -773,7 +816,7 @@ const Pendaftar = () => {
                           </button>
                           <button
                             title="Hapus Pendaftar"
-                            className="bg-[#dd4b39] hover:bg-[#c23321] text-white p-1.5 rounded-sm transition-colors shadow-xs"
+                            className="bg-rose-600 hover:bg-rose-700 text-white p-2 rounded-md transition-all shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer"
                           >
                             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -785,8 +828,14 @@ const Pendaftar = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="8" className="px-4 py-8 text-center text-gray-500 bg-white border-b border-gray-200">
-                      Tidak ada data pendaftar yang cocok dengan pencarian.
+                    <td colSpan="8" className="px-4 py-12 text-center text-slate-500 bg-white">
+                      <div className="flex flex-col items-center justify-center gap-2">
+                        <svg className="w-10 h-10 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <p className="text-sm font-medium text-slate-600">Tidak ada data pendaftar yang cocok dengan pencarian.</p>
+                        <p className="text-xs text-slate-400">Silakan ubah filter atau kata kunci pencarian Anda.</p>
+                      </div>
                     </td>
                   </tr>
                 )}
@@ -794,36 +843,35 @@ const Pendaftar = () => {
             </table>
           </div>
 
-          {/* PAGINATION BAWAH TABEL */}
+          {/* PAGINATION BAWAH TABEL FORMAL */}
           {filteredData.length > 0 && (
-            <div className="flex flex-col md:flex-row justify-between items-center mt-4 gap-4">
+            <div className="flex flex-col sm:flex-row justify-between items-center mt-5 pt-3 border-t border-slate-100 gap-3.5">
 
-              <div className="w-full md:w-auto bg-[#f8fafc] border border-gray-100 rounded-sm px-4 py-2">
-                <span className="text-[13px] text-gray-700">
-                  Hal 1/508 (<span className="text-[#0f3b66] font-semibold">5.078 data</span>, 0.296 detik)
-                </span>
+              <div className="text-xs text-slate-600 font-medium">
+                Menampilkan <span className="font-semibold text-slate-900">1 - {filteredData.length}</span> dari{' '}
+                <span className="font-semibold text-[#0f3b66]">5.078 data</span>{' '}
+                <span className="text-slate-400">(0.296 detik)</span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4">
-
-                <select className="border border-gray-300 rounded-sm py-1.5 px-3 text-[13px] outline-none bg-white cursor-pointer hover:border-gray-400">
+              <div className="flex flex-wrap items-center gap-3">
+                <select className="border border-slate-300 rounded-md py-1.5 px-2.5 text-xs font-medium outline-none bg-white text-slate-700 cursor-pointer hover:border-slate-400 focus:ring-1 focus:ring-blue-500">
                   <option value="10">10 baris</option>
                   <option value="25">25 baris</option>
                   <option value="50">50 baris</option>
                   <option value="100">100 baris</option>
                 </select>
 
-                <div className="flex items-center">
-                  <button className="px-3 py-1.5 border border-gray-300 bg-white text-gray-500 hover:bg-gray-50 rounded-l-sm text-[13px] disabled:opacity-50">«</button>
-                  <button className="px-3 py-1.5 border-t border-b border-gray-300 bg-white text-gray-500 hover:bg-gray-50 text-[13px]">‹</button>
+                <div className="inline-flex rounded-md shadow-2xs">
+                  <button className="px-2.5 py-1.5 border border-slate-300 bg-white text-slate-500 hover:bg-slate-50 rounded-l-md text-xs font-semibold">«</button>
+                  <button className="px-2.5 py-1.5 border-t border-b border-r border-slate-300 bg-white text-slate-500 hover:bg-slate-50 text-xs font-semibold">‹</button>
 
-                  <button className="px-3 py-1.5 border-t border-b border-gray-300 bg-[#1e40af] text-white font-medium text-[13px]">1</button>
-                  <button className="px-3 py-1.5 border-t border-b border-gray-300 bg-white text-gray-700 hover:bg-gray-50 text-[13px]">2</button>
-                  <button className="px-3 py-1.5 border-t border-b border-gray-300 bg-white text-gray-700 hover:bg-gray-50 text-[13px]">3</button>
-                  <button className="px-3 py-1.5 border-t border-b border-gray-300 bg-white text-gray-700 hover:bg-gray-50 text-[13px]">4</button>
+                  <button className="px-3 py-1.5 border-t border-b border-r border-[#0f3b66] bg-[#0f3b66] text-white font-semibold text-xs">1</button>
+                  <button className="px-3 py-1.5 border-t border-b border-r border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">2</button>
+                  <button className="px-3 py-1.5 border-t border-b border-r border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">3</button>
+                  <button className="px-3 py-1.5 border-t border-b border-r border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">4</button>
 
-                  <button className="px-3 py-1.5 border-t border-b border-gray-300 bg-white text-gray-500 hover:bg-gray-50 text-[13px]">›</button>
-                  <button className="px-3 py-1.5 border border-gray-300 bg-white text-gray-500 hover:bg-gray-50 rounded-r-sm text-[13px] disabled:opacity-50">»</button>
+                  <button className="px-2.5 py-1.5 border-t border-b border-r border-slate-300 bg-white text-slate-500 hover:bg-slate-50 text-xs font-semibold">›</button>
+                  <button className="px-2.5 py-1.5 border border-slate-300 bg-white text-slate-500 hover:bg-slate-50 rounded-r-md text-xs font-semibold">»</button>
                 </div>
               </div>
 
@@ -834,48 +882,58 @@ const Pendaftar = () => {
 
       </div>
 
-      {/* MODAL REVIEW DATA PENDAFTAR */}
+      {/* MODAL REVIEW DATA PENDAFTAR ELEGAN */}
       {isReviewModalOpen && (
         <div
-          className={`fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 transition-opacity duration-500 ${isReviewAnimating ? 'opacity-100' : 'opacity-0'
+          className={`fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[100] flex items-center justify-center p-4 transition-opacity duration-300 ${isReviewAnimating ? 'opacity-100' : 'opacity-0'
             }`}
           onClick={closeReviewModal}
         >
           <div
-            className={`bg-white rounded-xl shadow-2xl w-full max-w-[900px] overflow-hidden flex flex-col transform transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] max-h-[85vh] ${isReviewAnimating ? 'translate-y-0' : 'translate-y-[100px]'
+            className={`bg-white rounded-xl shadow-2xl w-full max-w-[900px] overflow-hidden flex flex-col border border-slate-200 transform transition-all duration-300 max-h-[85vh] ${isReviewAnimating ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-6 opacity-0 scale-98'
               }`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header Modal */}
-            <div className="px-6 py-5 border-b border-gray-200 bg-gray-50 flex justify-between items-center shrink-0">
-              <h3 className="text-[20px] font-bold text-gray-800">Review Data Pendaftaran</h3>
-              <button onClick={closeReviewModal} className="text-gray-400 hover:text-gray-700 transition-colors">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-[#0f3b66]">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 leading-tight">Review Data Pendaftaran</h3>
+                  <p className="text-xs text-slate-500">Ringkasan status seluruh data pendaftar</p>
+                </div>
+              </div>
+              <button onClick={closeReviewModal} className="text-slate-400 hover:text-slate-700 p-1 rounded-md transition-colors">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
 
             {/* Body Modal */}
             <div className="flex-1 overflow-y-auto">
-              <table className="w-full text-left text-[14px] text-gray-700 border-collapse">
-                <thead className="bg-[#004b87] text-white sticky top-0 z-10">
+              <table className="w-full text-left text-[13.5px] text-slate-700 border-collapse">
+                <thead className="bg-[#0f3b66] text-white sticky top-0 z-10">
                   <tr>
-                    <th className="px-4 py-4 font-semibold border-r border-[#005a9c] w-[10%] text-center">No</th>
-                    <th className="px-6 py-4 font-semibold border-r border-[#005a9c] w-[40%]">Status Pendaftar</th>
-                    <th className="px-4 py-4 font-semibold border-r border-[#005a9c] w-[20%] text-center">Jumlah Pendaftar</th>
-                    <th className="px-6 py-4 font-semibold w-[30%] text-center">Keterangan</th>
+                    <th className="px-4 py-3.5 font-semibold text-xs uppercase tracking-wider border-r border-[#1a4e80] w-[10%] text-center">No</th>
+                    <th className="px-6 py-3.5 font-semibold text-xs uppercase tracking-wider border-r border-[#1a4e80] w-[40%]">Status Pendaftar</th>
+                    <th className="px-4 py-3.5 font-semibold text-xs uppercase tracking-wider border-r border-[#1a4e80] w-[20%] text-center">Jumlah Pendaftar</th>
+                    <th className="px-6 py-3.5 font-semibold text-xs uppercase tracking-wider w-[30%] text-center">Keterangan</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-slate-200">
                   {reviewData.map((row, index) => (
                     <tr
                       key={index}
-                      className={`border-b border-[#e2e8f0] transition-colors ${index % 2 === 0 ? 'bg-white hover:bg-[#f8fafc]' : 'bg-[#f8fafc] hover:bg-[#f1f5f9]'
+                      className={`transition-colors ${index % 2 === 0 ? 'bg-white hover:bg-slate-50' : 'bg-slate-50/60 hover:bg-slate-50'
                         }`}
                     >
-                      <td className="px-4 py-3 text-center text-gray-600 border-r border-[#e2e8f0]">{row.no}</td>
-                      <td className="px-6 py-3 font-bold text-gray-800 border-r border-[#e2e8f0]">{row.status}</td>
-                      <td className="px-4 py-3 text-center font-bold text-[#004b87] text-[15px] border-r border-[#e2e8f0]">{row.jumlah}</td>
-                      <td className="px-6 py-3"></td>
+                      <td className="px-4 py-2.5 text-center text-slate-500 border-r border-slate-200 font-mono text-xs">{row.no}</td>
+                      <td className="px-6 py-2.5 font-semibold text-slate-800 border-r border-slate-200">{row.status}</td>
+                      <td className="px-4 py-2.5 text-center font-bold text-[#0f3b66] border-r border-slate-200">{row.jumlah || '-'}</td>
+                      <td className="px-6 py-2.5 text-slate-500 text-xs">{row.ket || '-'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -883,10 +941,10 @@ const Pendaftar = () => {
             </div>
 
             {/* Footer Modal */}
-            <div className="p-4 bg-gray-50 border-t border-gray-200 flex justify-end shrink-0">
+            <div className="p-4 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
               <button
                 onClick={closeReviewModal}
-                className="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-[14px] rounded-lg transition-colors"
+                className="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs rounded-md transition-colors"
               >
                 Tutup
               </button>
@@ -898,30 +956,27 @@ const Pendaftar = () => {
       {/* ===== MODAL KONFIRMASI SET KIP KULIAH ===== */}
       {isKipModalOpen && (
         <div
-          className={`fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 transition-opacity duration-300 ${isKipAnimating ? 'opacity-100' : 'opacity-0'}`}
+          className={`fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[100] flex items-center justify-center p-4 transition-opacity duration-300 ${isKipAnimating ? 'opacity-100' : 'opacity-0'}`}
           onClick={closeKipModal}
         >
           <div
-            className={`bg-white rounded-xl shadow-2xl w-full max-w-[440px] overflow-hidden transform transition-all duration-300 ${isKipAnimating ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}
+            className={`bg-white rounded-xl shadow-2xl w-full max-w-[440px] overflow-hidden border border-slate-200 transform transition-all duration-300 ${isKipAnimating ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Body Modal */}
-            <div className="p-8 flex flex-col items-center text-center gap-4">
-              {/* Ikon Warning Oranye */}
-              <div className="w-14 h-14 rounded-full bg-[#fff3cd] border-2 border-[#f59e0b] flex items-center justify-center">
-                <svg className="w-7 h-7 text-[#f59e0b]" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+            <div className="p-7 flex flex-col items-center text-center gap-3.5">
+              <div className="w-14 h-14 rounded-full bg-amber-50 border-2 border-amber-300 flex items-center justify-center text-amber-600 shadow-2xs">
+                <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
               </div>
-              <h3 className="text-[20px] font-bold text-gray-900">Konfirmasi</h3>
-              <p className="text-[14px] text-gray-600">Apakah anda yakin akan Set KIP Kuliah All ?</p>
+              <h3 className="text-lg font-bold text-slate-900">Konfirmasi Set KIP Kuliah</h3>
+              <p className="text-sm text-slate-600 leading-relaxed">Apakah Anda yakin akan melakukan <strong>Set KIP Kuliah All</strong> untuk semua pendaftar?</p>
             </div>
 
-            {/* Footer Tombol */}
-            <div className="px-8 pb-8 flex justify-center gap-3">
+            <div className="px-6 pb-6 flex justify-center gap-3">
               <button
                 onClick={closeKipModal}
-                className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium text-[14px] transition-colors"
+                className="px-5 py-2.5 border border-slate-300 rounded-md text-slate-700 hover:bg-slate-50 font-semibold text-xs transition-colors"
               >
                 Batalkan
               </button>
@@ -932,9 +987,9 @@ const Pendaftar = () => {
                     showAlert('Semua pendaftar berhasil di-set KIP Kuliah!', 'Berhasil', 'success');
                   }, 300);
                 }}
-                className="px-8 py-2 bg-[#1b4f9c] hover:bg-[#163d7a] text-white rounded-lg font-medium text-[14px] transition-colors"
+                className="px-6 py-2.5 bg-[#0f3b66] hover:bg-[#0a2745] text-white rounded-md font-semibold text-xs transition-colors shadow-2xs"
               >
-                Ya, Yakin
+                Ya, Konfirmasi
               </button>
             </div>
           </div>
@@ -944,30 +999,27 @@ const Pendaftar = () => {
       {/* ===== MODAL KONFIRMASI SET FINALISASI ===== */}
       {isFinalisasiModalOpen && (
         <div
-          className={`fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 transition-opacity duration-300 ${isFinalisasiAnimating ? 'opacity-100' : 'opacity-0'}`}
+          className={`fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[100] flex items-center justify-center p-4 transition-opacity duration-300 ${isFinalisasiAnimating ? 'opacity-100' : 'opacity-0'}`}
           onClick={closeFinalisasiModal}
         >
           <div
-            className={`bg-white rounded-xl shadow-2xl w-full max-w-[440px] overflow-hidden transform transition-all duration-300 ${isFinalisasiAnimating ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}
+            className={`bg-white rounded-xl shadow-2xl w-full max-w-[440px] overflow-hidden border border-slate-200 transform transition-all duration-300 ${isFinalisasiAnimating ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Body Modal */}
-            <div className="p-8 flex flex-col items-center text-center gap-4">
-              {/* Ikon Warning Oranye/Kuning */}
-              <div className="w-14 h-14 rounded-full bg-[#fff3cd] border-2 border-[#f59e0b] flex items-center justify-center">
-                <svg className="w-7 h-7 text-[#f59e0b]" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+            <div className="p-7 flex flex-col items-center text-center gap-3.5">
+              <div className="w-14 h-14 rounded-full bg-amber-50 border-2 border-amber-300 flex items-center justify-center text-amber-600 shadow-2xs">
+                <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
               </div>
-              <h3 className="text-[20px] font-bold text-gray-900">Konfirmasi</h3>
-              <p className="text-[14px] text-gray-600">Apakah anda yakin akan Set Finalisasi All ?</p>
+              <h3 className="text-lg font-bold text-slate-900">Konfirmasi Set Finalisasi</h3>
+              <p className="text-sm text-slate-600 leading-relaxed">Apakah Anda yakin akan melakukan <strong>Set Finalisasi All</strong> untuk seluruh pendaftar?</p>
             </div>
 
-            {/* Footer Tombol */}
-            <div className="px-8 pb-8 flex justify-center gap-3">
+            <div className="px-6 pb-6 flex justify-center gap-3">
               <button
                 onClick={closeFinalisasiModal}
-                className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium text-[14px] transition-colors"
+                className="px-5 py-2.5 border border-slate-300 rounded-md text-slate-700 hover:bg-slate-50 font-semibold text-xs transition-colors"
               >
                 Batalkan
               </button>
@@ -978,9 +1030,9 @@ const Pendaftar = () => {
                     showAlert('Semua pendaftar berhasil di-set finalisasi!', 'Berhasil', 'success');
                   }, 300);
                 }}
-                className="px-8 py-2 bg-[#1b4f9c] hover:bg-[#163d7a] text-white rounded-lg font-medium text-[14px] transition-colors"
+                className="px-6 py-2.5 bg-[#0f3b66] hover:bg-[#0a2745] text-white rounded-md font-semibold text-xs transition-colors shadow-2xs"
               >
-                Ya, Yakin
+                Ya, Konfirmasi
               </button>
             </div>
           </div>
@@ -990,70 +1042,78 @@ const Pendaftar = () => {
       {/* ===== MODAL UPDATE DATA PENDAFTAR ===== */}
       {isUpdateModalOpen && (
         <div
-          className={`fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 transition-opacity duration-300 ${isUpdateAnimating ? 'opacity-100' : 'opacity-0'}`}
+          className={`fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[100] flex items-center justify-center p-4 transition-opacity duration-300 ${isUpdateAnimating ? 'opacity-100' : 'opacity-0'}`}
           onClick={closeUpdateModal}
         >
           <div
-            className={`bg-white rounded-xl shadow-2xl w-full max-w-[620px] overflow-hidden transform transition-all duration-300 ${isUpdateAnimating ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}
+            className={`bg-white rounded-xl shadow-2xl w-full max-w-[620px] overflow-hidden border border-slate-200 transform transition-all duration-300 ${isUpdateAnimating ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header Modal */}
-            <div className="px-6 py-4 flex items-center justify-between border-b border-gray-100">
-              <h3 className="text-[18px] font-bold text-gray-800">Update Data Pendaftar</h3>
+            <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Update Data Pendaftar</h3>
+                <p className="text-xs text-slate-500">Unggah berkas Excel data pendaftar terkini</p>
+              </div>
               <button
                 onClick={closeUpdateModal}
-                className="text-gray-400 hover:text-gray-700 text-2xl font-semibold leading-none cursor-pointer"
+                className="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none cursor-pointer"
               >
                 &times;
               </button>
             </div>
 
             {/* Body Modal */}
-            <div className="p-6 space-y-4 text-[13px] text-gray-700">
+            <div className="p-6 space-y-4 text-[13px] text-slate-700">
               {/* File Upload Row */}
-              <div className="flex items-start gap-4">
-                <label className="w-28 font-bold text-[#1b4f9c] pt-1 shrink-0">File Upload</label>
-                <div className="space-y-1 flex-1">
+              <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4 p-3.5 bg-slate-50 rounded-lg border border-slate-200">
+                <label className="sm:w-28 font-semibold text-[#0f3b66] pt-1 shrink-0">Berkas Excel</label>
+                <div className="space-y-1.5 flex-1">
                   <input
                     type="file"
                     accept=".xlsx, .xls"
                     onChange={(e) => setSelectedFile(e.target.files[0])}
-                    className="text-[13px] text-gray-600 file:mr-3 file:py-1 file:px-3 file:rounded file:border file:border-gray-300 file:bg-gray-100 file:text-[13px] file:text-gray-700 file:cursor-pointer hover:file:bg-gray-200 cursor-pointer"
+                    className="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border file:border-slate-300 file:bg-white file:text-xs file:font-semibold file:text-slate-700 file:cursor-pointer hover:file:bg-slate-50 cursor-pointer"
                   />
-                  <p className="text-[12px] text-[#00c0ef]">xlsx, xls (maxsize: 5 MB)</p>
+                  <p className="text-[11.5px] text-sky-700 font-medium">Format: .xlsx, .xls (Ukuran maks: 5 MB)</p>
                 </div>
               </div>
 
-              <div className="border-t border-gray-100 my-2"></div>
-
               {/* Ketentuan Update Excel */}
-              <div className="space-y-2">
-                <p className="font-normal text-gray-700">Ketentuan update excel:</p>
-                <ul className="list-disc pl-5 space-y-1.5 text-gray-600 leading-relaxed text-[13px]">
-                  <li>Pastikan susunan data file excel yang akan diupload sesuai dengan template yang bisa didownload.</li>
-                  <li>Ketika melakukan download template pastikan filter sudah sesuai yang dibutuhkan, begitu juga ketika upload file untuk update datanya.</li>
-                  <li>Excel Cell yang berwarna merah tidak boleh di edit.</li>
+              <div className="space-y-2 p-3.5 bg-amber-50/60 border border-amber-200/80 rounded-lg">
+                <p className="font-semibold text-amber-900 text-xs uppercase tracking-wider">Ketentuan Update Excel:</p>
+                <ul className="list-disc pl-4 space-y-1 text-slate-700 text-xs leading-relaxed">
+                  <li>Pastikan susunan data file excel yang akan diupload sesuai dengan template resmi.</li>
+                  <li>Ketika melakukan download template, pastikan filter sudah sesuai kebutuhan.</li>
+                  <li>Sel Excel yang berwarna merah adalah proteksi dan tidak boleh diubah.</li>
                 </ul>
               </div>
 
-              <p className="text-[13px] text-gray-600 pt-1">Format import bisa didownload lewat button dibawah ini.</p>
-
-              {/* Tombol Download Template */}
-              <button
-                type="button"
-                onClick={() => showAlert('Template update excel pendaftar sedang diunduh.', 'Informasi', 'info')}
-                className="bg-[#00c0ef] hover:bg-[#00acd6] text-white px-3.5 py-1.5 rounded text-[13px] font-medium flex items-center gap-2 shadow-xs transition-colors"
-              >
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M5.5 13a3.5 3.5 0 01-.369-6.98 4 4 0 117.753-1.977A4.5 4.5 0 1113.5 13H11V9.414l1.293 1.293a1 1 0 001.414-1.414l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13H5.5z" />
-                  <path d="M9 13h2v5a1 1 0 11-2 0v-5z" />
-                </svg>
-                <span>Download</span>
-              </button>
+              <div className="flex items-center justify-between pt-1">
+                <p className="text-xs text-slate-500">Format template dapat diunduh melalui tombol di samping:</p>
+                <button
+                  type="button"
+                  onClick={() => showAlert('Template update excel pendaftar sedang diunduh.', 'Informasi', 'info')}
+                  className="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors shrink-0"
+                >
+                  <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M5.5 13a3.5 3.5 0 01-.369-6.98 4 4 0 117.753-1.977A4.5 4.5 0 1113.5 13H11V9.414l1.293 1.293a1 1 0 001.414-1.414l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13H5.5z" />
+                    <path d="M9 13h2v5a1 1 0 11-2 0v-5z" />
+                  </svg>
+                  <span>Unduh Template</span>
+                </button>
+              </div>
             </div>
 
             {/* Footer Modal */}
-            <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-2.5">
+            <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={closeUpdateModal}
+                className="px-4 py-2 border border-slate-300 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+              >
+                Batal
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -1067,21 +1127,13 @@ const Pendaftar = () => {
                     }, 300);
                   }
                 }}
-                className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-4 py-2 rounded text-[13px] font-semibold flex items-center gap-1.5 shadow-xs transition-colors"
+                className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-md text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors"
               >
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M5.5 13a3.5 3.5 0 01-.369-6.98 4 4 0 117.753-1.977A4.5 4.5 0 1113.5 13H11V9.414l1.293 1.293a1 1 0 001.414-1.414l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13H5.5z" />
                   <path d="M9 13h2v5a1 1 0 11-2 0v-5z" />
                 </svg>
-                <span>Update</span>
-              </button>
-              <button
-                type="button"
-                onClick={closeUpdateModal}
-                className="bg-[#ef4444] hover:bg-[#dc2626] text-white px-4 py-2 rounded text-[13px] font-semibold flex items-center gap-1.5 shadow-xs transition-colors"
-              >
-                <span>&times;</span>
-                <span>Batal</span>
+                <span>Update Data</span>
               </button>
             </div>
           </div>
@@ -1091,30 +1143,27 @@ const Pendaftar = () => {
       {/* ===== MODAL KONFIRMASI RESET PASSWORD PENDAFTAR ===== */}
       {isResetPassModalOpen && (
         <div
-          className={`fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 transition-opacity duration-300 ${isResetPassAnimating ? 'opacity-100' : 'opacity-0'}`}
+          className={`fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[100] flex items-center justify-center p-4 transition-opacity duration-300 ${isResetPassAnimating ? 'opacity-100' : 'opacity-0'}`}
           onClick={closeResetPassModal}
         >
           <div
-            className={`bg-white rounded-xl shadow-2xl w-full max-w-[440px] overflow-hidden transform transition-all duration-300 ${isResetPassAnimating ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}
+            className={`bg-white rounded-xl shadow-2xl w-full max-w-[440px] overflow-hidden border border-slate-200 transform transition-all duration-300 ${isResetPassAnimating ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Body Modal */}
-            <div className="p-8 flex flex-col items-center text-center gap-4">
-              {/* Ikon Warning Oranye/Kuning */}
-              <div className="w-14 h-14 rounded-full bg-[#fff3cd] border-2 border-[#f59e0b] flex items-center justify-center">
-                <svg className="w-7 h-7 text-[#f59e0b]" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+            <div className="p-7 flex flex-col items-center text-center gap-3.5">
+              <div className="w-14 h-14 rounded-full bg-amber-50 border-2 border-amber-300 flex items-center justify-center text-amber-600 shadow-2xs">
+                <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
               </div>
-              <h3 className="text-[20px] font-bold text-gray-900">Konfirmasi</h3>
-              <p className="text-[14px] text-gray-600">Apakah anda yakin akan Reset Password Pendaftar All ?</p>
+              <h3 className="text-lg font-bold text-slate-900">Konfirmasi Reset Password</h3>
+              <p className="text-sm text-slate-600 leading-relaxed">Apakah Anda yakin akan melakukan <strong>Reset Password Pendaftar All</strong>?</p>
             </div>
 
-            {/* Footer Tombol */}
-            <div className="px-8 pb-8 flex justify-center gap-3">
+            <div className="px-6 pb-6 flex justify-center gap-3">
               <button
                 onClick={closeResetPassModal}
-                className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium text-[14px] transition-colors"
+                className="px-5 py-2.5 border border-slate-300 rounded-md text-slate-700 hover:bg-slate-50 font-semibold text-xs transition-colors"
               >
                 Batalkan
               </button>
@@ -1125,58 +1174,216 @@ const Pendaftar = () => {
                     showAlert('Password semua pendaftar berhasil di-reset!', 'Berhasil', 'success');
                   }, 300);
                 }}
-                className="px-8 py-2 bg-[#1b4f9c] hover:bg-[#163d7a] text-white rounded-lg font-medium text-[14px] transition-colors"
+                className="px-6 py-2.5 bg-[#0f3b66] hover:bg-[#0a2745] text-white rounded-md font-semibold text-xs transition-colors shadow-2xs"
               >
-                Ya, Yakin
+                Ya, Konfirmasi
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* ===== CUSTOM ALERT MODAL (MENGGANTIKAN BROWSER ALERT SEHINGGA TIDAK MUNCUL "localhost says") ===== */}
+      {/* ===== MODAL IMPORT PENDAFTAR SESUAI TAMPILAN SIAKAD ===== */}
+      {isImportModalOpen && (
+        <div
+          className={`fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[100] flex items-center justify-center p-4 transition-opacity duration-300 ${isImportAnimating ? 'opacity-100' : 'opacity-0'}`}
+          onClick={closeImportModal}
+        >
+          <div
+            className={`bg-white rounded-lg shadow-2xl w-full max-w-[620px] p-6 border border-slate-200 transform transition-all duration-300 ${isImportAnimating ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header Modal */}
+            <div className="flex items-center justify-between pb-3 mb-5 border-b border-transparent">
+              <h2 className="text-xl font-bold text-slate-800 tracking-tight">Import Pendaftar</h2>
+              <button
+                type="button"
+                onClick={closeImportModal}
+                className="text-slate-400 hover:text-slate-700 text-lg leading-none cursor-pointer transition-colors p-1"
+                aria-label="Tutup Modal"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Form Fields */}
+            <div className="space-y-3.5">
+              {/* File Upload */}
+              <div className="grid grid-cols-[140px_1fr] items-start gap-3">
+                <label className="text-[13px] font-semibold text-[#0073b7] pt-1.5">File Upload</label>
+                <div>
+                  <input
+                    type="file"
+                    accept=".xlsx, .xls"
+                    onChange={(e) => setImportFile(e.target.files?.[0] || null)}
+                    className="text-[13px] text-slate-700 file:mr-3 file:py-1 file:px-3 file:rounded file:border file:border-slate-300 file:text-[13px] file:bg-slate-50 hover:file:bg-slate-100 cursor-pointer w-full"
+                  />
+                  <div className="text-[11.5px] text-[#00c0ef] mt-1 font-normal">
+                    xlsx, xls (maxsize: 5 MB)
+                  </div>
+                </div>
+              </div>
+
+              {/* Periode */}
+              <div className="grid grid-cols-[140px_1fr] items-center gap-3">
+                <label className="text-[13px] font-semibold text-[#0073b7]">Periode</label>
+                <select
+                  value={importPeriode}
+                  onChange={(e) => setImportPeriode(e.target.value)}
+                  className="w-full h-[34px] px-3 border border-slate-300 rounded text-[13px] text-slate-700 bg-white focus:outline-none focus:ring-1 focus:ring-sky-500"
+                >
+                  {periodeOptions.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Jalur Pendaftaran */}
+              <div className="grid grid-cols-[140px_1fr] items-center gap-3">
+                <label className="text-[13px] font-semibold text-[#0073b7] leading-tight">
+                  Jalur Pendaftaran
+                </label>
+                <select
+                  value={importJalur}
+                  onChange={(e) => setImportJalur(e.target.value)}
+                  className="w-full h-[34px] px-3 border border-slate-300 rounded text-[13px] text-slate-700 bg-white focus:outline-none focus:ring-1 focus:ring-sky-500"
+                >
+                  <option value="-- Pilih Jalur Pendaftaran --">-- Pilih Jalur Pendaftaran --</option>
+                  {jalurOptions.filter(o => !o.startsWith('--')).map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Gelombang */}
+              <div className="grid grid-cols-[140px_1fr] items-center gap-3">
+                <label className="text-[13px] font-semibold text-[#0073b7]">Gelombang</label>
+                <select
+                  value={importGelombang}
+                  onChange={(e) => setImportGelombang(e.target.value)}
+                  className="w-full h-[34px] px-3 border border-slate-300 rounded text-[13px] text-slate-700 bg-white focus:outline-none focus:ring-1 focus:ring-sky-500"
+                >
+                  <option value="-- Pilih Gelombang --">-- Pilih Gelombang --</option>
+                  {gelombangOptions.filter(o => !o.startsWith('--')).map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Sistem Kuliah */}
+              <div className="grid grid-cols-[140px_1fr] items-center gap-3">
+                <label className="text-[13px] font-semibold text-[#0073b7]">Sistem Kuliah</label>
+                <select
+                  value={importSistemKuliah}
+                  onChange={(e) => setImportSistemKuliah(e.target.value)}
+                  className="w-full h-[34px] px-3 border border-slate-300 rounded text-[13px] text-slate-700 bg-white focus:outline-none focus:ring-1 focus:ring-sky-500"
+                >
+                  <option value="-- Pilih Sistem Kuliah --">-- Pilih Sistem Kuliah --</option>
+                  {sistemKuliahOptions.filter(o => !o.startsWith('--')).map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Periode Daftar */}
+              <div className="grid grid-cols-[140px_1fr] items-center gap-3">
+                <label className="text-[13px] font-semibold text-[#0073b7]">Periode Daftar</label>
+                <select
+                  value={importPeriodeDaftar}
+                  onChange={(e) => setImportPeriodeDaftar(e.target.value)}
+                  className="w-full h-[34px] px-3 border border-slate-300 rounded text-[13px] text-slate-700 bg-white focus:outline-none focus:ring-1 focus:ring-sky-500"
+                >
+                  <option value="-- Pilih Periode Daftar --">-- Pilih Periode Daftar --</option>
+                  {periodeOptions.filter(o => !o.startsWith('--')).map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Catatan / Template Download */}
+            <div className="text-[12.5px] text-slate-600 mt-5 mb-6 leading-relaxed">
+              Pastikan susunan data file excel yang akan diupload sesuai dengan template yang bisa di-download. Download template{' '}
+              <button
+                type="button"
+                onClick={() => showAlert('Template Excel Import Pendaftar sedang diunduh.', 'Informasi', 'info')}
+                className="bg-[#00c0ef] hover:bg-[#00acd6] text-white px-3 py-0.5 rounded text-xs font-normal inline-block ml-1 transition-colors cursor-pointer shadow-2xs"
+              >
+                download
+              </button>
+            </div>
+
+            {/* Footer Aksi */}
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={handleExecuteImport}
+                className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-4 py-2 rounded text-[13px] font-semibold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer active:scale-[0.98]"
+              >
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M5.5 13a3.5 3.5 0 01-.369-6.98 4 4 0 117.753-1.977A4.5 4.5 0 1113.5 13H11V9.414l1.293 1.293a1 1 0 001.414-1.414l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13H5.5z" />
+                  <path d="M9 13h2v5a1 1 0 11-2 0v-5z" />
+                </svg>
+                <span>Import</span>
+              </button>
+              <button
+                type="button"
+                onClick={closeImportModal}
+                className="bg-[#f56954] hover:bg-[#d73925] text-white px-4 py-2 rounded text-[13px] font-semibold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer active:scale-[0.98]"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                <span>Batal</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===== CUSTOM ALERT MODAL ELEGAN ===== */}
       {alertModal.isOpen && (
         <div
-          className={`fixed inset-0 bg-black/50 z-[120] flex items-center justify-center p-4 transition-opacity duration-300 ${alertModal.isAnimating ? 'opacity-100' : 'opacity-0'}`}
+          className={`fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[120] flex items-center justify-center p-4 transition-opacity duration-300 ${alertModal.isAnimating ? 'opacity-100' : 'opacity-0'}`}
           onClick={closeAlert}
         >
           <div
-            className={`bg-white rounded-2xl shadow-2xl w-full max-w-[400px] overflow-hidden transform transition-all duration-300 flex flex-col items-center text-center p-7 ${alertModal.isAnimating ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}
+            className={`bg-white rounded-2xl shadow-2xl w-full max-w-[380px] overflow-hidden border border-slate-200 transform transition-all duration-300 flex flex-col items-center text-center p-6 ${alertModal.isAnimating ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Ikon Berdasarkan Tipe */}
             {alertModal.type === 'success' && (
-              <div className="w-16 h-16 rounded-full bg-emerald-50 border-2 border-emerald-500 flex items-center justify-center text-emerald-600 mb-4 shadow-sm">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-14 h-14 rounded-full bg-emerald-50 border-2 border-emerald-500 flex items-center justify-center text-emerald-600 mb-3 shadow-2xs">
+                <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                 </svg>
               </div>
             )}
 
             {alertModal.type === 'warning' && (
-              <div className="w-16 h-16 rounded-full bg-[#fff3cd] border-2 border-[#f59e0b] flex items-center justify-center text-[#f59e0b] mb-4 shadow-sm">
-                <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+              <div className="w-14 h-14 rounded-full bg-amber-50 border-2 border-amber-500 flex items-center justify-center text-amber-600 mb-3 shadow-2xs">
+                <svg className="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
                 </svg>
               </div>
             )}
 
             {alertModal.type === 'info' && (
-              <div className="w-16 h-16 rounded-full bg-cyan-50 border-2 border-[#00c0ef] flex items-center justify-center text-[#00c0ef] mb-4 shadow-sm">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-14 h-14 rounded-full bg-sky-50 border-2 border-sky-500 flex items-center justify-center text-sky-600 mb-3 shadow-2xs">
+                <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
             )}
 
-            <h3 className="text-[20px] font-bold text-gray-900 mb-2">{alertModal.title}</h3>
-            <p className="text-[14px] text-gray-600 mb-6 leading-relaxed max-w-[320px]">{alertModal.message}</p>
+            <h3 className="text-lg font-bold text-slate-900 mb-1">{alertModal.title}</h3>
+            <p className="text-xs text-slate-600 mb-5 leading-relaxed max-w-[300px]">{alertModal.message}</p>
 
             <button
               onClick={closeAlert}
-              className="px-10 py-2.5 bg-[#1b4f9c] hover:bg-[#163d7a] text-white rounded-lg font-semibold text-[14px] transition-all shadow-md active:scale-95"
+              className="w-full py-2.5 bg-[#0f3b66] hover:bg-[#0a2745] text-white rounded-lg font-semibold text-xs transition-all shadow-xs active:scale-[0.98]"
             >
-              OK
+              Mengerti
             </button>
           </div>
         </div>
