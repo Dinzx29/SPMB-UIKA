@@ -1,152 +1,443 @@
 // Dashboard.jsx
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import StatCard from '../../components/ui/StatCard';
 import PendaftarChart from '../../components/ui/PendaftarChart';
 import TabelInfoGrafik from '../../components/ui/TabelInfoGrafik';
 import TabelFunnelPendaftaran from '../../components/ui/TabelFunnelPendaftaran';
+import TabelFunnelBulanan from '../../components/ui/TabelFunnelBulanan';
+import TabelMahasiswaBaru from '../../components/ui/TabelMahasiswaBaru';
+import TabelPerusahaan from '../../components/ui/TabelPerusahaan';
 
 const Dashboard = () => {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const { user } = useAuth();
 
   const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
-  const [showPanduan, setShowPanduan] = useState(true);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [showSuccessAlert, setShowSuccessAlert] = useState(true);
-
-  // 🔥 STATE UNTUK POP-UP RESET
-  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
-
   const [activeTab, setActiveTab] = useState('Statistik');
+  const [perusahaanMode, setPerusahaanMode] = useState('perusahaan');
+  const tabContainerRef = useRef(null);
 
+  // =========================================================================
+  // STATE FILTER UTAMA & FILTER LANJUTAN
+  // =========================================================================
   const [periode, setPeriode] = useState('2027 Genap');
-  const [jenjang, setJenjang] = useState('-- Semua Jenjang --');
-  const [jalur, setJalur] = useState('-- Semua Jalur Pendaftaran --');
-  const [gelombang, setGelombang] = useState('-- Semua Gelombang --');
-  const [sistemKuliah, setSistemKuliah] = useState('-- Semua Sistem Kuliah --');
   const [prodi, setProdi] = useState('-- Semua Unit / Program Studi --');
 
-  // 🔥 STATE UNTUK PANDUAN & PROGRESS
-  const [panduanData, setPanduanData] = useState([
-    { id: 1, title: 'Setting Pendaftaran', desc: 'Pastikan semua data master pendaftaran telah terdata lengkap, termasuk input untuk gelombang, jalur pendaftaran, sistem kuliah, dan jenis program', done: false, loading: false, date: null },
-    { id: 2, title: 'Setting Seleksi', desc: 'Silahkan setting seleksi untuk pendaftar.', done: false, loading: false, date: null },
-    { id: 3, title: 'Jalur Pendaftaran', desc: 'Silakan buat jalur pendaftaran yang akan dibuka.', done: false, loading: false, date: null },
-    { id: 4, title: 'Biaya Formulir', desc: 'Jika berbayar, silakan setting nominal biaya pendaftaran Penerimaan Mahasiswa Baru.', done: false, loading: false, date: null },
-    { id: 5, title: 'Prodi yang dibuka', desc: 'Silakan setting Prodi yang dibuka pada tiap jalur Penerimaan Mahasiswa Baru.', done: false, loading: false, date: null },
-    { id: 6, title: 'Syarat Pendaftaran', desc: 'Silakan buat syarat yang perlu dilampirkan pendaftar sesuai dengan jalur PMB yang dibuka.', done: false, loading: false, date: null },
-    { id: 7, title: 'Jadwal Seleksi', desc: 'Silakan buat jadwal agar pendaftar mengetahui jadwal seleksi PMB.', done: false, loading: false, date: null },
-    { id: 8, title: 'Validasi Berkas Pendaftar', desc: 'Silakan lakukan validasi berkas yang sudah dikumpulkan pendaftar.', done: false, loading: false, date: null },
-    { id: 9, title: 'Seleksi dan Input Nilai Seleksi', desc: 'Silakan input hasil seleksi pendaftar, dapat berupa nilai atau keterangan.', done: false, loading: false, date: null },
-    { id: 10, title: 'Kelulusan/Rekomendasi Prodi', desc: 'Silakan setting rekomendasi Prodi atau kelulusan pendaftar untuk mendata Prodi yang menerima pendaftar.', done: false, loading: false, date: null },
-    { id: 11, title: 'Validasi Berkas Daftar Ulang', desc: 'Silakan validasi berkas persyaratan daftar ulang yang telah di-upload pendaftar.', done: false, loading: false, date: null },
-    { id: 12, title: 'Generate NIM & Mahasiswa', desc: 'Silakan generate NIM dan ekspor data mahasiswa baru, agar data siap dikirim ke modul akademik.', done: false, loading: false, date: null },
-  ]);
+  // Filter Lanjutan
+  const [gelombang, setGelombang] = useState('-- Semua --');
+  const [jalur, setJalur] = useState('-- Semua --');
+  const [jenisPendaftaran, setJenisPendaftaran] = useState('-- Semua --');
+  const [sistemKuliah, setSistemKuliah] = useState('-- Semua --');
+  const [jenjang, setJenjang] = useState('-- Semua --');
+  const [pendidikanAsal, setPendidikanAsal] = useState('-- Semua --');
 
-  // 🔥 FUNGSI UNTUK MENANGANI CHECKLIST
-  const handleChecklist = (id) => {
-    setShowSuccessAlert(true);
+  // State Modal Filter Lanjutan & Temporary Selection
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  const [isFilterClosing, setIsFilterClosing] = useState(false);
+  const [tempGelombang, setTempGelombang] = useState('-- Semua --');
+  const [tempJalur, setTempJalur] = useState('-- Semua --');
+  const [tempJenisPendaftaran, setTempJenisPendaftaran] = useState('-- Semua --');
+  const [tempSistemKuliah, setTempSistemKuliah] = useState('-- Semua --');
+  const [tempJenjang, setTempJenjang] = useState('-- Semua --');
+  const [tempPendidikanAsal, setTempPendidikanAsal] = useState('-- Semua --');
 
-    setPanduanData((prev) => 
-      prev.map((item) => {
-        if (item.id === id) {
-          if (item.done) {
-            return { ...item, done: false, date: null };
-          }
-          return { ...item, loading: true };
-        }
-        return item;
-      })
-    );
+  // Buka Modal (Langsung responsif dengan animasi 150ms)
+  const openFilterModal = () => {
+    setTempGelombang(gelombang);
+    setTempJalur(jalur);
+    setTempJenisPendaftaran(jenisPendaftaran);
+    setTempSistemKuliah(sistemKuliah);
+    setTempJenjang(jenjang);
+    setTempPendidikanAsal(pendidikanAsal);
+    setIsFilterClosing(false);
+    setIsFilterModalOpen(true);
+  };
 
+  // Tutup Modal (Animasi keluar cepat & standar 120ms tanpa terasa delay)
+  const closeFilterModal = () => {
+    setIsFilterClosing(true);
     setTimeout(() => {
-      setPanduanData((prev) => 
-        prev.map((item) => {
-          if (item.id === id && item.loading) {
-            const now = new Date();
-            const options = { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' };
-            const formattedDate = now.toLocaleDateString('id-ID', options).replace('.', ':');
-
-            return { ...item, loading: false, done: true, date: `Diselesaikan pada ${formattedDate}` };
-          }
-          return item;
-        })
-      );
-    }, 1000);
+      setIsFilterModalOpen(false);
+      setIsFilterClosing(false);
+    }, 120);
   };
 
-  // 🔥 FUNGSI TANDAI SELESAI SEMUA
-  const handleMarkAllDone = () => {
-    setShowSuccessAlert(true);
-    setPanduanData((prev) => 
-      prev.map((item) => {
-        if (!item.done) {
-          const now = new Date();
-          const options = { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' };
-          const formattedDate = now.toLocaleDateString('id-ID', options).replace('.', ':');
-          return { ...item, done: true, loading: false, date: `Diselesaikan pada ${formattedDate}` };
-        }
-        return item;
-      })
-    );
+  // Terapkan Filter Lanjutan
+  const handleApplyFilter = () => {
+    setGelombang(tempGelombang);
+    setJalur(tempJalur);
+    setJenisPendaftaran(tempJenisPendaftaran);
+    setSistemKuliah(tempSistemKuliah);
+    setJenjang(tempJenjang);
+    setPendidikanAsal(tempPendidikanAsal);
+    closeFilterModal();
   };
 
-  // 🔥 FUNGSI EKSEKUSI RESET
-  const executeReset = () => {
-    setPanduanData((prev) => 
-      prev.map((item) => ({ ...item, done: false, loading: false, date: null }))
-    );
-    setShowSuccessAlert(true);
-    setIsResetModalOpen(false); 
+  // Hitung jumlah filter lanjutan yang aktif
+  const activeAdvancedCount = [
+    gelombang,
+    jalur,
+    jenisPendaftaran,
+    sistemKuliah,
+    jenjang,
+    pendidikanAsal,
+  ].filter((val) => val && val !== '-- Semua --').length;
+
+  const resetAdvancedFilters = () => {
+    setGelombang('-- Semua --');
+    setJalur('-- Semua --');
+    setJenisPendaftaran('-- Semua --');
+    setSistemKuliah('-- Semua --');
+    setJenjang('-- Semua --');
+    setPendidikanAsal('-- Semua --');
   };
 
+  // Toggle filter langsung saat klik grafik (klik item sama = reset ke -- Semua --)
+  const handleQuickChartFilter = (field, value) => {
+    if (!value) return;
+    const toggle = (setter) => setter((prev) => (prev === value ? '-- Semua --' : value));
+    if (field === 'jalur') toggle(setJalur);
+    else if (field === 'jenisPendaftaran') toggle(setJenisPendaftaran);
+    else if (field === 'sistemKuliah') toggle(setSistemKuliah);
+    else if (field === 'pendidikanAsal') toggle(setPendidikanAsal);
+  };
+
+  // =========================================================================
+  // OPSI DROPDOWN
+  // =========================================================================
   const generatePeriodeOptions = () => {
     const currentYear = new Date().getFullYear();
     const options = [];
-    for (let year = currentYear; year >= 1990; year--) {
+    for (let year = currentYear + 1; year >= 2020; year--) {
       options.push(`${year} Genap`);
       options.push(`${year} Ganjil`);
     }
     return options;
   };
-  const periodeOptions = generatePeriodeOptions();
 
-  const jenjangOptions = ["-- Semua Jenjang --", "D3 - Diploma 3", "D4 - Sarjana Terapan", "S1 - Strata 1", "Prof - Profesi", "S2 - Strata 2", "S3 - Strata 3"];
-  const jalurOptions = ["-- Semua Jalur Pendaftaran --", "Jalur Reguler (Ujian Mandiri)", "Jalur Beasiswa KIP", "Jalur Prestasi", "Jalur Alih Jenjang / Pindahan", "Jalur Pascasarjana & Profesi"];
-  const gelombangOptions = ["-- Semua Gelombang --", "Gelombang 1", "Gelombang 2", "Gelombang 3", "KIP A", "KIP B", "KIP C"];
-  const sistemKuliahOptions = ["-- Semua Sistem Kuliah --", "Reguler", "Karyawan", "Karyawan RPL YAPE"];
+  const periodeOptions = generatePeriodeOptions();
+  const gelombangOptions = [
+    '-- Semua --',
+    'Gelombang 1',
+    'Gelombang 2',
+    'Gelombang 3',
+    'KIP A',
+    'KIP B',
+    'KIP C',
+  ];
+  const jalurOptions = [
+    '-- Semua --',
+    'SELEKSI MANDIRI',
+    'PPG (Guru Tertentu)',
+    'BEASISWA KIP',
+    'Jalur Afirmasi 1',
+    'Jalur Prestasi',
+    'Jalur Tahfidz',
+    'Jalur Kerjasama',
+    'Beasiswa UIKA',
+    'Jalur RPL',
+    'Beasiswa BAZNAS',
+  ];
+  const jenisPendaftaranOptions = [
+    '-- Semua --',
+    'Peserta Didik Baru',
+    'PPG PGP/PLPG',
+    'RPL Perolehan SKS',
+    'RPL Transfer SKS',
+  ];
+  const sistemKuliahOptions = [
+    '-- Semua --',
+    'Reguler',
+    'Karyawan',
+    'Karyawan RPL YAPE',
+  ];
+  const jenjangOptions = [
+    '-- Semua --',
+    'S1 - Sarjana',
+    'S2 - Magister',
+    'S3 - Doktor',
+    'Profesi',
+  ];
+  const pendidikanAsalOptions = [
+    '-- Semua --',
+    'SMA / Sederajat',
+    'SMK',
+    'MA',
+    'Perguruan Tinggi',
+    'Paket C / Lainnya',
+  ];
+
   const prodiOptions = [
-    "-- Semua Unit / Program Studi --", "Universitas Ibn Khaldun", "-- Fakultas Keguruan Dan Ilmu Pendidikan",
-    "--- S1 - Pendidikan Vokasional Desain Fashion", "--- S1 - Pendidikan Matematika", "--- S1 - Teknologi Pendidikan", "--- S1 - Pendidikan Masyarakat", "--- Prof - Pendidikan Profesi Guru", "--- S1 - Pendidikan Bahasa Inggris",
-    "-- Fakultas Hukum", "--- S2 - Hukum Bisnis (2)", "--- S1 - Ilmu Hukum",
-    "-- Fakultas Ekonomi Dan Bisnis", "--- S1 - Manajemen", "--- S1 - Bisnis Digital", "--- S1 - Akuntansi", "--- S1 - Perdangan Internasional",
-    "-- Fakultas Agama Islam", "--- S1 - Ekonomi Syariah", "--- S1 - Manajemen Haji Dan Umroh", "--- S1 - Bimbingan Dan Konseling Pendidikan Islam", "--- S1 - Komunikasi Dan Penyiaran Islam", "--- S1 - Hukum Keluarga Islam", "--- S1 - Ilmu Al-Qur'an Dan Tafsir", "--- S1 - Pendidikan Agama Islam", "--- S1 - Pendidikan Guru Madrasah Ibtidaiyah",
-    "-- Fakultas Teknik Dan Sains", "--- S1 - Teknik Elektro", "--- S1 - Teknik Mesin", "--- S1 - Teknik Sipil", "--- S1 - Ilmu Lingkungan", "--- S1 - Rekayasa Pertanian Dan Biosistem", "--- S1 - Teknik Informatika", "--- S1 - Sistem Informasi",
-    "-- Sekolah Pascasarjana", "--- S3 - Ekonomi Syariah (S3)", "--- S2 - Ekonomi Syariah (S2)", "--- S2 - Manajemen (S2)", "--- S2 - Komunikasi Dan Penyiaran Islam (S2)", "--- S3 - Pendidikan Agama Islam (S3)", "--- S2 - Teknologi Pendidikan(S2)", "--- S2 - Pendidikan Agama Islam (S2)",
-    "-- Fakultas Ilmu Kesehatan", "--- S1 - Kesehatan Masyarakat", "--- S1 - Gizi",
+    '-- Semua Unit / Program Studi --',
+    'Universitas Ibn Khaldun',
+    '-- Fakultas Keguruan Dan Ilmu Pendidikan',
+    '--- S1 - Pendidikan Vokasional Desain Fashion',
+    '--- S1 - Pendidikan Matematika',
+    '--- S1 - Teknologi Pendidikan',
+    '--- S1 - Pendidikan Masyarakat',
+    '--- Prof - Pendidikan Profesi Guru',
+    '--- S1 - Pendidikan Bahasa Inggris',
+    '-- Fakultas Hukum',
+    '--- S2 - Hukum Bisnis (S2)',
+    '--- S1 - Ilmu Hukum',
+    '-- Fakultas Ekonomi Dan Bisnis',
+    '--- S1 - Manajemen',
+    '--- S1 - Bisnis Digital',
+    '--- S1 - Akuntansi',
+    '--- S1 - Perdagangan Internasional',
+    '-- Fakultas Agama Islam',
+    '--- S1 - Ekonomi Syariah',
+    '--- S1 - Manajemen Haji Dan Umroh',
+    '--- S1 - Bimbingan Dan Konseling Pendidikan Islam',
+    '--- S1 - Komunikasi Dan Penyiaran Islam',
+    '--- S1 - Hukum Keluarga Islam',
+    '--- S1 - Ilmu Al-Qur\'an Dan Tafsir',
+    '--- S1 - Pendidikan Agama Islam',
+    '--- S1 - Pendidikan Guru Madrasah Ibtidaiyah',
+    '-- Fakultas Teknik Dan Sains',
+    '--- S1 - Teknik Elektro',
+    '--- S1 - Teknik Mesin',
+    '--- S1 - Teknik Sipil',
+    '--- S1 - Ilmu Lingkungan',
+    '--- S1 - Rekayasa Pertanian Dan Biosistem',
+    '--- S1 - Teknik Informatika',
+    '--- S1 - Sistem Informasi',
+    '-- Sekolah Pascasarjana',
+    '--- S3 - Ekonomi Syariah (S3)',
+    '--- S2 - Ekonomi Syariah (S2)',
+    '--- S2 - Manajemen (S2)',
+    '--- S2 - Komunikasi Dan Penyiaran Islam (S2)',
+    '--- S3 - Pendidikan Agama Islam (S3)',
+    '--- S2 - Teknologi Pendidikan (S2)',
+    '--- S2 - Pendidikan Agama Islam (S2)',
+    '-- Fakultas Ilmu Kesehatan',
+    '--- S1 - Kesehatan Masyarakat',
+    '--- S1 - Gizi',
   ];
 
   const tabs = [
-    'Statistik', 'Info Grafik', 'Funnel Pendaftaran', 'Funnel Bulanan',
-    'Mahasiswa', 'Wilayah', 'Sekolah', 'Seleksi', 'Kuesioner', 'Orang Tua'
+    'Statistik',
+    'Info Grafik',
+    'Funnel Pendaftaran',
+    'Funnel Bulanan',
+    'Mahasiswa',
+    'Wilayah',
+    'Sekolah',
+    'Perguruan Tinggi',
+    'Perusahaan',
+    'Seleksi',
+    'Kuesioner',
+    'Orang Tua',
   ];
 
-  const totalDone = panduanData.filter(item => item.done).length;
-
-  useEffect(() => {
-    if (location.state?.justLoggedIn) {
-      setToast({ show: true, message: `Selamat datang kembali, ${location.state.userName || 'Admin'}!`, type: 'success' });
-      const timer = setTimeout(() => setToast((prev) => ({ ...prev, show: false })), 3500);
-      return () => clearTimeout(timer);
+  // =========================================================================
+  // KALKULASI ANGKA STATISTIK (BISA MEMFILTER SECARA REALISTIS)
+  // =========================================================================
+  const statsData = useMemo(() => {
+    // Jika Periode adalah "2027 Genap" dan belum difilter spesifik, angka persis 0 sesuai foto
+    if (periode === '2027 Genap' && prodi === '-- Semua Unit / Program Studi --' && activeAdvancedCount === 0) {
+      return {
+        peminat: '0',
+        akunAktif: '0',
+        akunBelumAktif: '0',
+        pendaftar: '0',
+        sudahFinalisasi: '0',
+        belumFinalisasi: '0',
+        diterimaProdi: '0',
+        daftarUlang: '0',
+        sudahDaftarUlang: '0',
+        belumDaftarUlang: '0',
+      };
     }
-  }, [location.state]);
+
+    // Jika user memilih periode sebelumnya atau memfilter prodi / filter lanjutan
+    let basePeminat = 1420;
+    let basePendaftar = 1250;
+    let baseFinalisasi = 1180;
+    let baseDiterima = 950;
+    let baseDaftarUlang = 840;
+
+    if (periode.includes('2026')) {
+      basePeminat = 2150;
+      basePendaftar = 1920;
+      baseFinalisasi = 1840;
+      baseDiterima = 1520;
+      baseDaftarUlang = 1380;
+    } else if (periode.includes('2025')) {
+      basePeminat = 1860;
+      basePendaftar = 1680;
+      baseFinalisasi = 1590;
+      baseDiterima = 1310;
+      baseDaftarUlang = 1220;
+    } else if (periode === '2027 Genap') {
+      basePeminat = 380;
+      basePendaftar = 310;
+      baseFinalisasi = 290;
+      baseDiterima = 220;
+      baseDaftarUlang = 180;
+    }
+
+    // Penyesuaian Program Studi
+    if (prodi && prodi !== '-- Semua Unit / Program Studi --') {
+      if (prodi.startsWith('-- ')) {
+        basePeminat = Math.round(basePeminat * 0.3);
+        basePendaftar = Math.round(basePendaftar * 0.3);
+        baseFinalisasi = Math.round(baseFinalisasi * 0.3);
+        baseDiterima = Math.round(baseDiterima * 0.3);
+        baseDaftarUlang = Math.round(baseDaftarUlang * 0.3);
+      } else if (prodi.startsWith('--- ')) {
+        basePeminat = Math.round(basePeminat * 0.08);
+        basePendaftar = Math.round(basePendaftar * 0.08);
+        baseFinalisasi = Math.round(baseFinalisasi * 0.08);
+        baseDiterima = Math.round(baseDiterima * 0.08);
+        baseDaftarUlang = Math.round(baseDaftarUlang * 0.08);
+      }
+    }
+
+    // Penyesuaian Gelombang
+    if (gelombang !== '-- Semua --') {
+      basePeminat = Math.round(basePeminat * 0.4);
+      basePendaftar = Math.round(basePendaftar * 0.4);
+      baseFinalisasi = Math.round(baseFinalisasi * 0.4);
+      baseDiterima = Math.round(baseDiterima * 0.4);
+      baseDaftarUlang = Math.round(baseDaftarUlang * 0.4);
+    }
+
+    // Penyesuaian Jalur (disesuaikan dengan proporsi dummy tiap jalur)
+    if (jalur !== '-- Semua --') {
+      const jalurShares = {
+        'SELEKSI MANDIRI': 0.43,
+        'PPG (Guru Tertentu)': 0.19,
+        'BEASISWA KIP': 0.15,
+        'Jalur Afirmasi 1': 0.07,
+        'Jalur Prestasi': 0.04,
+        'Jalur Tahfidz': 0.03,
+        'Jalur Kerjasama': 0.025,
+        'Beasiswa UIKA': 0.022,
+        'Jalur RPL': 0.018,
+        'Beasiswa BAZNAS': 0.015,
+      };
+      const mult = jalurShares[jalur] || 0.35;
+      basePeminat = Math.round(basePeminat * mult);
+      basePendaftar = Math.round(basePendaftar * mult);
+      baseFinalisasi = Math.round(baseFinalisasi * mult);
+      baseDiterima = Math.round(baseDiterima * mult);
+      baseDaftarUlang = Math.round(baseDaftarUlang * mult);
+    }
+
+    // Penyesuaian Jenis Pendaftaran
+    if (jenisPendaftaran !== '-- Semua --') {
+      const jenisShares = {
+        'Peserta Didik Baru': 0.77,
+        'PPG PGP/PLPG': 0.19,
+        'RPL Perolehan SKS': 0.02,
+        'RPL Transfer SKS': 0.02,
+      };
+      const mult = jenisShares[jenisPendaftaran] || 0.4;
+      basePeminat = Math.round(basePeminat * mult);
+      basePendaftar = Math.round(basePendaftar * mult);
+      baseFinalisasi = Math.round(baseFinalisasi * mult);
+      baseDiterima = Math.round(baseDiterima * mult);
+      baseDaftarUlang = Math.round(baseDaftarUlang * mult);
+    }
+
+    // Penyesuaian Sistem Kuliah
+    if (sistemKuliah !== '-- Semua --') {
+      const sistemShares = {
+        Reguler: 0.87,
+        Karyawan: 0.11,
+        'Karyawan RPL YAPE': 0.02,
+      };
+      const mult = sistemShares[sistemKuliah] || 0.5;
+      basePeminat = Math.round(basePeminat * mult);
+      basePendaftar = Math.round(basePendaftar * mult);
+      baseFinalisasi = Math.round(baseFinalisasi * mult);
+      baseDiterima = Math.round(baseDiterima * mult);
+      baseDaftarUlang = Math.round(baseDaftarUlang * mult);
+    }
+
+    // Penyesuaian Jenjang
+    if (jenjang !== '-- Semua --') {
+      const jenjangShares = {
+        'S1 - Sarjana': 0.76,
+        'S2 - Magister': 0.09,
+        'S3 - Doktor': 0.03,
+        Profesi: 0.12,
+      };
+      const mult = jenjangShares[jenjang] || 0.45;
+      basePeminat = Math.round(basePeminat * mult);
+      basePendaftar = Math.round(basePendaftar * mult);
+      baseFinalisasi = Math.round(baseFinalisasi * mult);
+      baseDiterima = Math.round(baseDiterima * mult);
+      baseDaftarUlang = Math.round(baseDaftarUlang * mult);
+    }
+
+    // Penyesuaian Pendidikan Asal
+    if (pendidikanAsal !== '-- Semua --') {
+      const pendidikanShares = {
+        'SMA / Sederajat': 0.71,
+        SMK: 0.16,
+        MA: 0.07,
+        'Perguruan Tinggi': 0.04,
+        'Paket C / Lainnya': 0.02,
+      };
+      const mult = pendidikanShares[pendidikanAsal] || 0.4;
+      basePeminat = Math.round(basePeminat * mult);
+      basePendaftar = Math.round(basePendaftar * mult);
+      baseFinalisasi = Math.round(baseFinalisasi * mult);
+      baseDiterima = Math.round(baseDiterima * mult);
+      baseDaftarUlang = Math.round(baseDaftarUlang * mult);
+    }
+
+    const akunAktif = Math.round(basePeminat * 0.92);
+    const akunBelumAktif = basePeminat - akunAktif;
+    const belumFinalisasi = basePendaftar - baseFinalisasi;
+    const sudahDaftarUlang = Math.round(baseDaftarUlang * 0.94);
+    const belumDaftarUlang = baseDaftarUlang - sudahDaftarUlang;
+
+    return {
+      peminat: basePeminat.toLocaleString('id-ID'),
+      akunAktif: akunAktif.toLocaleString('id-ID'),
+      akunBelumAktif: akunBelumAktif.toLocaleString('id-ID'),
+      pendaftar: basePendaftar.toLocaleString('id-ID'),
+      sudahFinalisasi: baseFinalisasi.toLocaleString('id-ID'),
+      belumFinalisasi: belumFinalisasi.toLocaleString('id-ID'),
+      diterimaProdi: baseDiterima.toLocaleString('id-ID'),
+      daftarUlang: baseDaftarUlang.toLocaleString('id-ID'),
+      sudahDaftarUlang: sudahDaftarUlang.toLocaleString('id-ID'),
+      belumDaftarUlang: belumDaftarUlang.toLocaleString('id-ID'),
+    };
+  }, [periode, prodi, gelombang, jalur, jenisPendaftaran, sistemKuliah, jenjang, pendidikanAsal, activeAdvancedCount]);
+
+  // Tampilkan notifikasi login dengan animasi slide-in halus (sekali saat login, tidak muncul saat refresh)
+  useEffect(() => {
+    const loggedInUser = sessionStorage.getItem('spmb_just_logged_in');
+    if (!loggedInUser) return undefined;
+
+    const showTimer = setTimeout(() => {
+      sessionStorage.removeItem('spmb_just_logged_in');
+      setToast({
+        show: true,
+        message: `Selamat datang kembali, ${loggedInUser}!`,
+        type: 'success',
+      });
+    }, 120);
+
+    const hideTimer = setTimeout(() => {
+      setToast((prev) => ({ ...prev, show: false }));
+    }, 3620);
+
+    return () => {
+      clearTimeout(showTimer);
+      clearTimeout(hideTimer);
+    };
+  }, []);
 
   return (
-    <div className="relative flex flex-col gap-5 w-full font-sans bg-[#f5f6f8] p-5 min-h-screen">
-
+    <div className="relative flex flex-col gap-5 w-full font-sans bg-[#f5f6f8] p-4 sm:p-6 min-h-screen">
+      
       {/* TOAST NOTIFIKASI */}
       <div className={`fixed top-5 right-5 z-[100] transition-all duration-500 ease-in-out transform ${toast.show ? 'translate-x-0 opacity-100' : 'translate-x-[120%] opacity-0'}`}>
         <div className="bg-white rounded-lg shadow-xl border-l-4 border-emerald-500 p-4 flex items-center gap-3 min-w-[300px]">
@@ -160,286 +451,221 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* OVERLAY GELAP (DRAWER) */}
-      {isDrawerOpen && (
-        <div className="fixed inset-0 bg-black/40 z-[60] transition-opacity" onClick={() => setIsDrawerOpen(false)}></div>
-      )}
+      <div className="max-w-[1700px] w-full mx-auto flex flex-col gap-4">
 
-      {/* 🔥 MODAL POP-UP RESET (EFEK FADE STANDAR) */}
-      {isResetModalOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center animate-fade-in"
-          onClick={() => setIsResetModalOpen(false)}
-        >
-          <div 
-            className="bg-white rounded-xl shadow-2xl p-8 w-full max-w-[500px] text-center animate-fade-in"
-            onClick={(e) => e.stopPropagation()} 
-          >
-            <h3 className="text-[22px] font-bold text-gray-900 mb-3 leading-snug">
-              Yakin ingin reset check list<br />Penerimaan Mahasiswa Baru (PMB)?
-            </h3>
-            <p className="text-[14px] text-gray-600 mb-8 leading-relaxed px-4">
-              Setiap tahapan yang sudah anda tandai selesai akan terhapus, tetapi tidak dengan data yang telah di isi.
-            </p>
-            <div className="flex justify-center gap-4">
-              <button 
-                onClick={() => setIsResetModalOpen(false)}
-                className="px-8 py-2.5 rounded-lg border-2 border-[#3b82f6] text-[#3b82f6] font-bold text-[15px] hover:bg-blue-50 transition-colors w-[160px]"
-              >
-                Batalkan
-              </button>
-              <button 
-                onClick={executeReset}
-                className="px-8 py-2.5 rounded-lg bg-[#3b82f6] text-white font-bold text-[15px] hover:bg-[#2563eb] transition-colors shadow-md w-[160px]"
-              >
-                Reset
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 🔥 PANEL SAMPING (DRAWER PANDUAN) */}
-      <div className={`fixed top-0 right-0 h-full w-[500px] bg-white z-[70] shadow-2xl transform transition-transform duration-300 ease-in-out flex flex-col ${isDrawerOpen ? 'translate-x-0' : 'translate-x-full'}`}>
-        <div className={`absolute top-1/2 -translate-y-1/2 -left-10 transition-all duration-300 ${isDrawerOpen ? 'opacity-100' : 'opacity-0'}`}>
-          <button onClick={() => setIsDrawerOpen(false)} className="bg-[#047857] hover:bg-[#035e44] text-white p-2 rounded-l-lg shadow-lg transition-all duration-300">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
-          </button>
-        </div>
-        
-        <div className="p-6 border-b border-gray-200 flex justify-between items-start">
+        {/* ================================================================ */}
+        {/* HEADER & BREADCRUMB (PERSIS SEPERTI DI GAMBAR)                  */}
+        {/* ================================================================ */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-2">
           <div>
-            <h3 className="text-[22px] font-bold text-gray-900 mb-2">Penerimaan Mahasiswa Baru (PMB)</h3>
-            <p className="text-[13px] text-gray-500 leading-relaxed">Panduan persiapan PMB, mulai dari proses pendaftaran hingga menjadi mahasiswa baru, serta pelaporan data ke PDDIKTI. Setelah selesai, tandai centang untuk memantau progres.</p>
-          </div>
-          <button onClick={() => setIsDrawerOpen(false)} className="text-gray-400 hover:text-gray-700 mt-1">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
-          </button>
-        </div>
-
-        <div className="px-6 py-3 flex justify-between items-center border-b border-gray-100">
-          <button 
-            onClick={() => setIsResetModalOpen(true)} 
-            className="flex items-center gap-1.5 text-[13px] text-red-500 font-medium hover:underline"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>Reset
-          </button>
-          <button onClick={handleMarkAllDone} className="text-[13px] text-blue-600 font-medium hover:underline">
-            Tandai Selesai Semua
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-6 bg-[#f8fafc]">
-          
-          {/* ALERT BANNER JIKA SEMUA SELESAI */}
-          {totalDone === panduanData.length && showSuccessAlert && (
-            <div className="mb-6 bg-[#f0fdf4] border border-[#bbf7d0] rounded-lg p-4 flex items-start justify-between shadow-sm animate-fade-in">
-              <div className="flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-[#10b981] flex items-center justify-center shrink-0 mt-0.5">
-                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" /></svg>
-                </div>
-                <p className="text-[14px] text-[#065f46] font-medium leading-relaxed">
-                  Selamat, Anda telah menyelesaikan semua tahapan Penerimaan Mahasiswa Baru (PMB).
-                </p>
-              </div>
-              <button 
-                onClick={() => setShowSuccessAlert(false)}
-                className="text-[#10b981] hover:text-[#047857] p-1"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
-            </div>
-          )}
-
-          <div className="relative">
-            {panduanData.map((item, index) => {
-              return (
-                <div key={item.id} className="relative pb-6 flex gap-4">
-                  
-                  {index !== panduanData.length - 1 && (
-                    <div className={`absolute left-[19px] top-[38px] bottom-0 w-0 border-l-2 border-dashed ${item.done ? 'border-green-300' : 'border-gray-300'}`}></div>
-                  )}
-
-                  <div className="relative z-10 shrink-0">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-[15px] border-2 shadow-sm
-                      ${item.done 
-                        ? 'bg-white border-green-500 text-green-600' 
-                        : item.loading 
-                        ? 'bg-white border-blue-500 text-blue-600'
-                        : 'bg-[#f0f7ff] border-blue-200 text-blue-600'
-                      }`}
-                    >
-                      {item.id}
-                    </div>
-                  </div>
-
-                  <div className={`flex-1 rounded-xl p-4 transition-all duration-300 border
-                    ${item.done 
-                      ? 'bg-white border-gray-200 shadow-sm opacity-80' 
-                      : 'bg-white border-blue-100 shadow-md'
-                    }`}
-                  >
-                    <div className="flex justify-between items-start mb-1">
-                      <div className="flex items-center gap-3">
-                        <h4 className={`text-[15px] font-bold ${item.done ? 'text-gray-700' : 'text-blue-600'}`}>
-                          {item.title}
-                        </h4>
-                        {item.done && (
-                          <span className="bg-[#e6f4ea] text-[#10b981] text-[11px] font-bold px-2 py-0.5 rounded-md">
-                            Done
-                          </span>
-                        )}
-                      </div>
-
-                      <button 
-                        onClick={() => handleChecklist(item.id)}
-                        disabled={item.loading}
-                        className={`w-6 h-6 rounded-md border-2 flex items-center justify-center transition-all duration-200 shrink-0 mt-0.5
-                          ${item.done 
-                            ? 'bg-[#3b82f6] border-[#3b82f6] text-white' 
-                            : 'bg-white border-gray-300 text-transparent hover:border-blue-500'
-                          }`}
-                      >
-                        {item.loading ? (
-                          <svg className="w-4 h-4 text-blue-500 animate-spin" fill="none" viewBox="0 0 24 24">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                          </svg>
-                        ) : item.done ? (
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" /></svg>
-                        ) : null}
-                      </button>
-                    </div>
-                    
-                    <p className={`text-[13px] leading-relaxed mb-2 ${item.done ? 'text-gray-500' : 'text-gray-600'}`}>
-                      {item.desc}
-                    </p>
-
-                    {item.done && item.date && (
-                      <p className="text-[12px] text-gray-400 italic font-medium">
-                        {item.date}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-[1700px] w-full mx-auto flex flex-col gap-5">
-
-        {/* HEADER */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-          <div>
-            <div className="flex items-center gap-1.5 text-[13px] text-gray-600 mb-2">
-              <svg className="w-4 h-4 cursor-pointer" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+            <div className="flex items-center gap-1.5 text-[13px] text-gray-500 mb-2">
+              <svg className="w-4 h-4 cursor-pointer text-gray-600 hover:text-gray-900 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
               <span className="text-gray-400">›</span>
-              <Link to="/admin/dashboard" onClick={(e) => { if (window.location.pathname === '/admin/dashboard') { e.preventDefault(); window.location.reload(); } }} className="hover:text-emerald-600 transition-colors font-medium">Dashboard</Link>
+              <Link to="/admin/dashboard" className="text-gray-600 hover:text-[#1b4f9c] transition-colors font-medium">Dashboard</Link>
             </div>
-            <div className="flex items-baseline gap-3">
-              <h2 className="text-[26px] font-bold text-gray-900">Dashboard</h2>
-              <span className="text-[16px] text-gray-400 font-thin">Selamat Datang di Sistem Informasi Penerimaan Mahasiswa Baru</span>
+            <div className="flex flex-wrap items-baseline gap-3">
+              <h2 className="text-[26px] font-bold text-[#1e293b] tracking-tight">Dashboard</h2>
+              <span className="text-[15px] sm:text-[16px] text-gray-400 font-light">Selamat Datang di Sistem Informasi Penerimaan Mahasiswa Baru</span>
             </div>
           </div>
+        </div>
 
-          <div className="flex gap-3">
-            <button onClick={() => setShowPanduan(!showPanduan)} className="flex items-center gap-2 bg-[#047857] hover:bg-[#035e44] text-white px-3.5 py-2 rounded text-[13px] font-medium transition-colors shadow-sm">
-              {showPanduan ? (
-                <><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>Sembunyikan Panduan</>
-              ) : (
-                <><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>Tampilkan Panduan</>
+        {/* ================================================================ */}
+        {/* KOTAK FILTER UTAMA (BORDER TOP HIJAU #00a65a SESUAI GAMBAR)       */}
+        {/* ================================================================ */}
+        <div className="w-full bg-white border-t-[3px] border-t-[#00a65a] rounded-sm p-4 sm:p-5 shadow-xs border border-gray-200/80 transition-all duration-300">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 items-center">
+            
+            {/* Periode */}
+            <div className="flex items-center gap-3">
+              <label className="w-24 sm:w-28 text-[13px] font-bold text-[#1b4f9c] shrink-0">
+                Periode
+              </label>
+              <div className="relative w-full">
+                <SearchableSelect 
+                  options={periodeOptions} 
+                  value={periode} 
+                  onChange={setPeriode} 
+                  placeholder="Pilih Periode..." 
+                />
+              </div>
+            </div>
+
+            {/* Unit / Program Studi */}
+            <div className="flex items-center gap-3">
+              <label className="w-32 sm:w-36 text-[13px] font-bold text-[#1b4f9c] shrink-0">
+                Unit / Program Studi
+              </label>
+              <div className="relative w-full">
+                <SearchableSelect 
+                  options={prodiOptions} 
+                  value={prodi} 
+                  onChange={setProdi} 
+                  placeholder="-- Semua Unit / Program Studi --" 
+                />
+              </div>
+            </div>
+
+          </div>
+
+          {/* Baris Bawah: Chip Filter Aktif (Kiri) & Tombol Filter Lainnya (Kanan) persis di screenshot */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4 pt-3 border-t border-gray-100">
+            {/* Sisi Kiri: Chip Filter Aktif */}
+            <div className="flex flex-wrap items-center gap-2">
+              {jalur !== '-- Semua --' && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 border border-blue-200 text-[#1b4f9c] text-[12px] font-medium shadow-2xs">
+                  <span>Jalur Pendaftaran: <strong>{jalur}</strong></span>
+                  <button onClick={() => setJalur('-- Semua --')} className="hover:text-red-500 font-bold ml-0.5 cursor-pointer">&times;</button>
+                </span>
               )}
-            </button>
-          </div>
-        </div>
+              {gelombang !== '-- Semua --' && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 border border-blue-200 text-[#1b4f9c] text-[12px] font-medium shadow-2xs">
+                  <span>Gelombang: <strong>{gelombang}</strong></span>
+                  <button onClick={() => setGelombang('-- Semua --')} className="hover:text-red-500 font-bold ml-0.5 cursor-pointer">&times;</button>
+                </span>
+              )}
+              {jenisPendaftaran !== '-- Semua --' && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 border border-blue-200 text-[#1b4f9c] text-[12px] font-medium shadow-2xs">
+                  <span>Jenis Pendaftaran: <strong>{jenisPendaftaran}</strong></span>
+                  <button onClick={() => setJenisPendaftaran('-- Semua --')} className="hover:text-red-500 font-bold ml-0.5 cursor-pointer">&times;</button>
+                </span>
+              )}
+              {sistemKuliah !== '-- Semua --' && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 border border-blue-200 text-[#1b4f9c] text-[12px] font-medium shadow-2xs">
+                  <span>Sistem Kuliah: <strong>{sistemKuliah}</strong></span>
+                  <button onClick={() => setSistemKuliah('-- Semua --')} className="hover:text-red-500 font-bold ml-0.5 cursor-pointer">&times;</button>
+                </span>
+              )}
+              {jenjang !== '-- Semua --' && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 border border-blue-200 text-[#1b4f9c] text-[12px] font-medium shadow-2xs">
+                  <span>Jenjang: <strong>{jenjang}</strong></span>
+                  <button onClick={() => setJenjang('-- Semua --')} className="hover:text-red-500 font-bold ml-0.5 cursor-pointer">&times;</button>
+                </span>
+              )}
+              {pendidikanAsal !== '-- Semua --' && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 border border-blue-200 text-[#1b4f9c] text-[12px] font-medium shadow-2xs">
+                  <span>Pendidikan Asal: <strong>{pendidikanAsal}</strong></span>
+                  <button onClick={() => setPendidikanAsal('-- Semua --')} className="hover:text-red-500 font-bold ml-0.5 cursor-pointer">&times;</button>
+                </span>
+              )}
+              {activeAdvancedCount > 0 && (
+                <button
+                  onClick={resetAdvancedFilters}
+                  className="flex items-center gap-1 text-[12px] text-red-500 hover:text-red-700 hover:underline cursor-pointer font-medium transition-colors"
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                  <span>Hapus semua filter</span>
+                </button>
+              )}
+            </div>
 
-        {/* BANNER HIJAU */}
-        <div className={`w-full overflow-visible transition-all duration-500 ease-in-out ${showPanduan ? 'max-h-[300px] opacity-100 mb-0' : 'max-h-0 opacity-0 mb-[-20px]'}`}>
-          <div className="w-full bg-[#047857] rounded-md flex items-stretch relative h-[120px] shadow-sm">
-            <div className="absolute right-0 top-0 h-full w-[35%] flex items-center justify-center opacity-15">
-              <svg className="w-40 h-40 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-            </div>
-            <div className="w-1/3 pl-6 flex flex-col justify-center z-10">
-              <h2 className="text-white text-[16px] font-bold leading-snug">Ikuti Petunjuk<br/>Panduan Kerja</h2>
-            </div>
-            <div className="w-[260px] absolute left-[18%] top-1/2 -translate-y-1/2 z-20 group">
-              <div className="bg-white rounded-lg p-2.5 shadow-lg transition-all duration-300 ease-in-out group-hover:ring-2 group-hover:ring-emerald-500 group-hover:ring-offset-1 cursor-pointer">
-                <div className="flex items-start gap-2 mb-1">
-                  <div className="bg-[#047857] p-1 rounded text-white shrink-0 mt-0.5"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg></div>
-                  <h4 className="font-bold text-gray-900 text-[12px] leading-tight">Penerimaan Mahasiswa<br/>Baru (PMB)</h4>
-                </div>
-                <div className="flex justify-between items-center text-[10px] mb-1 text-gray-500">
-                  <span>Progres</span><span>{totalDone} dari {panduanData.length} tahap</span>
-                </div>
-                <div className="w-full bg-gray-200 rounded-full h-1.5 mb-1.5">
-                  <div className={`h-1.5 rounded-full transition-all duration-500 ${totalDone === panduanData.length ? 'bg-[#10b981]' : 'bg-[#f59e0b]'}`} style={{ width: `${(totalDone / panduanData.length) * 100}%` }}></div>
-                </div>
-                <div className="text-right">
-                  <button onClick={() => setIsDrawerOpen(true)} className={`font-semibold text-[11px] hover:underline ${totalDone === panduanData.length ? 'text-[#10b981]' : 'text-[#047857]'}`}>
-                    {totalDone === panduanData.length ? 'Selesai' : 'Proses'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* KOTAK FILTER */}
-        <div className="w-full bg-white border-t-2 border-t-[#f59e0b] rounded-md p-5 shadow-sm relative z-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
-            <div className="space-y-3">
-              <div className="flex items-center gap-3 relative z-50">
-                <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Periode</label>
-                <div className="relative w-full max-w-[360px]"><SearchableSelect options={periodeOptions} value={periode} onChange={setPeriode} placeholder="Pilih Periode..." /></div>
-              </div>
-              <div className="flex items-center gap-3 relative z-40">
-                <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Jalur Pendaftaran</label>
-                <div className="relative w-full max-w-[360px]"><SearchableSelect options={jalurOptions} value={jalur} onChange={setJalur} placeholder="Pilih Jalur..." /></div>
-              </div>
-              <div className="flex items-center gap-3 relative z-30">
-                <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Jenjang</label>
-                <div className="relative w-full max-w-[360px]"><SearchableSelect options={jenjangOptions} value={jenjang} onChange={setJenjang} placeholder="Pilih Jenjang..." /></div>
-              </div>
-            </div>
-            <div className="space-y-3">
-              <div className="flex items-center gap-3 relative z-20">
-                <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Gelombang</label>
-                <div className="relative w-full max-w-[360px]"><SearchableSelect options={gelombangOptions} value={gelombang} onChange={setGelombang} placeholder="Pilih Gelombang..." /></div>
-              </div>
-              <div className="flex items-center gap-3 relative z-10">
-                <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Sistem Kuliah</label>
-                <div className="relative w-full max-w-[360px]"><SearchableSelect options={sistemKuliahOptions} value={sistemKuliah} onChange={setSistemKuliah} placeholder="Pilih Sistem Kuliah..." /></div>
-              </div>
-              <div className="flex items-center gap-3 relative z-0">
-                <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Unit / Program Studi</label>
-                <div className="relative w-full max-w-[360px]"><SearchableSelect options={prodiOptions} value={prodi} onChange={setProdi} placeholder="Pilih Program Studi..." /></div>
-              </div>
+            {/* Sisi Kanan: Tombol Tampilkan Filter Lainnya */}
+            <div className="flex items-center justify-end shrink-0">
+              <button
+                onClick={openFilterModal}
+                className="group bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 px-3.5 py-1.5 rounded-sm text-[12.5px] font-medium flex items-center gap-2 shadow-2xs hover:shadow-xs transition-all duration-200 active:scale-95 cursor-pointer"
+              >
+                <svg className="w-3.5 h-3.5 text-gray-600 transition-transform duration-300 group-hover:rotate-12" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clipRule="evenodd" />
+                </svg>
+                <span>Tampilkan Filter Lainnya</span>
+                {activeAdvancedCount > 0 && (
+                  <span className="text-gray-700 font-bold text-[12px]">
+                    ({activeAdvancedCount})
+                  </span>
+                )}
+              </button>
             </div>
           </div>
         </div>
 
-        {/* KOTAK STATISTIK */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-2">
-          <StatCard title="Jumlah Peminat" value="0" theme="blue" icon={<svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>} leftData={{ value: '0', label: 'Akun Aktif' }} rightData={{ value: '0', label: 'Akun Belum Aktif' }} />
-          <StatCard title="Jumlah Pendaftar" value="0" theme="green" icon={<svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>} leftData={{ value: '0', label: 'Sudah Finalisasi' }} rightData={{ value: '0', label: 'Belum Finalisasi' }} />
-          <StatCard title="Jumlah Pendaftar Diterima Program Studi" value="0" theme="orange" icon={<svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72l5 2.73 5-2.73v3.72z"/></svg>} />
-          <StatCard title="Jumlah Pendaftar Daftar Ulang" value="0" theme="pink" icon={<svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72l5 2.73 5-2.73v3.72z"/></svg>} leftData={{ value: '0', label: 'Sudah Daftar Ulang' }} rightData={{ value: '0', label: 'Belum Daftar Ulang' }} />
+        {/* ================================================================ */}
+        {/* KOTAK STATISTIK (4 KARTU WARNA SESUAI PERSIS SCREENSHOT 1)        */}
+        {/* ================================================================ */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          
+          {/* Kartu 1: Jumlah Peminat (Biru Langit) */}
+          <StatCard
+            title="Jumlah Peminat"
+            value={statsData.peminat}
+            theme="blue"
+            icon={
+              <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+              </svg>
+            }
+            leftData={{ value: statsData.akunAktif, label: 'Akun Aktif' }}
+            rightData={{ value: statsData.akunBelumAktif, label: 'Akun Belum Aktif' }}
+          />
+
+          {/* Kartu 2: Jumlah Pendaftar (Hijau) */}
+          <StatCard
+            title="Jumlah Pendaftar"
+            value={statsData.pendaftar}
+            theme="green"
+            icon={
+              <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z" />
+              </svg>
+            }
+            leftData={{ value: statsData.sudahFinalisasi, label: 'Sudah Finalisasi' }}
+            rightData={{ value: statsData.belumFinalisasi, label: 'Belum Finalisasi' }}
+          />
+
+          {/* Kartu 3: Diterima Program Studi (Oranye / Amber) */}
+          <StatCard
+            title="Diterima Program Studi"
+            value={statsData.diterimaProdi}
+            theme="orange"
+            icon={
+              <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a10.912 10.912 0 01.35-2.008l4.4-1.885 5.5 2.357a10.94 10.94 0 01.35 2.008l2.64-1.131a1 1 0 000-1.84l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.761zm4.69 4.823v-3.77l2 1v3.77a7.001 7.001 0 01-2-1zm4 0v-3.77l2-1v3.77a7.001 7.001 0 01-2 1zm4-4.823l1.69-.723a11.115 11.115 0 01.25 3.76 1 1 0 01-.89.89 8.969 8.969 0 00-1.05.175V10.12z" />
+              </svg>
+            }
+          />
+
+          {/* Kartu 4: Jumlah Daftar Ulang (Merah) */}
+          <StatCard
+            title="Jumlah Daftar Ulang"
+            value={statsData.daftarUlang}
+            theme="pink"
+            icon={
+              <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a10.912 10.912 0 01.35-2.008l4.4-1.885 5.5 2.357a10.94 10.94 0 01.35 2.008l2.64-1.131a1 1 0 000-1.84l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.761zm4.69 4.823v-3.77l2 1v3.77a7.001 7.001 0 01-2-1zm4 0v-3.77l2-1v3.77a7.001 7.001 0 01-2 1zm4-4.823l1.69-.723a11.115 11.115 0 01.25 3.76 1 1 0 01-.89.89 8.969 8.969 0 00-1.05.175V10.12z" />
+              </svg>
+            }
+            leftData={{ value: statsData.sudahDaftarUlang, label: 'Sudah Daftar Ul...' }}
+            rightData={{ value: statsData.belumDaftarUlang, label: 'Belum Daftar Ul...' }}
+          />
+
         </div>
 
-        {/* KOTAK STATISTIK & TAB NAVIGASI */}
-        <div className="w-full bg-white rounded-lg shadow-sm border border-gray-200 mt-4 overflow-hidden">
+        {/* ================================================================ */}
+        {/* KOTAK STATISTIK & TAB NAVIGASI (GARIS BAWAH PERSIS SCREENSHOT 1) */}
+        {/* ================================================================ */}
+        <div
+          ref={tabContainerRef}
+          className="w-full bg-white rounded-sm shadow-xs border border-gray-200 mt-2 overflow-hidden transition-all duration-300"
+        >
 
-          <div className="flex flex-wrap gap-2 border-b border-gray-200 p-4 bg-gray-50">
+          <div className="flex items-center gap-1 border-b border-gray-200 px-4 sm:px-6 pt-2 bg-white overflow-x-auto hide-scrollbar whitespace-nowrap">
             {tabs.map((tab) => (
               <button
                 key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`py-2 px-4 text-[14px] font-medium rounded-md transition-all duration-200 border ${
+                onClick={() => {
+                  if (tab === 'Perusahaan') {
+                    setPerusahaanMode('perusahaan');
+                  }
+                  setActiveTab(tab);
+                }}
+                className={`py-3 px-3.5 text-[13.5px] transition-all duration-200 border-b-2 font-medium cursor-pointer ${
                   activeTab === tab
-                    ? 'bg-white border-emerald-500 text-emerald-600 shadow-sm'
-                    : 'bg-transparent border-transparent text-gray-600 hover:bg-gray-200 hover:text-gray-800'
+                    ? 'border-[#1b4f9c] text-[#1b4f9c] font-bold'
+                    : 'border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300'
                 }`}
               >
                 {tab}
@@ -447,20 +673,235 @@ const Dashboard = () => {
             ))}
           </div>
 
-          <div className="p-6">
-            {activeTab === 'Statistik' && <PendaftarChart />}
-            {activeTab === 'Info Grafik' && <TabelInfoGrafik />}
-            {activeTab === 'Funnel Pendaftaran' && <TabelFunnelPendaftaran />}
-            {activeTab !== 'Statistik' && activeTab !== 'Info Grafik' && activeTab !== 'Funnel Pendaftaran' && (
-              <div className="flex items-center justify-center h-[400px] text-gray-400 bg-gray-50 rounded-lg border border-dashed border-gray-300">
-                <p>Konten untuk <strong>{activeTab}</strong> belum tersedia.</p>
-              </div>
+          <div className="p-4 sm:p-6 transition-all duration-300">
+            {activeTab === 'Statistik' && (
+              <PendaftarChart
+                periode={periode}
+                prodi={prodi}
+                gelombang={gelombang}
+                jalur={jalur}
+                jenisPendaftaran={jenisPendaftaran}
+                sistemKuliah={sistemKuliah}
+                jenjang={jenjang}
+                pendidikanAsal={pendidikanAsal}
+                onToggleFilter={handleQuickChartFilter}
+                onOpenPerusahaanTab={(mode = 'perusahaan') => {
+                  setPerusahaanMode(mode);
+                  setActiveTab('Perusahaan');
+                  tabContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+              />
             )}
+            {activeTab === 'Info Grafik' && (
+              <TabelInfoGrafik
+                periode={periode}
+                prodi={prodi}
+                gelombang={gelombang}
+                jalur={jalur}
+                jenisPendaftaran={jenisPendaftaran}
+                sistemKuliah={sistemKuliah}
+                jenjang={jenjang}
+                pendidikanAsal={pendidikanAsal}
+              />
+            )}
+            {activeTab === 'Funnel Pendaftaran' && <TabelFunnelPendaftaran />}
+            {activeTab === 'Funnel Bulanan' && <TabelFunnelBulanan />}
+            {activeTab === 'Mahasiswa' && <TabelMahasiswaBaru />}
+            {activeTab === 'Perusahaan' && (
+              <TabelPerusahaan
+                key={perusahaanMode}
+                initialMode={perusahaanMode}
+                periode={periode}
+                prodi={prodi}
+                gelombang={gelombang}
+                jalur={jalur}
+                jenisPendaftaran={jenisPendaftaran}
+                sistemKuliah={sistemKuliah}
+                jenjang={jenjang}
+                pendidikanAsal={pendidikanAsal}
+              />
+            )}
+
+            {/* Fallback untuk tab yang belum ada kontennya */}
+            {activeTab !== 'Statistik' &&
+              activeTab !== 'Info Grafik' &&
+              activeTab !== 'Funnel Pendaftaran' &&
+              activeTab !== 'Funnel Bulanan' &&
+              activeTab !== 'Mahasiswa' &&
+              activeTab !== 'Perusahaan' && (
+                <div className="flex items-center justify-center h-[350px] text-gray-400 bg-gray-50 rounded-lg border border-dashed border-gray-300 animate-fade-in">
+                  <p>Konten untuk <strong>{activeTab}</strong> belum tersedia.</p>
+                </div>
+              )}
           </div>
 
         </div>
 
       </div>
+
+      {/* ================================================================ */}
+      {/* MODAL FILTER LANJUTAN (ANIMASI STANDAR BUKA & TUTUP CEPAT)        */}
+      {/* ================================================================ */}
+      {isFilterModalOpen && (
+        <div 
+          className={`fixed inset-0 bg-black/45 z-[100] flex items-center justify-center p-4 backdrop-blur-[1px] ${
+            isFilterClosing ? 'modal-backdrop-exit' : 'modal-backdrop-enter'
+          }`}
+          onClick={closeFilterModal}
+        >
+          <div 
+            className={`bg-white rounded-lg shadow-2xl w-full max-w-[760px] p-6 relative border border-gray-200 ${
+              isFilterClosing ? 'modal-content-exit' : 'modal-content-enter'
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header Modal */}
+            <div className="flex items-center justify-between mb-6 pb-3 border-b border-gray-100">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 rounded-md bg-blue-50 text-[#1b4f9c]">
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <h3 className="text-[19px] font-bold text-gray-800">Filter Lanjutan</h3>
+              </div>
+              <button
+                onClick={closeFilterModal}
+                className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-full transition-colors cursor-pointer"
+                title="Tutup"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Grid 2 Kolom Filter Sesuai Screenshot 2 */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+              
+              {/* Kolom 1, Baris 1: Gelombang */}
+              <div className="space-y-1.5">
+                <label className="text-[13px] font-bold text-[#1b4f9c] block">
+                  Gelombang
+                </label>
+                <select
+                  value={tempGelombang}
+                  onChange={(e) => setTempGelombang(e.target.value)}
+                  className="w-full border border-gray-300 rounded-sm px-3 py-2 text-[13px] text-gray-700 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all duration-200 cursor-pointer"
+                >
+                  {gelombangOptions.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Kolom 2, Baris 1: Jalur Pendaftaran */}
+              <div className="space-y-1.5">
+                <label className="text-[13px] font-bold text-[#1b4f9c] block">
+                  Jalur Pendaftaran
+                </label>
+                <select
+                  value={tempJalur}
+                  onChange={(e) => setTempJalur(e.target.value)}
+                  className="w-full border border-gray-300 rounded-sm px-3 py-2 text-[13px] text-gray-700 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all duration-200 cursor-pointer"
+                >
+                  {jalurOptions.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Kolom 1, Baris 2: Jenis Pendaftaran */}
+              <div className="space-y-1.5">
+                <label className="text-[13px] font-bold text-[#1b4f9c] block">
+                  Jenis Pendaftaran
+                </label>
+                <select
+                  value={tempJenisPendaftaran}
+                  onChange={(e) => setTempJenisPendaftaran(e.target.value)}
+                  className="w-full border border-gray-300 rounded-sm px-3 py-2 text-[13px] text-gray-700 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all duration-200 cursor-pointer"
+                >
+                  {jenisPendaftaranOptions.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Kolom 2, Baris 2: Sistem Kuliah */}
+              <div className="space-y-1.5">
+                <label className="text-[13px] font-bold text-[#1b4f9c] block">
+                  Sistem Kuliah
+                </label>
+                <select
+                  value={tempSistemKuliah}
+                  onChange={(e) => setTempSistemKuliah(e.target.value)}
+                  className="w-full border border-gray-300 rounded-sm px-3 py-2 text-[13px] text-gray-700 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all duration-200 cursor-pointer"
+                >
+                  {sistemKuliahOptions.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Kolom 1, Baris 3: Jenjang */}
+              <div className="space-y-1.5">
+                <label className="text-[13px] font-bold text-[#1b4f9c] block">
+                  Jenjang
+                </label>
+                <select
+                  value={tempJenjang}
+                  onChange={(e) => setTempJenjang(e.target.value)}
+                  className="w-full border border-gray-300 rounded-sm px-3 py-2 text-[13px] text-gray-700 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all duration-200 cursor-pointer"
+                >
+                  {jenjangOptions.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Kolom 2, Baris 3: Pendidikan Asal */}
+              <div className="space-y-1.5">
+                <label className="text-[13px] font-bold text-[#1b4f9c] block">
+                  Pendidikan Asal
+                </label>
+                <select
+                  value={tempPendidikanAsal}
+                  onChange={(e) => setTempPendidikanAsal(e.target.value)}
+                  className="w-full border border-gray-300 rounded-sm px-3 py-2 text-[13px] text-gray-700 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all duration-200 cursor-pointer"
+                >
+                  {pendidikanAsalOptions.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+
+            </div>
+
+            {/* Footer Modal: Tombol Terapkan & Tutup */}
+            <div className="flex justify-end items-center gap-3 mt-8 pt-4 border-t border-gray-100">
+              <button
+                onClick={handleApplyFilter}
+                className="bg-[#1b4f9c] hover:bg-[#163d7a] text-white px-5 py-2 rounded-md font-semibold text-[13px] flex items-center gap-2 shadow-xs transition-all duration-200 active:scale-95 cursor-pointer"
+              >
+                <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clipRule="evenodd" />
+                </svg>
+                <span>Terapkan</span>
+              </button>
+
+              <button
+                onClick={closeFilterModal}
+                className="bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 px-5 py-2 rounded-md font-semibold text-[13px] flex items-center gap-1.5 transition-all duration-200 active:scale-95 cursor-pointer"
+              >
+                <span>&times;</span>
+                <span>Tutup</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };

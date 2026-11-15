@@ -1,88 +1,96 @@
 import { useState } from 'react';
 
 const StatCard = ({ title, value, icon, theme, leftData, rightData }) => {
-  // State untuk mendeteksi hover pada masing-masing frame
   const [hoverLeft, setHoverLeft] = useState(false);
   const [hoverRight, setHoverRight] = useState(false);
 
-  // Peta warna gradien berdasarkan tema
+  // Peta warna gradien berdasarkan tema persis sesuai tampilan Siakad UIKA
   const themes = {
-    blue: 'bg-gradient-to-br from-[#38bdf8] to-[#0284c7]',
-    green: 'bg-gradient-to-br from-[#34d399] to-[#059669]',
-    orange: 'bg-gradient-to-br from-[#fbbf24] to-[#ea580c]',
-    pink: 'bg-gradient-to-br from-[#f472b6] to-[#be123c]',
+    blue: 'bg-gradient-to-br from-[#00c0ef] to-[#009abf]',
+    green: 'bg-gradient-to-br from-[#00a65a] to-[#008d4c]',
+    orange: 'bg-gradient-to-br from-[#f39c12] to-[#e08e0b]',
+    pink: 'bg-gradient-to-br from-[#dd4b39] to-[#d73925]',
+    red: 'bg-gradient-to-br from-[#dd4b39] to-[#d73925]',
   };
 
   return (
-    // Animasi Kartu Utama
-    <div className={`relative p-5 rounded-xl text-white shadow-md flex flex-col justify-between h-full min-h-[190px] transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl hover:brightness-105 cursor-pointer ${themes[theme]}`}>
+    // Kartu utama dengan animasi naik (lift up hover -translate-y-2 & shadow-xl)
+    <div className={`relative p-4 sm:p-5 rounded-md text-white shadow-xs flex flex-col justify-between h-full min-h-[175px] transform transition-all duration-300 ease-out hover:-translate-y-2 hover:shadow-xl hover:brightness-105 cursor-pointer ${themes[theme] || themes.blue}`}>
       
       {/* Bagian Atas: Judul & Ikon */}
-      <div className="flex justify-between items-start gap-3 mb-2">
+      <div className="flex justify-between items-start gap-3 mb-1">
         <h3 className="text-[14px] font-bold leading-snug flex-1">
           {title}
         </h3>
-        <div className="bg-white/20 p-2 rounded-lg shrink-0">
+        <div className="bg-white/20 p-2 rounded-lg shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
           {icon}
         </div>
       </div>
 
       {/* Angka Utama */}
-      <div className="text-[38px] font-bold leading-none my-2">
+      <div className="text-[36px] sm:text-[40px] font-bold leading-none my-2.5">
         {value}
       </div>
 
-      {/* 🔥 DUA FRAME KANAN KIRI */}
+      {/* Sub-box Bawah (Container terpadu dengan divider garis tengah sesuai gambar) */}
       {leftData && rightData ? (
-        <div className="flex gap-2 mt-auto">
-          
-          {/* Frame Kiri */}
-          <div 
-            onMouseEnter={() => setHoverLeft(true)}
-            onMouseLeave={() => setHoverLeft(false)}
-            className={`flex-1 bg-white/20 rounded-lg p-2.5 flex justify-between items-center transition-all duration-300 ease-in-out cursor-default ${
-              hoverLeft ? 'bg-white/30 shadow-inner scale-[1.03]' : ''
-            }`}
-          >
-            <div className="flex flex-col items-center justify-center flex-1">
-              <span className="text-[17px] font-bold leading-none mb-1">{leftData.value}</span>
-              <span className="text-[10px] opacity-90 leading-tight text-center">{leftData.label}</span>
-            </div>
-            {/* Panah Muncul Saat Hover Kiri */}
-            <div className={`flex items-center justify-center shrink-0 transition-all duration-300 ${
-              hoverLeft ? 'opacity-100 translate-x-0 w-5' : 'opacity-0 -translate-x-2 w-0'
-            }`}>
-              <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-              </svg>
-            </div>
-          </div>
+        <div className="mt-auto pt-2">
+          <div className="bg-black/15 rounded flex items-stretch overflow-hidden divide-x divide-white/20">
+            
+            {/* Frame Kiri */}
+            <div 
+              onMouseEnter={() => setHoverLeft(true)}
+              onMouseLeave={() => setHoverLeft(false)}
+              className={`flex-1 p-2 flex justify-between items-center transition-all duration-200 cursor-pointer ${
+                hoverLeft ? 'bg-black/25' : 'hover:bg-black/10'
+              }`}
+            >
+              <div className="flex flex-col items-center justify-center flex-1">
+                <span className="text-[16px] font-bold leading-none mb-1">{leftData.value}</span>
+                <span className="text-[10px] text-white/90 leading-tight text-center truncate max-w-[95px]" title={leftData.label}>
+                  {leftData.label}
+                </span>
+              </div>
 
-          {/* Frame Kanan */}
-          <div 
-            onMouseEnter={() => setHoverRight(true)}
-            onMouseLeave={() => setHoverRight(false)}
-            className={`flex-1 bg-white/20 rounded-lg p-2.5 flex justify-between items-center transition-all duration-300 ease-in-out cursor-default ${
-              hoverRight ? 'bg-white/30 shadow-inner scale-[1.03]' : ''
-            }`}
-          >
-            <div className="flex flex-col items-center justify-center flex-1">
-              <span className="text-[17px] font-bold leading-none mb-1">{rightData.value}</span>
-              <span className="text-[10px] opacity-90 leading-tight text-center">{rightData.label}</span>
+              {/* Ikon Panah Muncul Saat Kursor Mengarah ke Kiri */}
+              <div className={`flex items-center justify-center shrink-0 transition-all duration-300 ease-out ${
+                hoverLeft ? 'opacity-100 translate-x-0 w-4 ml-1' : 'opacity-0 -translate-x-2 w-0 overflow-hidden'
+              }`}>
+                <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </div>
             </div>
-            {/* Panah Muncul Saat Hover Kanan */}
-            <div className={`flex items-center justify-center shrink-0 transition-all duration-300 ${
-              hoverRight ? 'opacity-100 translate-x-0 w-5' : 'opacity-0 -translate-x-2 w-0'
-            }`}>
-              <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-              </svg>
-            </div>
-          </div>
 
+            {/* Frame Kanan */}
+            <div 
+              onMouseEnter={() => setHoverRight(true)}
+              onMouseLeave={() => setHoverRight(false)}
+              className={`flex-1 p-2 flex justify-between items-center transition-all duration-200 cursor-pointer ${
+                hoverRight ? 'bg-black/25' : 'hover:bg-black/10'
+              }`}
+            >
+              <div className="flex flex-col items-center justify-center flex-1">
+                <span className="text-[16px] font-bold leading-none mb-1">{rightData.value}</span>
+                <span className="text-[10px] text-white/90 leading-tight text-center truncate max-w-[95px]" title={rightData.label}>
+                  {rightData.label}
+                </span>
+              </div>
+
+              {/* Ikon Panah Muncul Saat Kursor Mengarah ke Kanan */}
+              <div className={`flex items-center justify-center shrink-0 transition-all duration-300 ease-out ${
+                hoverRight ? 'opacity-100 translate-x-0 w-4 ml-1' : 'opacity-0 -translate-x-2 w-0 overflow-hidden'
+              }`}>
+                <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </div>
+            </div>
+
+          </div>
         </div>
       ) : (
-        <div className="h-[52px]"></div>
+        <div className="h-[46px]"></div>
       )}
       
     </div>

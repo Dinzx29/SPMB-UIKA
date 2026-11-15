@@ -34,18 +34,14 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
-const PublicOnlyRoute = ({ children }) => {
-  const { user } = useAuth();
-  if (user) return <Navigate to="/admin/dashboard" replace />;
-  return children;
-};
-
 function App() {
   return (
     <AuthProvider>
       <Router>
         <Routes>
-          <Route path="/" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
+          {/* Halaman Login selalu tampil di rute utama saat npm run dev dibuka */}
+          <Route path="/" element={<Login />} />
+          <Route path="/login" element={<Login />} />
 
           <Route path="/admin/dashboard" element={<ProtectedRoute><DashboardLayout><AdminDashboard /></DashboardLayout></ProtectedRoute>} />
 
