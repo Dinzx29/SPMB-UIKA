@@ -1,26 +1,43 @@
-import { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import SearchableSelect from '../../components/ui/SearchableSelect';
+import { basePendaftarList } from '../../data/pendaftarData';
+
+const FACULTY_PRODI_MATCH = {
+  '-- Fakultas Keguruan Dan Ilmu Pendidikan': ['Pendidikan Vokasional', 'Pendidikan Matematika', 'Teknologi Pendidikan', 'Pendidikan Masyarakat', 'Pendidikan Profesi Guru', 'Pendidikan Bahasa Inggris'],
+  '-- Fakultas Hukum': ['Hukum Bisnis', 'Ilmu Hukum'],
+  '-- Fakultas Ekonomi Dan Bisnis': ['Manajemen', 'Bisnis Digital', 'Akuntansi', 'Perdagangan Internasional', 'Perdangan Internasional'],
+  '-- Fakultas Agama Islam': ['Ekonomi Syariah', 'Manajemen Haji', 'Bimbingan Dan Konseling', 'Komunikasi Dan Penyiaran Islam', 'Hukum Keluarga Islam', "Al-Qur'an Dan Tafsir", 'Pendidikan Agama Islam', 'Madrasah Ibtidaiyah'],
+  '-- Fakultas Teknik Dan Sains': ['Teknik Elektro', 'Teknik Mesin', 'Teknik Sipil', 'Ilmu Lingkungan', 'Rekayasa Pertanian', 'Teknik Informatika', 'Sistem Informasi'],
+  '-- Sekolah Pascasarjana': ['(S2)', '(S3)'],
+  '-- Fakultas Ilmu Kesehatan': ['Kesehatan Masyarakat', 'Gizi'],
+};
+
+const normalizeText = (value) => (value || '').toLowerCase().replace(/\s+/g, ' ').trim();
 
 const Pendaftar = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const navFilter = location.state || {};
 
   // STATE UNTUK SEMUA FILTER 
-  const [periode, setPeriode] = useState('-- Semua Periode --');
-  const [gelombang, setGelombang] = useState('-- Semua Gelombang --');
-  const [jalur, setJalur] = useState('-- Semua Jalur Pendaftaran --');
-  const [sistemKuliah, setSistemKuliah] = useState('-- Semua Sistem Kuliah --');
-  const [prodi, setProdi] = useState('-- Semua Unit / Program Studi --');
+  const [periode, setPeriode] = useState(navFilter.periode || '-- Semua Periode --');
+  const [gelombang, setGelombang] = useState(navFilter.gelombang || '-- Semua Gelombang --');
+  const [jalur, setJalur] = useState(navFilter.jalur || '-- Semua Jalur Pendaftaran --');
+  const [sistemKuliah, setSistemKuliah] = useState(navFilter.sistemKuliah || '-- Semua Sistem Kuliah --');
+  const [prodi, setProdi] = useState(navFilter.prodi || '-- Semua Unit / Program Studi --');
   const [pilihan, setPilihan] = useState('-- Semua Pilihan --');
-  const [statusPendaftar, setStatusPendaftar] = useState([]);
+  const [statusPendaftar, setStatusPendaftar] = useState(
+    Array.isArray(navFilter.statusPendaftar) ? navFilter.statusPendaftar : []
+  );
 
-  // STATE UNTUK PENCARIAN & TOOLBAR FILTER
+  // STATE UNTUK PENCARIAN, PAGINATION & TOOLBAR FILTER
   const [searchQuery, setSearchQuery] = useState('');
   const [toolbarFilterValue, setToolbarFilterValue] = useState('-- Semua --');
+  const [pageSize, setPageSize] = useState(10);
+  const [currentPage, setCurrentPage] = useState(1);
 
   // STATE UNTUK KONTROL DROPDOWN KUSTOM
-  const [isPilihanOpen, setIsPilihanOpen] = useState(false);
-  const pilihanRef = useRef(null);
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const statusRef = useRef(null);
   const [isAksiOpen, setIsAksiOpen] = useState(false);
@@ -88,7 +105,6 @@ const Pendaftar = () => {
   // Menutup dropdown jika klik di luar area
   useEffect(() => {
     function handleClickOutside(event) {
-      if (pilihanRef.current && !pilihanRef.current.contains(event.target)) setIsPilihanOpen(false);
       if (statusRef.current && !statusRef.current.contains(event.target)) setIsStatusOpen(false);
       if (aksiRef.current && !aksiRef.current.contains(event.target)) setIsAksiOpen(false);
     }
@@ -182,6 +198,7 @@ const Pendaftar = () => {
     if (value === '-- Semua Unit / Program Studi --' || value === 'Universitas Ibn Khaldun') {
       setPilihan('-- Semua Pilihan --');
     }
+    setCurrentPage(1);
   };
 
   const isPilihanDisabled = prodi === '-- Semua Unit / Program Studi --' || prodi === 'Universitas Ibn Khaldun';
@@ -192,18 +209,20 @@ const Pendaftar = () => {
     } else {
       setStatusPendaftar([...statusPendaftar, value]);
     }
+    setCurrentPage(1);
   };
 
   const handleRemoveStatusChip = (e, value) => {
     e.stopPropagation();
     setStatusPendaftar(statusPendaftar.filter((v) => v !== value));
+    setCurrentPage(1);
   };
 
-  // DATA OPSI FILTER
+  // DATA OPSI FILTER (DISESUAIKAN DENGAN DATA DUMMY)
   const generatePeriodeOptions = () => {
-    const currentYear = new Date().getFullYear();
+    const startYear = Math.max(2027, new Date().getFullYear());
     const options = ['-- Semua Periode --'];
-    for (let year = currentYear; year >= 1990; year--) {
+    for (let year = startYear; year >= 2020; year--) {
       options.push(`${year} Genap`);
       options.push(`${year} Ganjil`);
     }
@@ -211,20 +230,30 @@ const Pendaftar = () => {
   };
 
   const periodeOptions = generatePeriodeOptions();
-  const gelombangOptions = ["-- Semua Gelombang --", "Gelombang 1", "Gelombang 2", "Gelombang 3", "KIP A", "KIP B", "KIP C"];
-  const jalurOptions = ["-- Semua Jalur Pendaftaran --", "Jalur Reguler (Ujian Mandiri)", "Jalur Beasiswa KIP", "Jalur Prestasi", "Jalur Alih Jenjang / Pindahan", "Jalur Pascasarjana & Profesi"];
-  const sistemKuliahOptions = ["-- Semua Sistem Kuliah --", "Reguler", "Karyawan", "Karyawan RPL YAPE"];
-  const pilihanOptions = ["-- Semua Pilihan --", "Pilihan 1"];
+  const gelombangOptions = ['-- Semua Gelombang --', 'Gelombang 1', 'Gelombang 2', 'Gelombang 3'];
+  const jalurOptions = [
+    '-- Semua Jalur Pendaftaran --',
+    'SELEKSI MANDIRI',
+    'BEASISWA KIP',
+    'Jalur Prestasi',
+    'PPG (Guru Tertentu)',
+    'RPL PEROLEHAN SKS',
+    'RPL Transfer SKS',
+    'PASCASARJANA (S2)',
+    'PASCASARJANA (S3)',
+  ];
+  const sistemKuliahOptions = ['-- Semua Sistem Kuliah --', 'Reguler', 'Karyawan'];
+  const pilihanOptions = ['-- Semua Pilihan --', 'Pilihan 1', 'Pilihan 2', 'Pilihan 3'];
 
   const prodiOptions = [
-    "-- Semua Unit / Program Studi --", "Universitas Ibn Khaldun", "-- Fakultas Keguruan Dan Ilmu Pendidikan",
-    "--- S1 - Pendidikan Vokasional Desain Fashion", "--- S1 - Pendidikan Matematika", "--- S1 - Teknologi Pendidikan", "--- S1 - Pendidikan Masyarakat", "--- Prof - Pendidikan Profesi Guru", "--- S1 - Pendidikan Bahasa Inggris",
-    "-- Fakultas Hukum", "--- S2 - Hukum Bisnis (2)", "--- S1 - Ilmu Hukum",
-    "-- Fakultas Ekonomi Dan Bisnis", "--- S1 - Manajemen", "--- S1 - Bisnis Digital", "--- S1 - Akuntansi", "--- S1 - Perdangan Internasional",
-    "-- Fakultas Agama Islam", "--- S1 - Ekonomi Syariah", "--- S1 - Manajemen Haji Dan Umroh", "--- S1 - Bimbingan Dan Konseling Pendidikan Islam", "--- S1 - Komunikasi Dan Penyiaran Islam", "--- S1 - Hukum Keluarga Islam", "--- S1 - Ilmu Al-Qur'an Dan Tafsir", "--- S1 - Pendidikan Agama Islam", "--- S1 - Pendidikan Guru Madrasah Ibtidaiyah",
-    "-- Fakultas Teknik Dan Sains", "--- S1 - Teknik Elektro", "--- S1 - Teknik Mesin", "--- S1 - Teknik Sipil", "--- S1 - Ilmu Lingkungan", "--- S1 - Rekayasa Pertanian Dan Biosistem", "--- S1 - Teknik Informatika", "--- S1 - Sistem Informasi",
-    "-- Sekolah Pascasarjana", "--- S3 - Ekonomi Syariah (S3)", "--- S2 - Ekonomi Syariah (S2)", "--- S2 - Manajemen (S2)", "--- S2 - Komunikasi Dan Penyiaran Islam (S2)", "--- S3 - Pendidikan Agama Islam (S3)", "--- S2 - Teknologi Pendidikan(S2)", "--- S2 - Pendidikan Agama Islam (S2)",
-    "-- Fakultas Ilmu Kesehatan", "--- S1 - Kesehatan Masyarakat", "--- S1 - Gizi",
+    '-- Semua Unit / Program Studi --', 'Universitas Ibn Khaldun', '-- Fakultas Keguruan Dan Ilmu Pendidikan',
+    '--- S1 - Pendidikan Vokasional Desain Fashion', '--- S1 - Pendidikan Matematika', '--- S1 - Teknologi Pendidikan', '--- S1 - Pendidikan Masyarakat', '--- Prof - Pendidikan Profesi Guru', '--- S1 - Pendidikan Bahasa Inggris',
+    '-- Fakultas Hukum', '--- S2 - Hukum Bisnis (2)', '--- S1 - Ilmu Hukum',
+    '-- Fakultas Ekonomi Dan Bisnis', '--- S1 - Manajemen', '--- S1 - Bisnis Digital', '--- S1 - Akuntansi', '--- S1 - Perdagangan Internasional',
+    '-- Fakultas Agama Islam', '--- S1 - Ekonomi Syariah', '--- S1 - Manajemen Haji Dan Umroh', '--- S1 - Bimbingan Dan Konseling Pendidikan Islam', '--- S1 - Komunikasi Dan Penyiaran Islam', '--- S1 - Hukum Keluarga Islam', "--- S1 - Ilmu Al-Qur'an Dan Tafsir", '--- S1 - Pendidikan Agama Islam', '--- S1 - Pendidikan Guru Madrasah Ibtidaiyah',
+    '-- Fakultas Teknik Dan Sains', '--- S1 - Teknik Elektro', '--- S1 - Teknik Mesin', '--- S1 - Teknik Sipil', '--- S1 - Ilmu Lingkungan', '--- S1 - Rekayasa Pertanian Dan Biosistem', '--- S1 - Teknik Informatika', '--- S1 - Sistem Informasi',
+    '-- Sekolah Pascasarjana', '--- S3 - Ekonomi Syariah (S3)', '--- S2 - Ekonomi Syariah (S2)', '--- S2 - Manajemen (S2)', '--- S2 - Komunikasi Dan Penyiaran Islam (S2)', '--- S3 - Pendidikan Agama Islam (S3)', '--- S2 - Teknologi Pendidikan (S2)', '--- S2 - Pendidikan Agama Islam (S2)',
+    '-- Fakultas Ilmu Kesehatan', '--- S1 - Kesehatan Masyarakat', '--- S1 - Gizi',
   ];
 
   const statusPendaftarGroups = [
@@ -250,129 +279,122 @@ const Pendaftar = () => {
     { label: 'Belum Memiliki Prodi', value: 'Belum Memiliki Prodi' },
   ];
 
-  // DUMMY DATA UNTUK MODAL REVIEW
-  const reviewData = [
-    { no: 1, status: 'Akun Aktif (Pendaftar)', jumlah: '', ket: '' },
-    { no: 2, status: 'Akun Belum Aktif (Peminat)', jumlah: '', ket: '' },
-    { no: 3, status: 'Sudah Finalisasi', jumlah: '', ket: '' },
-    { no: 4, status: 'Belum Finalisasi', jumlah: '', ket: '' },
-    { no: 5, status: 'Lulus', jumlah: '', ket: '' },
-    { no: 6, status: 'Tidak Lulus', jumlah: '', ket: '' },
-    { no: 7, status: 'Rekomendasi', jumlah: '', ket: '' },
-    { no: 8, status: 'Belum Daftar Ulang', jumlah: '', ket: '' },
-    { no: 9, status: 'Belum Diterima Prodi', jumlah: '', ket: '' },
-    { no: 10, status: 'Cadangan', jumlah: '', ket: '' },
-    { no: 11, status: 'Daftar Ulang', jumlah: '', ket: '' },
-    { no: 12, status: 'Sudah Memiliki NIM', jumlah: '', ket: '' },
-    { no: 13, status: 'Belum Memiliki NIM', jumlah: '', ket: '' },
-    { no: 14, status: 'NIM Tidak Sama dengan PMB', jumlah: '', ket: '' },
-    { no: 15, status: 'Tidak Memiliki Prodi', jumlah: '', ket: '' },
-  ];
+  const filteredWithoutStatus = useMemo(() => basePendaftarList.filter((item) => {
+    // 1. Filter Periode
+    if (periode && periode !== '-- Semua Periode --') {
+      if (!item.jalur.toLowerCase().startsWith(periode.toLowerCase())) return false;
+    }
 
-  // DUMMY DATA PENDAFTAR (TABEL UTAMA)
-  const pendaftarData = [
-    {
-      id: 1,
-      inisial: 'UB',
-      warna: 'bg-stone-700',
-      isFoto: false,
-      nama: 'UBAIDILLAH',
-      kode: '4112560008',
-      jalur: '2025 Ganjil - Gelombang 1',
-      ketJalur: 'RPL PEROLEHAN SKS (S2) - Karyawan',
-      prodi: ['S2 - Pendidikan Agama Islam (S2)'],
-      status: ['Belum Finalisasi', 'Belum Diterima Prodi'],
-      email: 'ud659454@gmail.com',
-      telepon: '085810582733'
-    },
-    {
-      id: 2,
-      inisial: 'RK',
-      warna: 'bg-emerald-800',
-      isFoto: false,
-      nama: 'RICKA KRISNAWATI',
-      kode: '4112560007',
-      jalur: '2025 Ganjil - Gelombang 1',
-      ketJalur: 'RPL PEROLEHAN SKS (S2) - Karyawan',
-      prodi: ['S2 - Ekonomi Syariah (S2)'],
-      status: ['Belum Finalisasi', 'Belum Diterima Prodi'],
-      email: 'rickakrisnawati42@gmail.com',
-      telepon: '081380576099'
-    },
-    {
-      id: 3,
-      inisial: 'AS',
-      warna: 'bg-teal-800',
-      isFoto: false,
-      nama: 'AHMAD SOGI',
-      kode: '4112560006',
-      jalur: '2025 Ganjil - Gelombang 1',
-      ketJalur: 'RPL PEROLEHAN SKS (S2) - Karyawan',
-      prodi: ['S2 - Pendidikan Agama Islam (S2)'],
-      status: ['Belum Finalisasi', 'Belum Diterima Prodi'],
-      email: 'ahmadsogi58@gmail.com',
-      telepon: '085959516263'
-    },
-    {
-      id: 4,
-      inisial: '',
-      warna: '',
-      isFoto: true,
-      nama: 'AENUL YAKIN',
-      kode: '4112560005',
-      jalur: '2025 Ganjil - Gelombang 1',
-      ketJalur: 'PASCASARJANA (S2) - Karyawan',
-      prodi: ['S2 - Manajemen (S2)', 'S2 - Ekonomi Syariah (S2)', 'S2 - Teknologi Pendidikan (S2)'],
-      status: ['Lulus', 'Sudah Daftar Ulang', 'Belum Memiliki NIM'],
-      email: 'intanbariyah@gmail.com',
-      telepon: '081382058641'
-    },
-    {
-      id: 5,
-      inisial: 'DD',
-      warna: 'bg-rose-800',
-      isFoto: false,
-      nama: 'DIORA DICKY FAURILIO',
-      kode: '4112560004',
-      jalur: '2025 Ganjil - Gelombang 1',
-      ketJalur: 'RPL PEROLEHAN SKS (S2) - Karyawan',
-      prodi: ['S2 - Pendidikan Agama Islam (S2)'],
-      status: ['Belum Diterima Prodi'],
-      email: 'dioradiodf@gmail.com',
-      telepon: '081931710836'
-    },
-    {
-      id: 6,
-      inisial: 'AI',
-      warna: 'bg-blue-900',
-      isFoto: false,
-      nama: 'ASEP IRVAN SOPANDI',
-      kode: '4112560003',
-      jalur: '2025 Ganjil - Gelombang 1',
-      ketJalur: 'RPL PEROLEHAN SKS (S2) - Karyawan',
-      prodi: ['S2 - Teknologi Pendidikan (S2)'],
-      status: ['Belum Finalisasi', 'Belum Diterima Prodi'],
-      email: 'afessirfan@gmail.com',
-      telepon: '085794077317'
-    },
-  ];
+    // 2. Filter Gelombang
+    if (gelombang && gelombang !== '-- Semua Gelombang --' && gelombang !== '-- Semua --') {
+      if (!item.jalur.toLowerCase().includes(gelombang.toLowerCase())) return false;
+    }
+
+    // 3. Filter Sistem Kuliah
+    if (sistemKuliah && sistemKuliah !== '-- Semua Sistem Kuliah --' && sistemKuliah !== '-- Semua --') {
+      const skLower = sistemKuliah.toLowerCase();
+      if (skLower.includes('rpl')) {
+        if (!item.ketJalur.toLowerCase().includes('karyawan')) return false;
+      } else if (!item.ketJalur.toLowerCase().includes(skLower)) {
+        return false;
+      }
+    }
+
+    // 4. Filter Jalur Pendaftaran
+    if (jalur && jalur !== '-- Semua Jalur Pendaftaran --' && jalur !== '-- Semua --') {
+      const jLower = jalur.toLowerCase();
+      const ketLower = (item.ketJalur || '').toLowerCase();
+      if (jLower === 'jalur rpl') {
+        if (!ketLower.includes('rpl')) return false;
+      } else if (jLower.includes('mandiri')) {
+        if (!ketLower.includes('seleksi mandiri')) return false;
+      } else if (jLower.includes('kip')) {
+        if (!ketLower.includes('kip')) return false;
+      } else if (jLower.includes('alih jenjang') || jLower.includes('pindahan')) {
+        if (!ketLower.includes('rpl')) return false;
+      } else if (!ketLower.includes(jLower)) {
+        return false;
+      }
+    }
+
+    // 5. Filter Unit / Program Studi & Pilihan (1 / 2 / 3)
+    const pilihanIdx = pilihan.startsWith('Pilihan ') ? Number(pilihan.split(' ')[1]) - 1 : -1;
+    if (pilihanIdx >= 0 && !item.prodi[pilihanIdx]) {
+      return false;
+    }
+
+    if (prodi && prodi !== '-- Semua Unit / Program Studi --' && prodi !== 'Universitas Ibn Khaldun') {
+      const targetProdiSlice = pilihanIdx >= 0 ? [item.prodi[pilihanIdx]].filter(Boolean) : item.prodi;
+      if (prodi.startsWith('--- ')) {
+        const rawTarget = prodi.replace('--- ', '').toLowerCase();
+        const normalizedTarget = rawTarget === 's2 - hukum bisnis (s2)' ? 's2 - hukum bisnis' : rawTarget;
+        const matchProdi = targetProdiSlice.some((p) => normalizeText(p).includes(normalizedTarget));
+        if (!matchProdi) return false;
+      } else if (prodi.startsWith('-- ')) {
+        const keywords = FACULTY_PRODI_MATCH[prodi] || [];
+        const matchFac = targetProdiSlice.some((p) =>
+          keywords.some((kw) => normalizeText(p).includes(kw.toLowerCase()))
+        );
+        if (!matchFac) return false;
+      }
+    }
+
+    return true;
+  }), [periode, gelombang, sistemKuliah, jalur, prodi, pilihan]);
+
+  // DUMMY DATA REAL-TIME UNTUK MODAL REVIEW SESUAI FILTER AKTIF
+  const reviewData = useMemo(() => {
+    const countBy = (statusName) =>
+      filteredWithoutStatus.filter((item) => (item.filterStatuses || item.status || []).includes(statusName)).length;
+    const periodeLabel = periode === '-- Semua Periode --' ? 'Semua Periode' : `Periode ${periode}`;
+
+    return [
+      { no: 1, status: 'Akun Aktif (Pendaftar)', jumlah: countBy('Akun Aktif (Pendaftar)'), ket: `Akun aktif pada ${periodeLabel}` },
+      { no: 2, status: 'Akun Belum Aktif (Peminat)', jumlah: countBy('Akun Belum Aktif (Peminat)'), ket: `Akun peminat pada ${periodeLabel}` },
+      { no: 3, status: 'Sudah Finalisasi', jumlah: countBy('Sudah Finalisasi'), ket: 'Telah mengunci biodata & berkas' },
+      { no: 4, status: 'Belum Finalisasi', jumlah: countBy('Belum Finalisasi'), ket: 'Belum menyelesaikan finalisasi data' },
+      { no: 5, status: 'Lulus', jumlah: countBy('Lulus'), ket: 'Dinyatakan lulus seleksi masuk' },
+      { no: 6, status: 'Tidak Lulus', jumlah: countBy('Tidak Lulus'), ket: '-' },
+      { no: 7, status: 'Direkomendasikan', jumlah: countBy('Direkomendasikan'), ket: '-' },
+      { no: 8, status: 'Belum Daftar Ulang', jumlah: countBy('Belum Daftar Ulang'), ket: 'Lulus namun belum daftar ulang' },
+      { no: 9, status: 'Belum Diterima Prodi', jumlah: countBy('Belum Diterima Prodi'), ket: 'Menunggu hasil seleksi / penetapan prodi' },
+      { no: 10, status: 'Cadangan', jumlah: countBy('Cadangan'), ket: '-' },
+      { no: 11, status: 'Sudah Daftar Ulang', jumlah: countBy('Sudah Daftar Ulang'), ket: 'Sudah melunasi biaya daftar ulang' },
+      { no: 12, status: 'Sudah Memiliki NIM', jumlah: countBy('Sudah Memiliki NIM'), ket: 'NIM mahasiswa sudah terbit' },
+      { no: 13, status: 'Belum Memiliki NIM', jumlah: countBy('Belum Memiliki NIM'), ket: 'Menunggu proses generate NIM' },
+      { no: 14, status: 'NIM Tidak Sama dengan PMB', jumlah: countBy('NIM Tidak Sama Dengan PMB'), ket: '-' },
+      { no: 15, status: 'Belum Memiliki Prodi', jumlah: countBy('Belum Memiliki Prodi'), ket: '-' },
+    ];
+  }, [filteredWithoutStatus, periode]);
 
   // Helper Penentu Warna Badge Status yang Formal dan Kontras
   const getStatusBadgeStyle = (st) => {
-    if (st === 'Belum Finalisasi' || st.includes('Tidak Lulus') || st.includes('Batal')) {
+    if (st === 'Belum Finalisasi' || st.includes('Tidak Lulus') || st.includes('Batal') || st.includes('Belum Aktif')) {
       return 'bg-red-600 text-white'; // Merah formal
     }
     if (st.includes('Lulus') || st.includes('Sudah')) {
       return 'bg-emerald-600 text-white'; // Hijau formal
     }
-    // Belum Diterima Prodi, Belum Memiliki NIM, Cadangan, Rekomendasi
     return 'bg-amber-600 text-white'; // Amber/Oranye formal
   };
 
-  const filteredData = pendaftarData.filter((item) => {
+  const filteredData = useMemo(() => filteredWithoutStatus.filter((item) => {
+    // 6. Filter Status Pendaftar
+    if (statusPendaftar.length > 0) {
+      const allStatuses = item.filterStatuses || item.status;
+      const matchesStatus = statusPendaftar.some((s) => allStatuses.includes(s));
+      if (!matchesStatus) return false;
+    }
+
+    // 7. Filter Pencarian Teks Berdasarkan Kategori Toolbar
     const query = searchQuery.toLowerCase().trim();
     if (!query) return true;
 
+    if (toolbarFilterValue === 'Foto Pendaftar') {
+      if (query === 'foto' || query === 'ada') return Boolean(item.isFoto);
+      if (query === 'inisial' || query === 'tidak') return !item.isFoto;
+      return item.nama.toLowerCase().includes(query) || item.inisial.toLowerCase().includes(query);
+    }
     if (toolbarFilterValue === 'Nama & Kode Pendaftar') {
       return item.nama.toLowerCase().includes(query) || item.kode.toLowerCase().includes(query);
     }
@@ -385,17 +407,39 @@ const Pendaftar = () => {
     if (toolbarFilterValue === 'Kontak') {
       return item.email.toLowerCase().includes(query) || (item.telepon && item.telepon.toLowerCase().includes(query));
     }
+    if (toolbarFilterValue === 'NIK / No. KTP') {
+      return (item.nik || '').toLowerCase().includes(query);
+    }
+    if (toolbarFilterValue === 'NIM' || toolbarFilterValue === 'NIM Mahasiswa') {
+      return (item.nim || '').toLowerCase().includes(query);
+    }
 
     return (
       item.nama.toLowerCase().includes(query) ||
       item.kode.toLowerCase().includes(query) ||
+      (item.nik || '').toLowerCase().includes(query) ||
+      (item.nim || '').toLowerCase().includes(query) ||
+      (item.noUjian || '').toLowerCase().includes(query) ||
       item.prodi.join(' ').toLowerCase().includes(query) ||
       item.email.toLowerCase().includes(query) ||
       item.jalur.toLowerCase().includes(query) ||
       item.ketJalur.toLowerCase().includes(query) ||
+      item.status.join(' ').toLowerCase().includes(query) ||
       (item.telepon && item.telepon.toLowerCase().includes(query))
     );
-  });
+  }), [filteredWithoutStatus, statusPendaftar, searchQuery, toolbarFilterValue]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * pageSize;
+  const paginatedData = filteredData.slice(startIndex, startIndex + pageSize);
+
+  const paginationPages = useMemo(() => {
+    if (totalPages <= 5) return Array.from({ length: totalPages }, (_, i) => i + 1);
+    if (safePage <= 3) return [1, 2, 3, 4, '...', totalPages];
+    if (safePage >= totalPages - 2) return [1, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+    return [1, '...', safePage - 1, safePage, safePage + 1, '...', totalPages];
+  }, [safePage, totalPages]);
 
   return (
     <div className="relative flex flex-col gap-5 w-full font-sans bg-[#f8fafc] p-4 sm:p-6 min-h-screen text-slate-800">
@@ -428,14 +472,14 @@ const Pendaftar = () => {
               <div className="flex items-center gap-3 relative z-50">
                 <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Periode</label>
                 <div className="relative w-full max-w-[360px]">
-                  <SearchableSelect options={periodeOptions} value={periode} onChange={setPeriode} placeholder="Pilih Periode..." />
+                  <SearchableSelect options={periodeOptions} value={periode} onChange={(val) => { setPeriode(val); setCurrentPage(1); }} placeholder="Pilih Periode..." />
                 </div>
               </div>
 
               <div className="flex items-center gap-3 relative z-40">
                 <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Gelombang</label>
                 <div className="relative w-full max-w-[360px]">
-                  <SearchableSelect options={gelombangOptions} value={gelombang} onChange={setGelombang} placeholder="Pilih Gelombang..." />
+                  <SearchableSelect options={gelombangOptions} value={gelombang} onChange={(val) => { setGelombang(val); setCurrentPage(1); }} placeholder="Pilih Gelombang..." />
                 </div>
               </div>
 
@@ -452,7 +496,7 @@ const Pendaftar = () => {
                   <SearchableSelect
                     options={pilihanOptions}
                     value={pilihan}
-                    onChange={setPilihan}
+                    onChange={(val) => { setPilihan(val); setCurrentPage(1); }}
                     placeholder="Pilih Pilihan..."
                     disabled={isPilihanDisabled}
                   />
@@ -465,14 +509,14 @@ const Pendaftar = () => {
               <div className="flex items-center gap-3 relative z-20">
                 <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Jalur Pendaftaran</label>
                 <div className="relative w-full max-w-[360px]">
-                  <SearchableSelect options={jalurOptions} value={jalur} onChange={setJalur} placeholder="Pilih Jalur..." />
+                  <SearchableSelect options={jalurOptions} value={jalur} onChange={(val) => { setJalur(val); setCurrentPage(1); }} placeholder="Pilih Jalur..." />
                 </div>
               </div>
 
               <div className="flex items-center gap-3 relative z-10">
                 <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Sistem Kuliah</label>
                 <div className="relative w-full max-w-[360px]">
-                  <SearchableSelect options={sistemKuliahOptions} value={sistemKuliah} onChange={setSistemKuliah} placeholder="Pilih Sistem Kuliah..." />
+                  <SearchableSelect options={sistemKuliahOptions} value={sistemKuliah} onChange={(val) => { setSistemKuliah(val); setCurrentPage(1); }} placeholder="Pilih Sistem Kuliah..." />
                 </div>
               </div>
 
@@ -480,16 +524,44 @@ const Pendaftar = () => {
                 <label className="w-36 text-[13px] font-bold text-[#f59e0b] shrink-0">Status Pendaftar</label>
                 <div className="relative w-full max-w-[360px]">
                   <div
-                    className="w-full appearance-none border border-gray-400 rounded-sm py-1.5 px-3 text-[13px] text-gray-700 bg-white cursor-pointer flex justify-between items-center transition-colors hover:border-gray-500 h-[34px]"
+                    className="w-full appearance-none border border-gray-400 rounded-sm py-1 px-2 text-[13px] text-gray-700 bg-white cursor-pointer flex justify-between items-center gap-1.5 transition-colors hover:border-gray-500 min-h-[34px]"
                     onClick={() => setIsStatusOpen(!isStatusOpen)}
                   >
-                    <span className={`${statusPendaftar.length > 0 ? 'text-gray-700 font-medium' : 'text-gray-400'} truncate pr-2`}>
-                      {statusPendaftar.length === 0
-                        ? '-- Semua Status Pendaftar --'
-                        : statusPendaftar.length === 1
-                        ? statusPendaftar[0]
-                        : `${statusPendaftar.length} Status Dipilih (${statusPendaftar.join(', ')})`}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1 flex-1 min-w-0">
+                      {statusPendaftar.length === 0 ? (
+                        <span className="text-gray-400 px-1 truncate">-- Semua Status Pendaftar --</span>
+                      ) : (
+                        statusPendaftar.map((st) => (
+                          <span
+                            key={st}
+                            className="inline-flex items-center gap-1 bg-slate-100 border border-slate-300 text-slate-800 text-[12px] px-1.5 py-0.5 rounded-xs max-w-full"
+                          >
+                            <button
+                              type="button"
+                              onClick={(e) => handleRemoveStatusChip(e, st)}
+                              className="text-slate-500 hover:text-red-600 font-bold leading-none cursor-pointer"
+                              title={`Hapus ${st}`}
+                            >
+                              &times;
+                            </button>
+                            <span className="truncate">{st}</span>
+                          </span>
+                        ))
+                      )}
+                    </div>
+                    {statusPendaftar.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setStatusPendaftar([]);
+                        }}
+                        title="Hapus semua status"
+                        className="text-gray-400 hover:text-gray-700 font-bold text-[14px] px-1 cursor-pointer shrink-0"
+                      >
+                        &times;
+                      </button>
+                    )}
                     <svg className={`w-3.5 h-3.5 text-gray-600 transition-transform shrink-0 ${isStatusOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                     </svg>
@@ -551,7 +623,10 @@ const Pendaftar = () => {
               <div className="relative">
                 <select
                   value={toolbarFilterValue}
-                  onChange={(e) => setToolbarFilterValue(e.target.value)}
+                  onChange={(e) => {
+                    setToolbarFilterValue(e.target.value);
+                    setCurrentPage(1);
+                  }}
                   className="appearance-none border border-slate-300 rounded-md h-[36px] pl-3 pr-8 text-[13px] font-medium outline-none bg-white min-w-[190px] text-slate-700 cursor-pointer shadow-2xs hover:border-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 transition-all"
                 >
                   {toolbarFilterOptions.map((opt, idx) => (
@@ -564,7 +639,13 @@ const Pendaftar = () => {
               </div>
 
               {/* Input Group Pencarian Terpadu dengan Tombol Cari & Reset */}
-              <div className="flex items-center h-[36px] rounded-md border border-slate-300 bg-white overflow-hidden shadow-2xs focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setCurrentPage(1);
+                }}
+                className="flex items-center h-[36px] rounded-md border border-slate-300 bg-white overflow-hidden shadow-2xs focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all"
+              >
                 <div className="pl-3 text-slate-400">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -574,12 +655,15 @@ const Pendaftar = () => {
                   type="text"
                   placeholder="Ketik kata kunci pencarian..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setCurrentPage(1);
+                  }}
                   className="h-full pl-2.5 pr-3 text-[13px] outline-none w-[200px] sm:w-[260px] text-slate-700 bg-transparent placeholder-slate-400"
                 />
                 <div className="flex items-center h-full border-l border-slate-200 shrink-0">
                   <button
-                    type="button"
+                    type="submit"
                     title="Cari Data"
                     className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 h-full flex items-center justify-center transition-colors cursor-pointer"
                   >
@@ -590,7 +674,11 @@ const Pendaftar = () => {
                   <button
                     type="button"
                     title="Reset Pencarian"
-                    onClick={() => { setSearchQuery(''); setToolbarFilterValue('-- Semua --'); }}
+                    onClick={() => {
+                      setSearchQuery('');
+                      setToolbarFilterValue('-- Semua --');
+                      setCurrentPage(1);
+                    }}
                     className="bg-[#0f3b66] hover:bg-[#0a2745] text-white px-3.5 h-full flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -598,7 +686,7 @@ const Pendaftar = () => {
                     </svg>
                   </button>
                 </div>
-              </div>
+              </form>
 
             </div>
 
@@ -703,8 +791,8 @@ const Pendaftar = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200/80">
-                {filteredData.length > 0 ? (
-                  filteredData.map((item, index) => (
+                {paginatedData.length > 0 ? (
+                  paginatedData.map((item, index) => (
                     <tr
                       key={item.id}
                       className={`transition-colors ${index % 2 === 0 ? 'bg-white hover:bg-slate-50/80' : 'bg-[#fafbfc] hover:bg-slate-50/80'
@@ -734,8 +822,8 @@ const Pendaftar = () => {
                       <td className="px-4 py-3.5 border-r border-slate-200/70 align-top">
                         <button
                           type="button"
-                          onClick={() => navigate('/admin/data_pendaftar')}
-                          className="text-[#0f3b66] hover:text-blue-700 hover:underline font-bold text-[13.5px] leading-tight mb-1 text-left tracking-tight uppercase transition-colors"
+                          onClick={() => navigate('/admin/data_pendaftar', { state: { pendaftar: item, mode: 'detail' } })}
+                          className="text-[#0f3b66] hover:text-blue-700 hover:underline font-bold text-[13.5px] leading-tight mb-1 text-left tracking-tight transition-colors cursor-pointer"
                         >
                           {item.nama}
                         </button>
@@ -757,7 +845,11 @@ const Pendaftar = () => {
                         <div className="flex flex-col gap-1.5">
                           {item.prodi.map((prd, i) => (
                             <div key={i} className="flex items-start gap-1.5">
-                              <span className="bg-slate-700 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                              <span
+                                className={`text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 shadow-2xs ${
+                                  item.status.includes('Lulus') ? 'bg-emerald-600' : 'bg-slate-700'
+                                }`}
+                              >
                                 {i + 1}
                               </span>
                               <span className="text-slate-900 text-[12.5px] font-medium leading-tight">{prd}</span>
@@ -767,12 +859,12 @@ const Pendaftar = () => {
                       </td>
 
                       {/* Status Pendaftar (Badge Warna Formal) */}
-                      <td className="px-3 py-3.5 text-center border-r border-slate-200/70 align-top">
-                        <div className="flex flex-col items-center gap-1.5">
+                      <td className="px-3 py-3.5 border-r border-slate-200/70 align-top">
+                        <div className="flex flex-col items-start gap-1">
                           {item.status.map((st, idx) => (
                             <span
                               key={idx}
-                              className={`text-[11px] font-semibold px-2.5 py-1 rounded-md w-full max-w-[135px] text-center shadow-2xs tracking-tight ${getStatusBadgeStyle(st)}`}
+                              className={`text-[11px] font-semibold px-2 py-0.5 rounded shadow-2xs tracking-tight whitespace-nowrap ${getStatusBadgeStyle(st)}`}
                             >
                               {st}
                             </span>
@@ -805,8 +897,8 @@ const Pendaftar = () => {
                       <td className="px-3 py-3.5 text-center align-top">
                         <div className="flex justify-center items-center gap-1.5">
                           <button
-                            title="Detail Pendaftar"
-                            onClick={() => navigate('/admin/data_pendaftar')}
+                            title="Detail"
+                            onClick={() => navigate('/admin/data_pendaftar', { state: { pendaftar: item, mode: 'detail' } })}
                             className="bg-sky-600 hover:bg-sky-700 text-white p-2 rounded-md transition-all shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer"
                           >
                             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -848,30 +940,90 @@ const Pendaftar = () => {
             <div className="flex flex-col sm:flex-row justify-between items-center mt-5 pt-3 border-t border-slate-100 gap-3.5">
 
               <div className="text-xs text-slate-600 font-medium">
-                Menampilkan <span className="font-semibold text-slate-900">1 - {filteredData.length}</span> dari{' '}
-                <span className="font-semibold text-[#0f3b66]">5.078 data</span>{' '}
-                <span className="text-slate-400">(0.296 detik)</span>
+                Hal {safePage}/{totalPages} (Menampilkan{' '}
+                <span className="font-semibold text-slate-900">
+                  {startIndex + 1} - {Math.min(startIndex + pageSize, filteredData.length)}
+                </span>{' '}
+                dari{' '}
+                <span className="font-semibold text-[#0f3b66]">
+                  {filteredData.length.toLocaleString('id-ID')} data
+                </span>
+                , <span className="text-slate-400">0.0717 detik</span>)
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <select className="border border-slate-300 rounded-md py-1.5 px-2.5 text-xs font-medium outline-none bg-white text-slate-700 cursor-pointer hover:border-slate-400 focus:ring-1 focus:ring-blue-500">
-                  <option value="10">10 baris</option>
-                  <option value="25">25 baris</option>
-                  <option value="50">50 baris</option>
-                  <option value="100">100 baris</option>
+                <select
+                  value={pageSize}
+                  onChange={(e) => {
+                    setPageSize(Number(e.target.value));
+                    setCurrentPage(1);
+                  }}
+                  className="border border-slate-300 rounded-md py-1.5 px-2.5 text-xs font-medium outline-none bg-white text-slate-700 cursor-pointer hover:border-slate-400 focus:ring-1 focus:ring-blue-500"
+                >
+                  <option value={10}>10 baris</option>
+                  <option value={25}>25 baris</option>
+                  <option value={50}>50 baris</option>
+                  <option value={100}>100 baris</option>
                 </select>
 
                 <div className="inline-flex rounded-md shadow-2xs">
-                  <button className="px-2.5 py-1.5 border border-slate-300 bg-white text-slate-500 hover:bg-slate-50 rounded-l-md text-xs font-semibold">«</button>
-                  <button className="px-2.5 py-1.5 border-t border-b border-r border-slate-300 bg-white text-slate-500 hover:bg-slate-50 text-xs font-semibold">‹</button>
+                  <button
+                    type="button"
+                    disabled={safePage === 1}
+                    onClick={() => setCurrentPage(1)}
+                    className="px-2.5 py-1.5 border border-slate-300 bg-white text-slate-500 hover:bg-slate-50 disabled:opacity-40 rounded-l-md text-xs font-semibold cursor-pointer disabled:cursor-default"
+                  >
+                    «
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safePage === 1}
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    className="px-2.5 py-1.5 border-t border-b border-r border-slate-300 bg-white text-slate-500 hover:bg-slate-50 disabled:opacity-40 text-xs font-semibold cursor-pointer disabled:cursor-default"
+                  >
+                    ‹
+                  </button>
 
-                  <button className="px-3 py-1.5 border-t border-b border-r border-[#0f3b66] bg-[#0f3b66] text-white font-semibold text-xs">1</button>
-                  <button className="px-3 py-1.5 border-t border-b border-r border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">2</button>
-                  <button className="px-3 py-1.5 border-t border-b border-r border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">3</button>
-                  <button className="px-3 py-1.5 border-t border-b border-r border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">4</button>
+                  {paginationPages.map((p, idx) =>
+                    p === '...' ? (
+                      <span
+                        key={`dots-${idx}`}
+                        className="px-2.5 py-1.5 border-t border-b border-r border-slate-300 bg-white text-slate-400 text-xs select-none"
+                      >
+                        ...
+                      </span>
+                    ) : (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => setCurrentPage(p)}
+                        className={`px-3 py-1.5 border-t border-b border-r text-xs cursor-pointer ${
+                          safePage === p
+                            ? 'border-[#0f3b66] bg-[#0f3b66] text-white font-semibold'
+                            : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-medium'
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    )
+                  )}
 
-                  <button className="px-2.5 py-1.5 border-t border-b border-r border-slate-300 bg-white text-slate-500 hover:bg-slate-50 text-xs font-semibold">›</button>
-                  <button className="px-2.5 py-1.5 border border-slate-300 bg-white text-slate-500 hover:bg-slate-50 rounded-r-md text-xs font-semibold">»</button>
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                    className="px-2.5 py-1.5 border-t border-b border-r border-slate-300 bg-white text-slate-500 hover:bg-slate-50 disabled:opacity-40 text-xs font-semibold cursor-pointer disabled:cursor-default"
+                  >
+                    ›
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setCurrentPage(totalPages)}
+                    className="px-2.5 py-1.5 border border-slate-300 bg-white text-slate-500 hover:bg-slate-50 disabled:opacity-40 rounded-r-md text-xs font-semibold cursor-pointer disabled:cursor-default"
+                  >
+                    »
+                  </button>
                 </div>
               </div>
 

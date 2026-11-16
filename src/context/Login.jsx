@@ -41,17 +41,17 @@ const Login = () => {
 
   return (
     <div className="min-h-screen w-full bg-gradient-to-tr from-[#eef2f7] via-[#f3f5f9] to-[#e8edf5] flex items-center justify-center p-4 sm:p-6 md:p-10 font-sans selection:bg-emerald-500 selection:text-white">
-      
+
       {/* ======================================================== */}
       {/* KARTU UTAMA FLOATING DENGAN FRAME KOTAK RAPI             */}
       {/* ======================================================== */}
       <div className="bg-white rounded-[32px] shadow-[0_25px_60px_-15px_rgba(15,23,42,0.1)] border border-gray-100 max-w-[1020px] w-full flex flex-col md:flex-row relative overflow-hidden">
-        
+
         {/* ======================================================== */}
         {/* SISI KIRI: FORM LOGIN ADMIN (BERSIH, MINIMALIS, RAPI)     */}
         {/* ======================================================== */}
         <div className="w-full md:w-[50%] lg:w-[48%] p-8 sm:p-12 md:p-12 lg:p-14 flex flex-col justify-between relative z-10">
-          
+
           {/* Brand Logo & Nama Kampus */}
           <div className="flex items-center gap-2.5 mb-8">
             <div className="w-9 h-9 rounded-xl overflow-hidden flex items-center justify-center bg-gray-50 p-1 border border-gray-100 shadow-2xs">
@@ -69,7 +69,7 @@ const Login = () => {
 
           {/* Form Content */}
           <div className="my-auto py-2">
-            
+
             {/* Header Title */}
             <div className="mb-7">
               <h1 className="text-2xl sm:text-[26px] font-extrabold text-gray-900 tracking-tight">
@@ -95,7 +95,7 @@ const Login = () => {
             )}
 
             <form onSubmit={handleLogin} autoComplete="off" className="space-y-4">
-              
+
               {/* Field Email */}
               <div className="space-y-1.5">
                 <label className="block text-[12px] font-semibold text-gray-500">
@@ -206,7 +206,7 @@ const Login = () => {
         {/* SISI KKANAN: FRAME KOTAK FOTO GEDUNG (FULL & GRADIASI SOFT) */}
         {/* ======================================================== */}
         <div className="w-full md:w-[50%] lg:w-[52%] relative min-h-[360px] md:min-h-[560px] overflow-hidden">
-          
+
           {/* Foto Gedung UIKA (Full, Proporsional, Tanpa Animasi Gerak) */}
           <img
             src={fotoGedung}

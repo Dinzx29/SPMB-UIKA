@@ -242,8 +242,8 @@ const basePtAsal = [
   { shortLabel: 'Universitas Terbuka', fullName: 'Universitas Terbuka', jumlah: 16 },
   { shortLabel: 'Universitas Islam Negeri..', fullName: 'Universitas Islam Negeri Syarif Hidayatullah', jumlah: 15 },
   { shortLabel: 'Universitas Negeri Medan', fullName: 'Universitas Negeri Medan', jumlah: 8 },
-  { shortLabel: 'Universitas PGRI..', fullName: 'Universitas PGRI Silampari', jumlah: 8 },
-  { shortLabel: 'Sekolah Tinggi Keguruan..', fullName: 'Sekolah Tinggi Keguruan dan Ilmu Pendidikan', jumlah: 7 },
+  { shortLabel: 'Universitas PGRI..', fullName: 'Universitas PGRI Palembang', jumlah: 8 },
+  { shortLabel: 'Sekolah Tinggi Keguruan..', fullName: 'Sekolah Tinggi Keguruan dan Ilmu Pendidikan PGRI Bandar Lampung', jumlah: 7 },
   { shortLabel: 'Universitas Ahmad Dahlan', fullName: 'Universitas Ahmad Dahlan', jumlah: 7 },
   { shortLabel: 'Universitas HKBP..', fullName: 'Universitas HKBP Nommensen', jumlah: 7 },
   { shortLabel: 'Lainnya', fullName: 'Lainnya (Perguruan Tinggi Lainnya)', jumlah: 613 },
@@ -562,6 +562,72 @@ const renderWorkProdiBarLabel = (data) => (props) => {
   );
 };
 
+// Komponen Empty State ala Highcharts SIAKAD saat periode belum memiliki data (misal 2027 Genap)
+const EmptyDonutRing = ({ innerR = 54, outerR = 92 }) => (
+  <svg viewBox="0 0 220 220" className="w-[205px] h-[205px] select-none" aria-hidden="true">
+    <circle cx="110" cy="110" r={outerR} fill="none" stroke="#334155" strokeWidth="1.25" />
+    <circle cx="110" cy="110" r={innerR} fill="none" stroke="#334155" strokeWidth="1.25" />
+  </svg>
+);
+
+const EmptyFunnelChart = () => (
+  <svg viewBox="0 0 500 340" className="w-full max-w-[480px] h-auto select-none" aria-hidden="true">
+    <line x1="226" y1="36" x2="252" y2="39" stroke="#cbd5e1" strokeWidth="1" />
+    <line x1="226" y1="36" x2="245" y2="66" stroke="#94a3b8" strokeWidth="1" />
+    <text x="258" y="42" className="text-[12.5px] font-bold fill-gray-900">
+      Mengikuti Seleksi
+    </text>
+    <text x="258" y="56" className="text-[12px] font-medium fill-gray-800">
+      0
+    </text>
+    <text x="252" y="75" className="text-[12.5px] font-bold fill-gray-900">
+      Peminat
+    </text>
+    <text x="252" y="90" className="text-[12px] font-medium fill-gray-800">
+      0
+    </text>
+  </svg>
+);
+
+const EmptyAxisChart = ({
+  orientation = 'horizontal',
+  showZeroLabel = false,
+  heightClass = 'h-[300px]',
+}) => {
+  if (orientation === 'vertical') {
+    return (
+      <div className={`w-full ${heightClass} flex flex-col justify-between pt-2 pb-1 select-none`}>
+        <div className="relative flex-1 border-l border-gray-200/90 ml-2 mr-4">
+          <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-gray-200" />
+          <span className="absolute left-1/2 top-1/2 -translate-y-1/2 ml-2 text-[11.5px] font-bold text-gray-800">
+            0
+          </span>
+        </div>
+        <div className="relative h-5 ml-2 mr-4">
+          <span className="absolute left-1/2 -translate-x-1/2 top-1 text-[11px] text-gray-500">
+            0
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`w-full ${heightClass} flex items-center select-none px-2`}>
+      <div className="w-full flex items-center gap-3">
+        <span className="text-[11px] text-gray-500 w-4 text-right shrink-0">0</span>
+        <div className="relative flex-1 border-t border-dashed border-gray-200">
+          {showZeroLabel && (
+            <span className="absolute left-1/2 -translate-x-1/2 -top-5 text-[11.5px] font-bold text-gray-800">
+              0
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // Komponen Kartu Donut Reusable untuk Baris 3 & Baris 4/5
 const DonutBreakdownCard = ({
   title,
@@ -599,75 +665,81 @@ const DonutBreakdownCard = ({
       </div>
 
       <div className={`relative w-full ${heightClass} flex items-center justify-center my-2`}>
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart margin={{ top: 26, right: 50, bottom: 26, left: 50 }}>
-            <Pie
-              data={data}
-              dataKey="value"
-              nameKey="name"
-              cx="50%"
-              cy="50%"
-              innerRadius={innerR}
-              outerRadius={outerR}
-              startAngle={90}
-              endAngle={-270}
-              paddingAngle={data.length > 1 ? 2 : 0}
-              label={renderPieOuterLabel}
-              labelLine={false}
-              onClick={(entry) => {
-                if (isInteractive && entry?.name) {
-                  onSelectItem(entry.name);
-                }
-              }}
-              className={isInteractive ? 'cursor-pointer outline-none' : 'outline-none'}
-            >
-              {data.map((entry, index) => (
-                <Cell
-                  key={`cell-${index}`}
-                  fill={entry.color}
-                  style={{ cursor: isInteractive ? 'pointer' : 'default' }}
-                />
-              ))}
-            </Pie>
-            <Tooltip content={<CustomDonutTooltip title={title} totalSum={totalSum} />} />
-          </PieChart>
-        </ResponsiveContainer>
+        {totalSum === 0 ? (
+          <EmptyDonutRing innerR={innerR} outerR={outerR} />
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart margin={{ top: 26, right: 50, bottom: 26, left: 50 }}>
+              <Pie
+                data={data}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                innerRadius={innerR}
+                outerRadius={outerR}
+                startAngle={90}
+                endAngle={-270}
+                paddingAngle={data.length > 1 ? 2 : 0}
+                label={renderPieOuterLabel}
+                labelLine={false}
+                onClick={(entry) => {
+                  if (isInteractive && entry?.name) {
+                    onSelectItem(entry.name);
+                  }
+                }}
+                className={isInteractive ? 'cursor-pointer outline-none' : 'outline-none'}
+              >
+                {data.map((entry, index) => (
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={entry.color}
+                    style={{ cursor: isInteractive ? 'pointer' : 'default' }}
+                  />
+                ))}
+              </Pie>
+              <Tooltip content={<CustomDonutTooltip title={title} totalSum={totalSum} />} />
+            </PieChart>
+          </ResponsiveContainer>
+        )}
       </div>
 
-      <div className="w-full mt-2 border-t border-gray-100 pt-1">
-        <div
-          className={`divide-y divide-gray-100/80 ${
-            scrollable ? 'max-h-[156px] overflow-y-auto pr-2 custom-scrollbar' : ''
-          }`}
-        >
-          {data.map((item, idx) => {
-            const selected = isFiltered && item.name === activeValue;
-            return (
-              <div
-                key={idx}
-                onClick={() => isInteractive && onSelectItem(item.name)}
-                title={isInteractive ? (selected ? 'Klik untuk hapus filter' : `Filter: ${item.name}`) : undefined}
-                className={`group relative flex justify-between items-center py-2 text-[12.5px] px-1.5 rounded transition-colors ${
-                  isInteractive ? 'cursor-pointer hover:bg-blue-50/70' : 'hover:bg-gray-50/80'
-                } ${selected ? 'bg-blue-50/80 ring-1 ring-blue-200' : ''}`}
-              >
-                <div className="flex items-center gap-2.5 truncate">
-                  <span
-                    className="w-2.5 h-2.5 rounded-[3px] shrink-0"
-                    style={{ backgroundColor: item.color }}
-                  ></span>
-                  <span className={`truncate ${selected ? 'text-[#1b4f9c] font-bold' : 'text-gray-700 font-medium'}`}>
-                    {item.name}
+      {data.length > 0 && (
+        <div className="w-full mt-2 border-t border-gray-100 pt-1">
+          <div
+            className={`divide-y divide-gray-100/80 ${
+              scrollable ? 'max-h-[156px] overflow-y-auto pr-2 custom-scrollbar' : ''
+            }`}
+          >
+            {data.map((item, idx) => {
+              const selected = isFiltered && item.name === activeValue;
+              return (
+                <div
+                  key={idx}
+                  onClick={() => isInteractive && onSelectItem(item.name)}
+                  title={isInteractive ? (selected ? 'Klik untuk hapus filter' : `Filter: ${item.name}`) : undefined}
+                  className={`group relative flex justify-between items-center py-2 text-[12.5px] px-1.5 rounded transition-colors ${
+                    isInteractive ? 'cursor-pointer hover:bg-blue-50/70' : 'hover:bg-gray-50/80'
+                  } ${selected ? 'bg-blue-50/80 ring-1 ring-blue-200' : ''}`}
+                >
+                  <div className="flex items-center gap-2.5 truncate">
+                    <span
+                      className="w-2.5 h-2.5 rounded-[3px] shrink-0"
+                      style={{ backgroundColor: item.color }}
+                    ></span>
+                    <span className={`truncate ${selected ? 'text-[#1b4f9c] font-bold' : 'text-gray-700 font-medium'}`}>
+                      {item.name}
+                    </span>
+                  </div>
+                  <span className={`font-semibold shrink-0 ml-2 ${selected ? 'text-[#1b4f9c]' : 'text-gray-600'}`}>
+                    {item.countStr}
                   </span>
                 </div>
-                <span className={`font-semibold shrink-0 ml-2 ${selected ? 'text-[#1b4f9c]' : 'text-gray-600'}`}>
-                  {item.countStr}
-                </span>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
@@ -706,8 +778,67 @@ const PendaftarChart = ({
     const selectedYear = yearMatch ? parseInt(yearMatch[0], 10) : 2026;
     const isGenap = periode.toLowerCase().includes('genap');
 
+    const isEmptyPeriode = periode.startsWith('2027');
+
+    if (isEmptyPeriode) {
+      const currentYearCode = `${selectedYear}${isGenap ? '2' : '1'}`;
+      const prevYearCode = `${selectedYear - 1}${isGenap ? '2' : '1'}`;
+      const emptyFunnelStages = baseFunnelStages.map((st, idx) => ({
+        ...st,
+        num: 0,
+        count: '0',
+        prevCount: '0',
+        isDown: false,
+        percentageDiff: '0%',
+        percentage: idx === 0 ? null : '0.00%',
+      }));
+      return {
+        isEmptyPeriode: true,
+        subtitle: `Periode Akademik ${periode}`,
+        currentYearCode,
+        prevYearCode,
+        funnelStages: emptyFunnelStages,
+        barComparison: emptyFunnelStages.map((st) => ({
+          name: st.name,
+          PeriodeSekarang: 0,
+          PeriodeLalu: 0,
+        })),
+        trafikDonut: baseTrafikDonut.map((item) => ({
+          ...item,
+          value: 0,
+          countStr: '0',
+        })),
+        statistikBulanan: [],
+        statistikKumulatif: [],
+        cumDomainMax: 100,
+        freqDomainMax: 100,
+        targetPMB: 0,
+        jalurDonut: [],
+        jenisDonut: [],
+        sistemDonut: [],
+        jenisKelaminDonut: [],
+        tahunLulus: [],
+        tahunLulusMaxTick: 100,
+        jenisPendidikanDonut: [],
+        pendidikanAsal: [],
+        pendidikanAsalMaxTick: 100,
+        prodiAsal: [],
+        prodiAsalMaxTick: 100,
+        ptAsal: [],
+        ptAsalMaxTick: 100,
+        totalBekerja: 0,
+        persenMengisiPerusahaan: 0,
+        asalTempatKerja: [],
+        asalTempatKerjaFull: [],
+        tempatKerjaMaxTick: 5,
+        minatProdiBekerja: [],
+        minatProdiBekerjaFull: [],
+        workProdiMaxTick: 100,
+      };
+    }
+
     const isDefaultState =
-      periode === '2027 Genap' &&
+      periode === '2026 Ganjil' &&
       prodi === '-- Semua Unit / Program Studi --' &&
       gelombang === '-- Semua --' &&
       jalur === '-- Semua --' &&
@@ -1075,7 +1206,8 @@ const PendaftarChart = ({
       : Math.max(30, Math.ceil((maxWorkProdi * 1.15) / workProdiStep) * workProdiStep);
 
     return {
-      subtitle: `Periode Akademik ${isDefaultState ? '2026 Ganjil' : periode}`,
+      isEmptyPeriode: false,
+      subtitle: `Periode Akademik ${periode}`,
       currentYearCode,
       prevYearCode,
       funnelStages: enrichedFunnel,
@@ -1297,6 +1429,16 @@ const PendaftarChart = ({
           </div>
 
           <div className="pt-4 flex-1 flex items-center justify-center min-h-[380px]">
+            {chartBundle.isEmptyPeriode ? (
+              viewMode === 'funnel' ? (
+                <div className="relative w-full h-full flex items-center justify-center select-none">
+                  <EmptyFunnelChart />
+                </div>
+              ) : (
+                <EmptyAxisChart orientation="horizontal" showZeroLabel={true} heightClass="h-[340px]" />
+              )
+            ) : (
+              <>
             {viewMode === 'funnel' && (
               <div
                 ref={funnelContainerRef}
@@ -1420,6 +1562,8 @@ const PendaftarChart = ({
                 </ResponsiveContainer>
               </div>
             )}
+              </>
+            )}
           </div>
         </div>
 
@@ -1436,34 +1580,43 @@ const PendaftarChart = ({
 
           <div className="pt-2 flex-1 flex flex-col justify-between">
             <div className="relative w-full h-[280px] flex items-center justify-center">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart margin={{ top: 24, right: 44, bottom: 24, left: 44 }}>
-                  <Pie
-                    data={chartBundle.trafikDonut}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={58}
-                    outerRadius={96}
-                    startAngle={90}
-                    endAngle={-270}
-                    paddingAngle={2}
-                    label={renderPieOuterLabel}
-                    labelLine={false}
-                  >
-                    {chartBundle.trafikDonut.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip content={<CustomDonutTooltip title="Sumber Trafik Pendaftar" totalSum={totalTrafik} />} />
-                </PieChart>
-              </ResponsiveContainer>
+              {totalTrafik === 0 ? (
+                <EmptyDonutRing innerR={58} outerR={96} />
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart margin={{ top: 24, right: 44, bottom: 24, left: 44 }}>
+                    <Pie
+                      data={chartBundle.trafikDonut}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={58}
+                      outerRadius={96}
+                      startAngle={90}
+                      endAngle={-270}
+                      paddingAngle={2}
+                      label={renderPieOuterLabel}
+                      labelLine={false}
+                    >
+                      {chartBundle.trafikDonut.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip content={<CustomDonutTooltip title="Sumber Trafik Pendaftar" totalSum={totalTrafik} />} />
+                  </PieChart>
+                </ResponsiveContainer>
+              )}
             </div>
 
             <div className="w-full mt-4 border-t border-gray-100 pt-1">
               <div className="max-h-[135px] overflow-y-auto pr-2 divide-y divide-gray-100/80 custom-scrollbar">
-                {chartBundle.trafikDonut.map((item, idx) => (
+                {chartBundle.trafikDonut.length === 0 ? (
+                  <p className="py-5 text-center text-[12px] text-gray-400">
+                    Belum ada data untuk ditampilkan.
+                  </p>
+                ) : (
+                  chartBundle.trafikDonut.map((item, idx) => (
                   <div
                     key={idx}
                     className="group relative flex justify-between items-center py-2 text-[13px] hover:bg-gray-50/80 px-1 rounded transition-colors"
@@ -1481,7 +1634,8 @@ const PendaftarChart = ({
                       {item.name}
                     </div>
                   </div>
-                ))}
+                ))
+                )}
               </div>
             </div>
           </div>
@@ -1580,7 +1734,10 @@ const PendaftarChart = ({
         </div>
 
         <div className="relative w-full h-[370px] bg-white">
-          <ResponsiveContainer width="100%" height="100%">
+          {chartBundle.isEmptyPeriode ? (
+            <EmptyAxisChart orientation="horizontal" showZeroLabel={false} heightClass="h-[340px]" />
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={dataAktif}
               margin={{ top: 15, right: 30, left: 10, bottom: 35 }}
@@ -1669,6 +1826,7 @@ const PendaftarChart = ({
               />
             </LineChart>
           </ResponsiveContainer>
+          )}
         </div>
       </div>
 
@@ -1733,7 +1891,10 @@ const PendaftarChart = ({
           </div>
 
           <div className="w-full h-[330px] pt-4">
-            <ResponsiveContainer width="100%" height="100%">
+            {chartBundle.isEmptyPeriode ? (
+              <EmptyAxisChart orientation="horizontal" showZeroLabel={true} heightClass="h-[300px]" />
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={chartBundle.tahunLulus}
                 margin={{ top: 24, right: 12, left: -6, bottom: 10 }}
@@ -1770,6 +1931,7 @@ const PendaftarChart = ({
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
+            )}
           </div>
         </div>
       </div>
@@ -1808,7 +1970,10 @@ const PendaftarChart = ({
           </div>
 
           <div className="w-full h-[300px] pt-4">
-            <ResponsiveContainer width="100%" height="100%">
+            {chartBundle.isEmptyPeriode ? (
+              <EmptyAxisChart orientation="horizontal" showZeroLabel={true} heightClass="h-[270px]" />
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={chartBundle.pendidikanAsal}
                 margin={{ top: 24, right: 16, left: 0, bottom: 15 }}
@@ -1868,9 +2033,10 @@ const PendaftarChart = ({
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
+            )}
           </div>
 
-          {onToggleFilter && (
+          {onToggleFilter && !chartBundle.isEmptyPeriode && (
             <div className="mt-2 pt-2.5 border-t border-gray-100 flex flex-wrap items-center gap-1.5">
               <span className="text-[11px] text-gray-400 font-medium mr-1">Filter cepat:</span>
               {basePendidikanAsal.map((item) => {
@@ -1909,7 +2075,10 @@ const PendaftarChart = ({
           </div>
 
           <div className="w-full h-[380px] pt-4">
-            <ResponsiveContainer width="100%" height="100%">
+            {chartBundle.isEmptyPeriode ? (
+              <EmptyAxisChart orientation="vertical" heightClass="h-[350px]" />
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 layout="vertical"
                 data={chartBundle.prodiAsal}
@@ -1948,6 +2117,7 @@ const PendaftarChart = ({
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
+            )}
           </div>
         </div>
 
@@ -1961,7 +2131,10 @@ const PendaftarChart = ({
           </div>
 
           <div className="w-full h-[380px] pt-4">
-            <ResponsiveContainer width="100%" height="100%">
+            {chartBundle.isEmptyPeriode ? (
+              <EmptyAxisChart orientation="vertical" heightClass="h-[350px]" />
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 layout="vertical"
                 data={chartBundle.ptAsal}
@@ -2000,6 +2173,7 @@ const PendaftarChart = ({
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
+            )}
           </div>
         </div>
       </div>
@@ -2086,28 +2260,34 @@ const PendaftarChart = ({
         </div>
 
         {/* Banner Insight Biru */}
-        <div className="mt-4 border-l-[3px] border-l-[#2563eb] bg-slate-50/80 px-3.5 py-2.5 rounded-r text-[13px] text-gray-700">
-          {workViewMode === 'perusahaan' ? (
-            chartBundle.asalTempatKerja[0] && (
-              <span>
-                <strong className="text-gray-900">{chartBundle.asalTempatKerja[0].name}</strong> menyumbang{' '}
-                <strong className="text-gray-900">{chartBundle.asalTempatKerja[0].jumlah} pendaftar</strong>, paling banyak memilih{' '}
-                {chartBundle.asalTempatKerja[0].topProdi}.
-              </span>
-            )
-          ) : (
-            chartBundle.minatProdiBekerja[0] && (
-              <span>
-                <strong className="text-gray-900">{chartBundle.minatProdiBekerja[0].cleanName}</strong> punya pendaftar bekerja terbanyak:{' '}
-                <strong className="text-gray-900">{chartBundle.minatProdiBekerja[0].jumlah} orang</strong>, atau{' '}
-                <strong className="text-gray-900">{chartBundle.minatProdiBekerja[0].pct}%</strong> dari seluruh pendaftar prodi ini.
-              </span>
-            )
-          )}
-        </div>
+        {!chartBundle.isEmptyPeriode && (
+          <div className="mt-4 border-l-[3px] border-l-[#2563eb] bg-slate-50/80 px-3.5 py-2.5 rounded-r text-[13px] text-gray-700">
+            {workViewMode === 'perusahaan' ? (
+              chartBundle.asalTempatKerja[0] && (
+                <span>
+                  <strong className="text-gray-900">{chartBundle.asalTempatKerja[0].name}</strong> menyumbang{' '}
+                  <strong className="text-gray-900">{chartBundle.asalTempatKerja[0].jumlah} pendaftar</strong>, paling banyak memilih{' '}
+                  {chartBundle.asalTempatKerja[0].topProdi}.
+                </span>
+              )
+            ) : (
+              chartBundle.minatProdiBekerja[0] && (
+                <span>
+                  <strong className="text-gray-900">{chartBundle.minatProdiBekerja[0].cleanName}</strong> punya pendaftar bekerja terbanyak:{' '}
+                  <strong className="text-gray-900">{chartBundle.minatProdiBekerja[0].jumlah} orang</strong>, atau{' '}
+                  <strong className="text-gray-900">{chartBundle.minatProdiBekerja[0].pct}%</strong> dari seluruh pendaftar prodi ini.
+                </span>
+              )
+            )}
+          </div>
+        )}
 
         {/* Grafik Batang Horizontal Perusahaan / Prodi */}
-        {workViewMode === 'perusahaan' ? (
+        {chartBundle.isEmptyPeriode ? (
+          <p className="text-[13px] text-gray-500 mt-4">
+            Belum ada pendaftar yang mencantumkan tempat kerja pada periode ini.
+          </p>
+        ) : workViewMode === 'perusahaan' ? (
           <div className="w-full h-[310px] pt-4 animate-modal-content">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -2192,11 +2372,13 @@ const PendaftarChart = ({
         )}
 
         {/* Catatan Kaki */}
-        <p className="text-[12px] text-gray-400 mt-2">
-          {workViewMode === 'perusahaan'
-            ? 'Nama perusahaan yang ditulis berbeda (mis. "PT Maju Jaya" dan "maju jaya") sudah digabung.'
-            : 'Arahkan kursor ke bar untuk melihat proporsi terhadap total pendaftar prodi.'}
-        </p>
+        {!chartBundle.isEmptyPeriode && (
+          <p className="text-[12px] text-gray-400 mt-2">
+            {workViewMode === 'perusahaan'
+              ? 'Nama perusahaan / instansi yang ditulis berbeda (mis. "UIKA Bogor" dan "uika bogor") sudah digabung.'
+              : 'Arahkan kursor ke bar untuk melihat proporsi terhadap total pendaftar prodi.'}
+          </p>
+        )}
       </div>
 
     </div>

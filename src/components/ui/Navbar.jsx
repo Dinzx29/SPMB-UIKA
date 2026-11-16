@@ -193,6 +193,27 @@ const Navbar = () => {
     if (path === '/admin/one_day_service') {
       return currentPath.startsWith('/admin/one_day_service') || currentPath.startsWith('/admin/ods_pencarianpendaftar');
     }
+    if (path === '/admin/rpl') {
+      return (
+        currentPath.startsWith('/admin/rpl') ||
+        currentPath.startsWith('/admin/list_kesiapan_rpl') ||
+        currentPath.startsWith('/admin/seleksi_rpl') ||
+        currentPath.startsWith('/admin/repp_penerimaanrpl') ||
+        currentPath.startsWith('/admin/repp_hasilseleksirpl')
+      );
+    }
+    if (path === '/admin/pengaturan') {
+      return (
+        currentPath.startsWith('/admin/pengaturan') ||
+        currentPath.startsWith('/admin/periode_pendaftaran') ||
+        currentPath.startsWith('/admin/program_studi') ||
+        currentPath.startsWith('/admin/seleksi_pendaftaran') ||
+        currentPath.startsWith('/admin/syarat_seleksi') ||
+        currentPath.startsWith('/admin/jadwal_seleksi') ||
+        currentPath.startsWith('/admin/ukt') ||
+        currentPath.startsWith('/admin/pengaturan_pmb')
+      );
+    }
     if (path === '/admin/login_as') {
       return currentPath.startsWith('/admin/login_as') || currentPath.startsWith('/admin/login-as');
     }
@@ -319,15 +340,11 @@ const Navbar = () => {
             </div>
           </Link>
           
-          {/* 🔥 REKOGNISI PEMBELAJARAN LAMPAU DENGAN DROPDOWN & IKON BERGERAK (TANPA GARIS BAWAH SAAT DIBUKA) */}
+          {/* 🔥 REKOGNISI PEMBELAJARAN LAMPAU DENGAN DROPDOWN & IKON BERGERAK */}
           <div ref={rplRef} className="relative flex items-center">
             <button 
               onClick={handleRplClick} 
-              className={`flex items-center gap-1.5 cursor-pointer outline-none transition-colors ${
-                currentPath.startsWith('/admin/rpl') || currentPath.startsWith('/admin/list_kesiapan_rpl')
-                  ? 'text-white border-b-[2px] border-white pb-1 font-medium'
-                  : 'text-white/95 border-b-[2px] border-transparent hover:text-white pb-1'
-              }`}
+              className={`flex items-center gap-1.5 cursor-pointer outline-none ${getLinkClass('/admin/rpl')}`}
             >
               <div className="h-[36px] flex flex-col justify-center leading-[1.15] text-left">
                 <span>Rekognisi Pembelajaran Lampau</span>
@@ -346,18 +363,7 @@ const Navbar = () => {
           <div ref={pengaturanRef} className="relative flex items-center">
             <button 
               onClick={handlePengaturanClick} 
-              className={`flex items-center gap-1.5 cursor-pointer outline-none transition-colors ${
-                currentPath.startsWith('/admin/pengaturan') || 
-                currentPath.startsWith('/admin/periode_pendaftaran') || 
-                currentPath.startsWith('/admin/program_studi') || 
-                currentPath.startsWith('/admin/seleksi_pendaftaran') || 
-                currentPath.startsWith('/admin/syarat_seleksi') || 
-                currentPath.startsWith('/admin/jadwal_seleksi') || 
-                currentPath.startsWith('/admin/ukt') || 
-                currentPath.startsWith('/admin/pengaturan_pmb')
-                  ? 'text-white border-b-[2px] border-white pb-1 font-medium'
-                  : 'text-white/95 border-b-[2px] border-transparent hover:text-white pb-1'
-              }`}
+              className={`flex items-center gap-1.5 cursor-pointer outline-none ${getLinkClass('/admin/pengaturan')}`}
             >
               <div className="h-[36px] flex flex-col justify-center leading-[1.15] text-left">
                 <span>Pengaturan</span>
@@ -503,7 +509,7 @@ const Navbar = () => {
             <Link 
               to="/admin/rpl/kesiapan" 
               onMouseEnter={() => setIsLaporanOpen(false)}
-              onClick={() => { setIsRplAnimating(false); setTimeout(() => setIsRplOpen(false), 200); setIsLaporanOpen(false); }}
+              onClick={() => { setIsRplAnimating(false); setIsRplOpen(false); setIsLaporanOpen(false); }}
               className="flex items-center px-6 py-3 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
             >
               Kesiapan RPL dan Generate Mahasiswa
@@ -512,7 +518,7 @@ const Navbar = () => {
             <Link 
               to="/admin/rpl/asesor" 
               onMouseEnter={() => setIsLaporanOpen(false)}
-              onClick={() => { setIsRplAnimating(false); setTimeout(() => setIsRplOpen(false), 200); }}
+              onClick={() => { setIsRplAnimating(false); setIsRplOpen(false); setIsLaporanOpen(false); }}
               className="flex items-center px-6 py-3 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
             >
               Master Asesor RPL
@@ -521,7 +527,7 @@ const Navbar = () => {
             <Link 
               to="/admin/rpl/seleksi" 
               onMouseEnter={() => setIsLaporanOpen(false)}
-              onClick={() => { setIsRplAnimating(false); setTimeout(() => setIsRplOpen(false), 200); }}
+              onClick={() => { setIsRplAnimating(false); setIsRplOpen(false); setIsLaporanOpen(false); }}
               className="flex items-center px-6 py-3 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
             >
               Seleksi RPL
@@ -576,7 +582,7 @@ const Navbar = () => {
                 to="/admin/rpl/rekap-pendaftar"
                 onClick={() => { 
                   setIsRplAnimating(false); 
-                  setTimeout(() => setIsRplOpen(false), 200); 
+                  setIsRplOpen(false); 
                   setIsLaporanOpen(false); 
                 }}
                 className="block px-6 py-3.5 text-gray-700 hover:text-[#047857] hover:bg-gray-50/80 font-normal transition-colors border-b border-gray-100/80"
@@ -588,7 +594,7 @@ const Navbar = () => {
                 to="/admin/rpl/sierra"
                 onClick={() => { 
                   setIsRplAnimating(false); 
-                  setTimeout(() => setIsRplOpen(false), 200); 
+                  setIsRplOpen(false); 
                   setIsLaporanOpen(false); 
                 }}
                 className="block px-6 py-3.5 text-gray-700 hover:text-[#047857] hover:bg-gray-50/80 font-normal transition-colors border-b border-gray-100/80"
@@ -600,7 +606,7 @@ const Navbar = () => {
                 to="/admin/rpl/sk-penerimaan"
                 onClick={() => { 
                   setIsRplAnimating(false); 
-                  setTimeout(() => setIsRplOpen(false), 200); 
+                  setIsRplOpen(false); 
                   setIsLaporanOpen(false); 
                 }}
                 className="block px-6 py-3.5 text-gray-700 hover:text-[#047857] hover:bg-gray-50/80 font-normal transition-colors border-b border-gray-100/80"
@@ -612,7 +618,7 @@ const Navbar = () => {
                 to="/admin/rpl/hasil-penilaian"
                 onClick={() => { 
                   setIsRplAnimating(false); 
-                  setTimeout(() => setIsRplOpen(false), 200); 
+                  setIsRplOpen(false); 
                   setIsLaporanOpen(false); 
                 }}
                 className="block px-6 py-3.5 text-gray-700 hover:text-[#047857] hover:bg-gray-50/80 font-normal transition-colors"
@@ -650,7 +656,7 @@ const Navbar = () => {
           <div className="py-1 text-[13.5px]">
             <Link 
               to="/admin/pengaturan/periode" 
-              onClick={() => { setIsPengaturanAnimating(false); setTimeout(() => setIsPengaturanOpen(false), 200); }}
+              onClick={() => { setIsPengaturanAnimating(false); setIsPengaturanOpen(false); }}
               className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
             >
               Periode Pendaftaran
@@ -658,7 +664,7 @@ const Navbar = () => {
 
             <Link 
               to="/admin/pengaturan/prodi" 
-              onClick={() => { setIsPengaturanAnimating(false); setTimeout(() => setIsPengaturanOpen(false), 200); }}
+              onClick={() => { setIsPengaturanAnimating(false); setIsPengaturanOpen(false); }}
               className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
             >
               Program Studi
@@ -668,7 +674,7 @@ const Navbar = () => {
 
             <Link 
               to="/admin/pengaturan/seleksi" 
-              onClick={() => { setIsPengaturanAnimating(false); setTimeout(() => setIsPengaturanOpen(false), 200); }}
+              onClick={() => { setIsPengaturanAnimating(false); setIsPengaturanOpen(false); }}
               className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
             >
               Seleksi Pendaftaran
@@ -676,7 +682,7 @@ const Navbar = () => {
 
             <Link 
               to="/admin/pengaturan/syarat" 
-              onClick={() => { setIsPengaturanAnimating(false); setTimeout(() => setIsPengaturanOpen(false), 200); }}
+              onClick={() => { setIsPengaturanAnimating(false); setIsPengaturanOpen(false); }}
               className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
             >
               Syarat Seleksi
@@ -686,7 +692,7 @@ const Navbar = () => {
 
             <Link 
               to="/admin/pengaturan/jadwal" 
-              onClick={() => { setIsPengaturanAnimating(false); setTimeout(() => setIsPengaturanOpen(false), 200); }}
+              onClick={() => { setIsPengaturanAnimating(false); setIsPengaturanOpen(false); }}
               className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
             >
               Jadwal Seleksi
@@ -694,7 +700,7 @@ const Navbar = () => {
 
             <Link 
               to="/admin/pengaturan/ukt" 
-              onClick={() => { setIsPengaturanAnimating(false); setTimeout(() => setIsPengaturanOpen(false), 200); }}
+              onClick={() => { setIsPengaturanAnimating(false); setIsPengaturanOpen(false); }}
               className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
             >
               UKT (Uang Kuliah Tunggal)
@@ -704,7 +710,7 @@ const Navbar = () => {
 
             <Link 
               to="/admin/pengaturan/pmb" 
-              onClick={() => { setIsPengaturanAnimating(false); setTimeout(() => setIsPengaturanOpen(false), 200); }}
+              onClick={() => { setIsPengaturanAnimating(false); setIsPengaturanOpen(false); }}
               className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
             >
               Pengaturan PMB

@@ -1,7 +1,7 @@
 // Dashboard.jsx
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import StatCard from '../../components/ui/StatCard';
 import PendaftarChart from '../../components/ui/PendaftarChart';
@@ -10,9 +10,16 @@ import TabelFunnelPendaftaran from '../../components/ui/TabelFunnelPendaftaran';
 import TabelFunnelBulanan from '../../components/ui/TabelFunnelBulanan';
 import TabelMahasiswaBaru from '../../components/ui/TabelMahasiswaBaru';
 import TabelPerusahaan from '../../components/ui/TabelPerusahaan';
+import TabelWilayah from '../../components/ui/TabelWilayah';
+import TabelSekolah from '../../components/ui/TabelSekolah';
+import TabelPerguruanTinggi from '../../components/ui/TabelPerguruanTinggi';
+import TabelSeleksi from '../../components/ui/TabelSeleksi';
+import TabelKuesioner from '../../components/ui/TabelKuesioner';
+import TabelOrangTua from '../../components/ui/TabelOrangTua';
 
 const Dashboard = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
   const [activeTab, setActiveTab] = useState('Statistik');
@@ -232,12 +239,27 @@ const Dashboard = () => {
     'Orang Tua',
   ];
 
+  const navigateToPendaftar = (statusValues = []) => {
+    navigate('/admin/pendaftar', {
+      state: {
+        periode,
+        prodi: prodi === '-- Semua Unit / Program Studi --' ? 'Universitas Ibn Khaldun' : prodi,
+        gelombang: gelombang === '-- Semua --' ? '-- Semua Gelombang --' : gelombang,
+        jalur: jalur === '-- Semua --' ? '-- Semua Jalur Pendaftaran --' : jalur,
+        sistemKuliah: sistemKuliah === '-- Semua --' ? '-- Semua Sistem Kuliah --' : sistemKuliah,
+        statusPendaftar: statusValues,
+      },
+    });
+  };
+
   // =========================================================================
   // KALKULASI ANGKA STATISTIK (BISA MEMFILTER SECARA REALISTIS)
   // =========================================================================
   const statsData = useMemo(() => {
-    // Jika Periode adalah "2027 Genap" dan belum difilter spesifik, angka persis 0 sesuai foto
-    if (periode === '2027 Genap' && prodi === '-- Semua Unit / Program Studi --' && activeAdvancedCount === 0) {
+    const isEmptyPeriode = periode.startsWith('2027');
+
+    // Periode mendatang / belum berjalan (2027 Genap, 2027 Ganjil) selalu tampil 0 agar terlihat jelas data masih kosong
+    if (isEmptyPeriode) {
       return {
         peminat: '0',
         akunAktif: '0',
@@ -253,30 +275,62 @@ const Dashboard = () => {
     }
 
     // Jika user memilih periode sebelumnya atau memfilter prodi / filter lanjutan
-    let basePeminat = 1420;
-    let basePendaftar = 1250;
-    let baseFinalisasi = 1180;
-    let baseDiterima = 950;
-    let baseDaftarUlang = 840;
+    let basePeminat = 2991;
+    let basePendaftar = 2797;
+    let baseFinalisasi = 2493;
+    let baseDiterima = 2364;
+    let baseDaftarUlang = 2157;
 
-    if (periode.includes('2026')) {
-      basePeminat = 2150;
-      basePendaftar = 1920;
-      baseFinalisasi = 1840;
-      baseDiterima = 1520;
-      baseDaftarUlang = 1380;
+    if (periode.includes('2026 Genap')) {
+      basePeminat = 2602;
+      basePendaftar = 2433;
+      baseFinalisasi = 2169;
+      baseDiterima = 2057;
+      baseDaftarUlang = 1877;
     } else if (periode.includes('2025')) {
-      basePeminat = 1860;
-      basePendaftar = 1680;
-      baseFinalisasi = 1590;
-      baseDiterima = 1310;
-      baseDaftarUlang = 1220;
-    } else if (periode === '2027 Genap') {
-      basePeminat = 380;
-      basePendaftar = 310;
-      baseFinalisasi = 290;
-      baseDiterima = 220;
-      baseDaftarUlang = 180;
+      basePeminat = 3709;
+      basePendaftar = 3468;
+      baseFinalisasi = 3091;
+      baseDiterima = 2931;
+      baseDaftarUlang = 2675;
+    } else if (periode.includes('2024')) {
+      basePeminat = 3350;
+      basePendaftar = 3133;
+      baseFinalisasi = 2792;
+      baseDiterima = 2648;
+      baseDaftarUlang = 2416;
+    } else if (periode.includes('2023')) {
+      basePeminat = 3111;
+      basePendaftar = 2909;
+      baseFinalisasi = 2593;
+      baseDiterima = 2459;
+      baseDaftarUlang = 2243;
+    } else if (periode.includes('2022')) {
+      basePeminat = 2812;
+      basePendaftar = 2629;
+      baseFinalisasi = 2343;
+      baseDiterima = 2222;
+      baseDaftarUlang = 2028;
+    } else if (periode.includes('2021')) {
+      basePeminat = 2453;
+      basePendaftar = 2294;
+      baseFinalisasi = 2044;
+      baseDiterima = 1938;
+      baseDaftarUlang = 1769;
+    } else if (periode.includes('2020')) {
+      basePeminat = 2154;
+      basePendaftar = 2014;
+      baseFinalisasi = 1795;
+      baseDiterima = 1702;
+      baseDaftarUlang = 1553;
+    }
+
+    if (periode.includes('Genap') && !periode.includes('2026 Genap')) {
+      basePeminat = Math.round(basePeminat * 0.87);
+      basePendaftar = Math.round(basePendaftar * 0.87);
+      baseFinalisasi = Math.round(baseFinalisasi * 0.87);
+      baseDiterima = Math.round(baseDiterima * 0.87);
+      baseDaftarUlang = Math.round(baseDaftarUlang * 0.87);
     }
 
     // Penyesuaian Program Studi
@@ -409,7 +463,7 @@ const Dashboard = () => {
       sudahDaftarUlang: sudahDaftarUlang.toLocaleString('id-ID'),
       belumDaftarUlang: belumDaftarUlang.toLocaleString('id-ID'),
     };
-  }, [periode, prodi, gelombang, jalur, jenisPendaftaran, sistemKuliah, jenjang, pendidikanAsal, activeAdvancedCount]);
+  }, [periode, prodi, gelombang, jalur, jenisPendaftaran, sistemKuliah, jenjang, pendidikanAsal]);
 
   // Tampilkan notifikasi login dengan animasi slide-in halus (sekali saat login, tidak muncul saat refresh)
   useEffect(() => {
@@ -451,7 +505,7 @@ const Dashboard = () => {
         </div>
       </div>
 
-      <div className="max-w-[1700px] w-full mx-auto flex flex-col gap-4">
+      <div className="max-w-[1400px] w-full mx-auto px-2 sm:px-4 flex flex-col gap-4">
 
         {/* ================================================================ */}
         {/* HEADER & BREADCRUMB (PERSIS SEPERTI DI GAMBAR)                  */}
@@ -586,13 +640,16 @@ const Dashboard = () => {
         {/* ================================================================ */}
         {/* KOTAK STATISTIK (4 KARTU WARNA SESUAI PERSIS SCREENSHOT 1)        */}
         {/* ================================================================ */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
           
           {/* Kartu 1: Jumlah Peminat (Biru Langit) */}
           <StatCard
             title="Jumlah Peminat"
             value={statsData.peminat}
             theme="blue"
+            onClick={() => navigateToPendaftar([])}
+            onLeftClick={() => navigateToPendaftar(['Akun Aktif (Pendaftar)'])}
+            onRightClick={() => navigateToPendaftar(['Akun Belum Aktif (Peminat)'])}
             icon={
               <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
@@ -607,6 +664,9 @@ const Dashboard = () => {
             title="Jumlah Pendaftar"
             value={statsData.pendaftar}
             theme="green"
+            onClick={() => navigateToPendaftar(['Akun Aktif (Pendaftar)'])}
+            onLeftClick={() => navigateToPendaftar(['Sudah Finalisasi'])}
+            onRightClick={() => navigateToPendaftar(['Belum Finalisasi'])}
             icon={
               <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z" />
@@ -633,6 +693,9 @@ const Dashboard = () => {
             title="Jumlah Daftar Ulang"
             value={statsData.daftarUlang}
             theme="pink"
+            onClick={() => navigateToPendaftar(['Sudah Daftar Ulang'])}
+            onLeftClick={() => navigateToPendaftar(['Sudah Daftar Ulang'])}
+            onRightClick={() => navigateToPendaftar(['Belum Daftar Ulang'])}
             icon={
               <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a10.912 10.912 0 01.35-2.008l4.4-1.885 5.5 2.357a10.94 10.94 0 01.35 2.008l2.64-1.131a1 1 0 000-1.84l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.761zm4.69 4.823v-3.77l2 1v3.77a7.001 7.001 0 01-2-1zm4 0v-3.77l2-1v3.77a7.001 7.001 0 01-2 1zm4-4.823l1.69-.723a11.115 11.115 0 01.25 3.76 1 1 0 01-.89.89 8.969 8.969 0 00-1.05.175V10.12z" />
@@ -649,7 +712,7 @@ const Dashboard = () => {
         {/* ================================================================ */}
         <div
           ref={tabContainerRef}
-          className="w-full bg-white rounded-sm shadow-xs border border-gray-200 mt-2 overflow-hidden transition-all duration-300"
+          className="w-full bg-white rounded-sm shadow-xs border border-gray-200 mt-2 transition-all duration-300"
         >
 
           <div className="flex items-center gap-1 border-b border-gray-200 px-4 sm:px-6 pt-2 bg-white overflow-x-auto hide-scrollbar whitespace-nowrap">
@@ -704,13 +767,85 @@ const Dashboard = () => {
                 pendidikanAsal={pendidikanAsal}
               />
             )}
-            {activeTab === 'Funnel Pendaftaran' && <TabelFunnelPendaftaran />}
-            {activeTab === 'Funnel Bulanan' && <TabelFunnelBulanan />}
-            {activeTab === 'Mahasiswa' && <TabelMahasiswaBaru />}
+            {activeTab === 'Funnel Pendaftaran' && <TabelFunnelPendaftaran periode={periode} />}
+            {activeTab === 'Funnel Bulanan' && <TabelFunnelBulanan periode={periode} />}
+            {activeTab === 'Mahasiswa' && <TabelMahasiswaBaru periode={periode} />}
+            {activeTab === 'Wilayah' && (
+              <TabelWilayah
+                periode={periode}
+                prodi={prodi}
+                gelombang={gelombang}
+                jalur={jalur}
+                jenisPendaftaran={jenisPendaftaran}
+                sistemKuliah={sistemKuliah}
+                jenjang={jenjang}
+                pendidikanAsal={pendidikanAsal}
+              />
+            )}
+            {activeTab === 'Sekolah' && (
+              <TabelSekolah
+                periode={periode}
+                prodi={prodi}
+                gelombang={gelombang}
+                jalur={jalur}
+                jenisPendaftaran={jenisPendaftaran}
+                sistemKuliah={sistemKuliah}
+                jenjang={jenjang}
+                pendidikanAsal={pendidikanAsal}
+              />
+            )}
+            {activeTab === 'Perguruan Tinggi' && (
+              <TabelPerguruanTinggi
+                periode={periode}
+                prodi={prodi}
+                gelombang={gelombang}
+                jalur={jalur}
+                jenisPendaftaran={jenisPendaftaran}
+                sistemKuliah={sistemKuliah}
+                jenjang={jenjang}
+                pendidikanAsal={pendidikanAsal}
+              />
+            )}
             {activeTab === 'Perusahaan' && (
               <TabelPerusahaan
                 key={perusahaanMode}
                 initialMode={perusahaanMode}
+                periode={periode}
+                prodi={prodi}
+                gelombang={gelombang}
+                jalur={jalur}
+                jenisPendaftaran={jenisPendaftaran}
+                sistemKuliah={sistemKuliah}
+                jenjang={jenjang}
+                pendidikanAsal={pendidikanAsal}
+              />
+            )}
+            {activeTab === 'Seleksi' && (
+              <TabelSeleksi
+                periode={periode}
+                prodi={prodi}
+                gelombang={gelombang}
+                jalur={jalur}
+                jenisPendaftaran={jenisPendaftaran}
+                sistemKuliah={sistemKuliah}
+                jenjang={jenjang}
+                pendidikanAsal={pendidikanAsal}
+              />
+            )}
+            {activeTab === 'Kuesioner' && (
+              <TabelKuesioner
+                periode={periode}
+                prodi={prodi}
+                gelombang={gelombang}
+                jalur={jalur}
+                jenisPendaftaran={jenisPendaftaran}
+                sistemKuliah={sistemKuliah}
+                jenjang={jenjang}
+                pendidikanAsal={pendidikanAsal}
+              />
+            )}
+            {activeTab === 'Orang Tua' && (
+              <TabelOrangTua
                 periode={periode}
                 prodi={prodi}
                 gelombang={gelombang}
@@ -728,7 +863,13 @@ const Dashboard = () => {
               activeTab !== 'Funnel Pendaftaran' &&
               activeTab !== 'Funnel Bulanan' &&
               activeTab !== 'Mahasiswa' &&
-              activeTab !== 'Perusahaan' && (
+              activeTab !== 'Wilayah' &&
+              activeTab !== 'Sekolah' &&
+              activeTab !== 'Perguruan Tinggi' &&
+              activeTab !== 'Perusahaan' &&
+              activeTab !== 'Seleksi' &&
+              activeTab !== 'Kuesioner' &&
+              activeTab !== 'Orang Tua' && (
                 <div className="flex items-center justify-center h-[350px] text-gray-400 bg-gray-50 rounded-lg border border-dashed border-gray-300 animate-fade-in">
                   <p>Konten untuk <strong>{activeTab}</strong> belum tersedia.</p>
                 </div>

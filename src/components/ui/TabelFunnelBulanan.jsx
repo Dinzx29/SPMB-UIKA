@@ -172,7 +172,8 @@ const getHeatmapColor = (value, isParent) => {
   return 'bg-[#fff5f5] text-gray-800';
 };
 
-const TabelFunnelBulanan = () => {
+const TabelFunnelBulanan = ({ periode = '2027 Genap' }) => {
+  const isEmptyPeriode = periode.startsWith('2027');
   const [expanded, setExpanded] = useState(['univ', 'fkip', 'hukum', 'feb', 'fai', 'fts', 'pasca', 'fik']);
 
   // 🔥 STATE FILTER
@@ -250,7 +251,82 @@ const TabelFunnelBulanan = () => {
 
       {/* TABEL FUNNEL BULANAN (HEADER BIRU TUA PERSIS SCREENSHOT) */}
       <div className="w-full overflow-x-auto border border-gray-300 rounded shadow-xs bg-white">
-        <table className="w-full min-w-[1100px] border-collapse text-[13px] text-gray-800">
+        {isEmptyPeriode ? (
+          <table className="w-full border-collapse text-[13px] text-gray-800">
+            <thead>
+              <tr className="bg-[#004b87] text-white text-center font-bold divide-x divide-white/20">
+                <th className="py-3 px-4 text-center font-bold tracking-wide">
+                  Unit Kerja / Program Studi
+                </th>
+                <th className="py-3 px-4 text-center font-bold tracking-wide w-[90px]">
+                  Total
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              {initialDataBulanan.map((univ) => {
+                const isUnivOpen = expanded.includes(univ.id);
+                return (
+                  <React.Fragment key={univ.id}>
+                    <tr className="bg-white hover:bg-gray-50/80 transition-colors font-bold text-gray-900 border-b border-gray-200">
+                      <td
+                        className="py-2.5 px-4 flex items-center gap-1.5 cursor-pointer select-none"
+                        onClick={() => toggleExpand(univ.id)}
+                      >
+                        <span className="text-[10px] text-gray-600">
+                          {isUnivOpen ? '▼' : '▶'}
+                        </span>
+                        <span>{univ.title}</span>
+                      </td>
+                      <td className="py-2.5 px-4 text-right border-l border-gray-200 text-gray-900 font-bold tabular-nums">
+                        0
+                      </td>
+                    </tr>
+
+                    {isUnivOpen &&
+                      univ.children?.map((fakultas) => {
+                        const isFakultasOpen = expanded.includes(fakultas.id);
+                        return (
+                          <React.Fragment key={fakultas.id}>
+                            <tr className="bg-white hover:bg-gray-50/80 transition-colors font-bold text-gray-900 border-b border-gray-200">
+                              <td
+                                className="py-2.5 px-4 pl-8 flex items-center gap-1.5 cursor-pointer select-none"
+                                onClick={() => toggleExpand(fakultas.id)}
+                              >
+                                <span className="text-[10px] text-gray-600">
+                                  {isFakultasOpen ? '▼' : '▶'}
+                                </span>
+                                <span>{fakultas.title}</span>
+                              </td>
+                              <td className="py-2.5 px-4 text-right border-l border-gray-200 text-gray-900 font-bold tabular-nums">
+                                0
+                              </td>
+                            </tr>
+
+                            {isFakultasOpen &&
+                              fakultas.children?.map((prodi) => (
+                                <tr
+                                  key={prodi.id}
+                                  className="hover:bg-gray-50/60 border-b border-gray-200 text-[12.5px]"
+                                >
+                                  <td className="py-2 px-4 pl-14 text-gray-700 bg-white">
+                                    {prodi.title}
+                                  </td>
+                                  <td className="py-2 px-4 text-right border-l border-gray-200 font-bold text-gray-900 bg-white tabular-nums">
+                                    0
+                                  </td>
+                                </tr>
+                              ))}
+                          </React.Fragment>
+                        );
+                      })}
+                  </React.Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        ) : (
+          <table className="w-full min-w-[1100px] border-collapse text-[13px] text-gray-800">
 
           {/* HEADER 2 TINGKAT */}
           <thead>
@@ -362,7 +438,8 @@ const TabelFunnelBulanan = () => {
               );
             })}
           </tbody>
-        </table>
+          </table>
+        )}
       </div>
 
     </div>

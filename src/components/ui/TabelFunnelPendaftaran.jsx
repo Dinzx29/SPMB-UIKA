@@ -119,7 +119,7 @@ const dataFunnel = [
 ];
 
 const PersenBadge = ({ value }) => {
-  let bgColor = 'bg-[#ef4444]';
+  let bgColor;
   if (value >= 100) bgColor = 'bg-[#10b981]';
   else if (value >= 50) bgColor = 'bg-[#ef4444]';
   else bgColor = 'bg-[#f97316]';
@@ -188,7 +188,13 @@ const opsiProvinsi = ["-- Semua Provinsi --", ...Object.keys(dataProvinsiKota).s
 // ============================================================
 // KOMPONEN UTAMA
 // ============================================================
-const TabelFunnelPendaftaran = () => {
+const TabelFunnelPendaftaran = ({ periode = '2027 Genap' }) => {
+  const isEmptyPeriode = periode.startsWith('2027');
+  const yearMatch = periode.match(/\d{4}/);
+  const selectedYear = yearMatch ? parseInt(yearMatch[0], 10) : 2026;
+  const semCode = periode.toLowerCase().includes('genap') ? '2' : '1';
+  const currPeriodCode = `${selectedYear}${semCode}`;
+  const prevPeriodCode = `${selectedYear - 1}${semCode}`;
   const [expanded, setExpanded] = useState([
     'univ', 'fkip', 'hukum', 'feb', 'fai', 'fts', 'pasca', 'fik'
   ]);
@@ -252,32 +258,50 @@ const TabelFunnelPendaftaran = () => {
             </div>
           </td>
           <td className="px-2 py-4 text-center border-r border-gray-200">
-            <div className={isTopLevel ? 'font-bold text-gray-900' : 'text-gray-700'}>{row.peminat.toLocaleString('id-ID')}</div>
-            {row.persenPeminat && <PersenText value={row.persenPeminat} />}
+            <div className={isTopLevel ? 'font-bold text-gray-900' : 'text-gray-700'}>
+              {isEmptyPeriode ? '0' : row.peminat.toLocaleString('id-ID')}
+            </div>
+            {!isEmptyPeriode && row.persenPeminat && <PersenText value={row.persenPeminat} />}
           </td>
           <td className="px-2 py-4 text-center border-r border-gray-200">
-            <div className={isTopLevel ? 'font-bold text-gray-900' : 'text-gray-700'}>{row.pendaftar.toLocaleString('id-ID')}</div>
-            {row.persenPendaftar && <PersenText value={row.persenPendaftar} />}
+            <div className={isTopLevel ? 'font-bold text-gray-900' : 'text-gray-700'}>
+              {isEmptyPeriode ? '0' : row.pendaftar.toLocaleString('id-ID')}
+            </div>
+            {!isEmptyPeriode && row.persenPendaftar && <PersenText value={row.persenPendaftar} />}
           </td>
           <td className="px-2 py-4 text-center border-r border-gray-200">
-            <div className={isTopLevel ? 'font-bold text-gray-900' : 'text-gray-700'}>{row.lulus.toLocaleString('id-ID')}</div>
-            {row.persenLulus && <PersenText value={row.persenLulus} />}
+            <div className={isTopLevel ? 'font-bold text-gray-900' : 'text-gray-700'}>
+              {isEmptyPeriode ? '0' : row.lulus.toLocaleString('id-ID')}
+            </div>
+            {!isEmptyPeriode && row.persenLulus && <PersenText value={row.persenLulus} />}
           </td>
           <td className="px-2 py-4 text-center border-r border-gray-200">
-            <div className={isTopLevel ? 'font-bold text-gray-900' : 'text-gray-700'}>{row.daftarUlang.toLocaleString('id-ID')}</div>
-            {row.persenDaftarUlang && <PersenText value={row.persenDaftarUlang} />}
+            <div className={isTopLevel ? 'font-bold text-gray-900' : 'text-gray-700'}>
+              {isEmptyPeriode ? '0' : row.daftarUlang.toLocaleString('id-ID')}
+            </div>
+            {!isEmptyPeriode && row.persenDaftarUlang && <PersenText value={row.persenDaftarUlang} />}
           </td>
           <td className="px-2 py-4 text-center border-r border-gray-200">
-            <div className={isTopLevel ? 'font-bold text-gray-900' : 'text-gray-700'}>{row.mahasiswa.toLocaleString('id-ID')}</div>
+            <div className={isTopLevel ? 'font-bold text-gray-900' : 'text-gray-700'}>
+              {isEmptyPeriode ? '0' : row.mahasiswa.toLocaleString('id-ID')}
+            </div>
           </td>
           <td className="px-2 py-4 text-center border-r border-gray-200 text-gray-700">
-            {row.periodeLalu.toLocaleString('id-ID')}
+            <span className={isTopLevel || isFaculty ? 'font-bold text-gray-900' : ''}>
+              {isEmptyPeriode ? '0' : row.periodeLalu.toLocaleString('id-ID')}
+            </span>
           </td>
           <td className="px-2 py-4 text-center border-r border-gray-200">
-            {row.persenPerbandingan && <PersenBadge value={row.persenPerbandingan} />}
+            {isEmptyPeriode ? (
+              <span className="bg-gray-400 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-sm inline-block whitespace-nowrap">
+                Tidak Ada Data
+              </span>
+            ) : (
+              row.persenPerbandingan && <PersenBadge value={row.persenPerbandingan} />
+            )}
           </td>
           <td className="px-4 py-4 text-[12px] text-gray-600 leading-relaxed">
-            {row.topKota && row.topKota.map((kota, i) => (
+            {!isEmptyPeriode && row.topKota && row.topKota.map((kota, i) => (
               <div key={i}>{kota}</div>
             ))}
           </td>
@@ -371,8 +395,8 @@ const TabelFunnelPendaftaran = () => {
               <th className="px-2 py-4 font-semibold text-center border-r border-[#1e4f80] w-[8%]">Lulus</th>
               <th className="px-2 py-4 font-semibold text-center border-r border-[#1e4f80] w-[9%]">Daftar Ulang</th>
               <th className="px-2 py-4 font-semibold text-center border-r border-[#1e4f80] w-[9%]">Mahasiswa</th>
-              <th className="px-2 py-4 font-semibold text-center border-r border-[#1e4f80] w-[9%]">Mahasiswa<br/>Periode<br/>2025!</th>
-              <th className="px-2 py-4 font-semibold text-center border-r border-[#1e4f80] w-[10%]">Perbandingan<br/>(2026! / 2025! x 100%)</th>
+              <th className="px-2 py-4 font-semibold text-center border-r border-[#1e4f80] w-[9%]">Mahasiswa<br/>Periode<br/>{prevPeriodCode}</th>
+              <th className="px-2 py-4 font-semibold text-center border-r border-[#1e4f80] w-[10%]">Perbandingan<br/>({currPeriodCode} / {prevPeriodCode} x 100%)</th>
               <th className="px-4 py-4 font-semibold text-center w-[17%]">3 Kota / Kabupaten<br/>Peminat Terbanyak</th>
             </tr>
           </thead>

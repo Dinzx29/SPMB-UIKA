@@ -162,7 +162,60 @@ const initialDataMahasiswa = [
     },
 ];
 
-const TabelMahasiswaBaru = () => {
+const GENAP_NODE_VALUES = {
+    univ: { 2022: 52, 2023: 64, 2024: 79, 2025: 306, 2026: 0, 2027: 0 },
+    fkip: { 2022: 4, 2023: 3, 2024: 2, 2025: 155, 2026: 0, 2027: 0 },
+    'fkip-1': { 2022: 0, 2023: 0, 2024: 0, 2025: 0, 2026: 0, 2027: 0 },
+    'fkip-2': { 2022: 0, 2023: 0, 2024: 0, 2025: 0, 2026: 0, 2027: 0 },
+    'fkip-3': { 2022: 1, 2023: 1, 2024: 0, 2025: 0, 2026: 0, 2027: 0 },
+    'fkip-4': { 2022: 1, 2023: 1, 2024: 0, 2025: 0, 2026: 0, 2027: 0 },
+    'fkip-5': { 2022: 0, 2023: 0, 2024: 2, 2025: 152, 2026: 0, 2027: 0 },
+    'fkip-6': { 2022: 2, 2023: 1, 2024: 0, 2025: 3, 2026: 0, 2027: 0 },
+    hukum: { 2022: 1, 2023: 0, 2024: 1, 2025: 59, 2026: 0, 2027: 0 },
+    'hukum-1': { 2022: 0, 2023: 0, 2024: 0, 2025: 5, 2026: 0, 2027: 0 },
+    'hukum-2': { 2022: 1, 2023: 0, 2024: 1, 2025: 54, 2026: 0, 2027: 0 },
+    feb: { 2022: 20, 2023: 24, 2024: 28, 2025: 34, 2026: 0, 2027: 0 },
+    'feb-1': { 2022: 9, 2023: 11, 2024: 13, 2025: 16, 2026: 0, 2027: 0 },
+    'feb-2': { 2022: 7, 2023: 8, 2024: 9, 2025: 11, 2026: 0, 2027: 0 },
+    'feb-3': { 2022: 3, 2023: 4, 2024: 4, 2025: 5, 2026: 0, 2027: 0 },
+    'feb-4': { 2022: 1, 2023: 1, 2024: 2, 2025: 2, 2026: 0, 2027: 0 },
+    fai: { 2022: 11, 2023: 14, 2024: 18, 2025: 22, 2026: 0, 2027: 0 },
+    'fai-1': { 2022: 3, 2023: 4, 2024: 5, 2025: 6, 2026: 0, 2027: 0 },
+    'fai-2': { 2022: 2, 2023: 2, 2024: 3, 2025: 3, 2026: 0, 2027: 0 },
+    'fai-3': { 2022: 1, 2023: 2, 2024: 2, 2025: 3, 2026: 0, 2027: 0 },
+    'fai-4': { 2022: 2, 2023: 3, 2024: 3, 2025: 4, 2026: 0, 2027: 0 },
+    'fai-5': { 2022: 1, 2023: 1, 2024: 2, 2025: 2, 2026: 0, 2027: 0 },
+    'fai-6': { 2022: 1, 2023: 1, 2024: 1, 2025: 1, 2026: 0, 2027: 0 },
+    'fai-7': { 2022: 1, 2023: 1, 2024: 2, 2025: 2, 2026: 0, 2027: 0 },
+    'fai-8': { 2022: 0, 2023: 0, 2024: 0, 2025: 1, 2026: 0, 2027: 0 },
+    fts: { 2022: 12, 2023: 15, 2024: 18, 2025: 21, 2026: 0, 2027: 0 },
+    'fts-1': { 2022: 4, 2023: 5, 2024: 6, 2025: 7, 2026: 0, 2027: 0 },
+    'fts-2': { 2022: 3, 2023: 4, 2024: 4, 2025: 5, 2026: 0, 2027: 0 },
+    'fts-3': { 2022: 2, 2023: 2, 2024: 3, 2025: 3, 2026: 0, 2027: 0 },
+    'fts-4': { 2022: 1, 2023: 2, 2024: 2, 2025: 3, 2026: 0, 2027: 0 },
+    'fts-5': { 2022: 1, 2023: 1, 2024: 1, 2025: 1, 2026: 0, 2027: 0 },
+    'fts-6': { 2022: 1, 2023: 1, 2024: 1, 2025: 1, 2026: 0, 2027: 0 },
+    'fts-7': { 2022: 0, 2023: 0, 2024: 1, 2025: 1, 2026: 0, 2027: 0 },
+    pasca: { 2022: 2, 2023: 4, 2024: 6, 2025: 8, 2026: 0, 2027: 0 },
+    'pasca-1': { 2022: 0, 2023: 1, 2024: 1, 2025: 1, 2026: 0, 2027: 0 },
+    'pasca-2': { 2022: 1, 2023: 1, 2024: 1, 2025: 2, 2026: 0, 2027: 0 },
+    'pasca-3': { 2022: 1, 2023: 1, 2024: 2, 2025: 2, 2026: 0, 2027: 0 },
+    'pasca-4': { 2022: 0, 2023: 0, 2024: 1, 2025: 1, 2026: 0, 2027: 0 },
+    'pasca-5': { 2022: 0, 2023: 0, 2024: 0, 2025: 1, 2026: 0, 2027: 0 },
+    'pasca-6': { 2022: 0, 2023: 1, 2024: 1, 2025: 1, 2026: 0, 2027: 0 },
+    'pasca-7': { 2022: 0, 2023: 0, 2024: 0, 2025: 0, 2026: 0, 2027: 0 },
+    fik: { 2022: 2, 2023: 4, 2024: 6, 2025: 7, 2026: 0, 2027: 0 },
+    'fik-1': { 2022: 1, 2023: 2, 2024: 3, 2025: 4, 2026: 0, 2027: 0 },
+    'fik-2': { 2022: 1, 2023: 2, 2024: 3, 2025: 3, 2026: 0, 2027: 0 },
+};
+
+const TabelMahasiswaBaru = ({ periode = '2027 Genap' }) => {
+    const isGenap = periode.toLowerCase().includes('genap');
+    const yearMatch = periode.match(/\d{4}/);
+    const selectedYear = yearMatch ? parseInt(yearMatch[0], 10) : 2026;
+    const endYear = Math.max(2026, selectedYear);
+    const tahunList = [endYear - 4, endYear - 3, endYear - 2, endYear - 1, endYear];
+
     // State untuk accordion/buka tutup fakultas
     const [expanded, setExpanded] = useState(['univ', 'fkip', 'hukum', 'feb', 'fai', 'fts', 'pasca', 'fik']);
 
@@ -172,7 +225,39 @@ const TabelMahasiswaBaru = () => {
         );
     };
 
-    const tahunList = [2022, 2023, 2024, 2025, 2026];
+    const getYearValue = (node, yr) => {
+        if (yr >= 2027) return 0;
+        if (isGenap) {
+            return GENAP_NODE_VALUES[node.id]?.[yr] ?? 0;
+        }
+        return node.years?.[yr]?.value ?? 0;
+    };
+
+    const renderYearCells = (node, valueClassName) =>
+        tahunList.map((tahun, idx) => {
+            const value = getYearValue(node, tahun);
+            let percent = null;
+            let isDown = false;
+            if (idx > 0) {
+                const prevValue = getYearValue(node, tahunList[idx - 1]);
+                if (prevValue > 0) {
+                    percent = Math.round((value / prevValue) * 100);
+                    isDown = percent < 100;
+                }
+            }
+            return (
+                <td key={tahun} className="py-3 px-2 text-center border-l border-gray-200">
+                    <div className="flex flex-col items-center">
+                        <span className={valueClassName}>{value.toLocaleString('id-ID')}</span>
+                        {percent !== null && (
+                            <span className={`text-[11px] font-semibold mt-1 ${isDown ? 'text-red-500' : 'text-emerald-600'}`}>
+                                {percent}%
+                            </span>
+                        )}
+                    </div>
+                </td>
+            );
+        });
 
     return (
         <div className="w-full flex flex-col gap-5 font-sans">
@@ -188,7 +273,7 @@ const TabelMahasiswaBaru = () => {
                                 Unit Kerja / Program Studi
                             </th>
                             <th colSpan="5" className="py-2.5 px-2 text-center text-[13px] font-bold tracking-wide">
-                                Jumlah Mahasiswa Baru Periode Ganjil
+                                Jumlah Mahasiswa Baru Periode {isGenap ? 'Genap' : 'Ganjil'}
                             </th>
                         </tr>
                         <tr className="bg-[#004b87] text-white text-center text-[13px] font-semibold divide-x divide-white/20">
@@ -212,21 +297,7 @@ const TabelMahasiswaBaru = () => {
                                             <span className="text-[10px] text-gray-600">{isUnivOpen ? '▼' : '▶'}</span>
                                             <span>{univ.title}</span>
                                         </td>
-                                        {tahunList.map((tahun) => {
-                                            const data = univ.years[tahun];
-                                            return (
-                                                <td key={tahun} className="py-3 px-2 text-center border-l border-gray-200">
-                                                    <div className="flex flex-col items-center">
-                                                        <span className="text-[15px]">{data.value.toLocaleString('id-ID')}</span>
-                                                        {data.percent !== null && (
-                                                            <span className={`text-[11px] font-semibold mt-1 ${data.isDown ? 'text-red-500' : 'text-emerald-600'}`}>
-                                                                {data.percent}%
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                </td>
-                                            );
-                                        })}
+                                        {renderYearCells(univ, 'text-[15px]')}
                                     </tr>
 
                                     {/* BARIS FAKULTAS */}
@@ -239,21 +310,7 @@ const TabelMahasiswaBaru = () => {
                                                         <span className="text-[10px] text-gray-600">{isFakOpen ? '▼' : '▶'}</span>
                                                         <span>{fakultas.title}</span>
                                                     </td>
-                                                    {tahunList.map((tahun) => {
-                                                        const data = fakultas.years[tahun];
-                                                        return (
-                                                            <td key={tahun} className="py-3 px-2 text-center border-l border-gray-200">
-                                                                <div className="flex flex-col items-center">
-                                                                    <span className="text-[14px]">{data.value.toLocaleString('id-ID')}</span>
-                                                                    {data.percent !== null && (
-                                                                        <span className={`text-[11px] font-semibold mt-1 ${data.isDown ? 'text-red-500' : 'text-emerald-600'}`}>
-                                                                            {data.percent}%
-                                                                        </span>
-                                                                    )}
-                                                                </div>
-                                                            </td>
-                                                        );
-                                                    })}
+                                                    {renderYearCells(fakultas, 'text-[14px]')}
                                                 </tr>
 
                                                 {/* BARIS PRODI */}
@@ -262,21 +319,7 @@ const TabelMahasiswaBaru = () => {
                                                         <td className="py-3 px-4 pl-16">
                                                             {prodi.title}
                                                         </td>
-                                                        {tahunList.map((tahun) => {
-                                                            const data = prodi.years[tahun];
-                                                            return (
-                                                                <td key={tahun} className="py-3 px-2 text-center border-l border-gray-200">
-                                                                    <div className="flex flex-col items-center">
-                                                                        <span className="text-[13px]">{data.value.toLocaleString('id-ID')}</span>
-                                                                        {data.percent !== null && (
-                                                                            <span className={`text-[11px] font-semibold mt-1 ${data.isDown ? 'text-red-500' : 'text-emerald-600'}`}>
-                                                                                {data.percent}%
-                                                                            </span>
-                                                                        )}
-                                                                    </div>
-                                                                </td>
-                                                            );
-                                                        })}
+                                                        {renderYearCells(prodi, 'text-[13px]')}
                                                     </tr>
                                                 ))}
                                             </React.Fragment>

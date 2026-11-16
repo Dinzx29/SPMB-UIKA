@@ -47,40 +47,30 @@ const normalizeAuthResponse = (raw) => {
 const authService = {
 
   /**
-   * LOGIN — Mode Dummy (langsung proses tanpa menunggu server BE)
+   * LOGIN — Mode Dummy (hanya akun dummy dengan sandi admin123)
    * @param {string} email    - Email atau ID Pendaftar
    * @param {string} password - Password / PIN
    * @returns {Promise<{ user: object, token: string }>}
    */
   login: async (email, password) => {
-    const trimmedEmail = (email || '').trim();
+    const trimmedEmail = (email || '').trim().toLowerCase();
     if (!trimmedEmail || !password) {
       throw new Error('Mohon masukkan email dan password!');
     }
 
+    // Simulasi jeda pemrosesan agar indikator loading ("Signing in...") tampil halus
+    await new Promise((resolve) => setTimeout(resolve, 650));
+
     const matched = DUMMY_USERS.find(
-      (u) => u.email.toLowerCase() === trimmedEmail.toLowerCase() && u.password === password
+      (u) => u.email.toLowerCase() === trimmedEmail && u.password === password
     );
 
-    if (matched) {
-      return {
-        user: matched.user,
-        token: 'dummy-token-spmb-uika-2026',
-        isDummy: true,
-      };
+    if (!matched || password !== 'admin123') {
+      throw new Error('Email atau password yang Anda masukkan salah.');
     }
 
-    // Mode dummy fleksibel: akun non-kosong apa pun dapat masuk sebagai admin dummy
-    const rawName = trimmedEmail.split('@')[0] || 'Admin';
-    const formattedName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
     return {
-      user: {
-        id: Date.now(),
-        nama: formattedName,
-        email: trimmedEmail,
-        role: 'ADMIN',
-        isActive: true,
-      },
+      user: matched.user,
       token: 'dummy-token-spmb-uika-2026',
       isDummy: true,
     };

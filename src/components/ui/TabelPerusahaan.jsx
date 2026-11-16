@@ -99,8 +99,10 @@ const TabelPerusahaan = ({
   const [perusahaanVisibleCount, setPerusahaanVisibleCount] = useState(15);
   const [prodiVisibleCount, setProdiVisibleCount] = useState(10);
 
+  const isEmptyPeriode = periode.startsWith('2027');
+
   const isDefaultState =
-    periode === '2027 Genap' &&
+    periode === '2026 Ganjil' &&
     prodi === '-- Semua Unit / Program Studi --' &&
     gelombang === '-- Semua --' &&
     jalur === '-- Semua --' &&
@@ -109,9 +111,16 @@ const TabelPerusahaan = ({
     jenjang === '-- Semua --' &&
     pendidikanAsal === '-- Semua --';
 
-  const subtitlePeriode = `Periode Akademik ${isDefaultState ? '2026 Ganjil' : periode}`;
+  const subtitlePeriode = `Periode Akademik ${periode}`;
 
   const { perusahaanRows, prodiRows } = useMemo(() => {
+    if (isEmptyPeriode) {
+      return {
+        perusahaanRows: [],
+        prodiRows: [],
+      };
+    }
+
     if (isDefaultState) {
       return {
         perusahaanRows: basePerusahaanTableData,
@@ -152,7 +161,7 @@ const TabelPerusahaan = ({
       perusahaanRows: basePerusahaanTableData.map(scaleRow),
       prodiRows: (filteredProdi.length > 0 ? filteredProdi : baseProdiTableData).map(scaleRow),
     };
-  }, [isDefaultState, periode, prodi, gelombang, jalur, jenisPendaftaran, sistemKuliah, jenjang, pendidikanAsal]);
+  }, [isEmptyPeriode, isDefaultState, periode, prodi, gelombang, jalur, jenisPendaftaran, sistemKuliah, jenjang, pendidikanAsal]);
 
   const activeRows = mode === 'perusahaan' ? perusahaanRows : prodiRows;
   const visibleCount = mode === 'perusahaan' ? perusahaanVisibleCount : prodiVisibleCount;
@@ -189,22 +198,20 @@ const TabelPerusahaan = ({
           <button
             type="button"
             onClick={() => setMode('perusahaan')}
-            className={`px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors cursor-pointer ${
-              mode === 'perusahaan'
-                ? 'bg-[#2563eb] text-white'
-                : 'bg-white text-gray-600 hover:bg-gray-50'
-            }`}
+            className={`px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors cursor-pointer ${mode === 'perusahaan'
+              ? 'bg-[#2563eb] text-white'
+              : 'bg-white text-gray-600 hover:bg-gray-50'
+              }`}
           >
             Perusahaan
           </button>
           <button
             type="button"
             onClick={() => setMode('prodi')}
-            className={`px-3.5 py-1.5 text-[12.5px] font-semibold border-l border-gray-200 transition-colors cursor-pointer ${
-              mode === 'prodi'
-                ? 'bg-[#2563eb] text-white'
-                : 'bg-white text-gray-600 hover:bg-gray-50'
-            }`}
+            className={`px-3.5 py-1.5 text-[12.5px] font-semibold border-l border-gray-200 transition-colors cursor-pointer ${mode === 'prodi'
+              ? 'bg-[#2563eb] text-white'
+              : 'bg-white text-gray-600 hover:bg-gray-50'
+              }`}
           >
             Prodi
           </button>
@@ -228,27 +235,28 @@ const TabelPerusahaan = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-            {visibleRows.map((row, idx) => (
-              <tr key={`${mode}-${row.name}`} className="hover:bg-slate-50/80 transition-colors">
-                <td className="px-4 py-3 border-r border-gray-200 text-gray-700">{idx + 1}</td>
-                <td className="px-4 py-3 border-r border-gray-200 text-gray-800">{row.name}</td>
-                <td className="px-4 py-3 border-r border-gray-200 text-right font-medium text-gray-800">
-                  {row.peminat.toLocaleString('id-ID')}
-                </td>
-                <td className="px-4 py-3 border-r border-gray-200 text-right font-medium text-gray-800">
-                  {row.pendaftar.toLocaleString('id-ID')}
-                </td>
-                <td className="px-4 py-3 border-r border-gray-200 text-right font-medium text-gray-800">
-                  {row.lulus.toLocaleString('id-ID')}
-                </td>
-                <td className="px-4 py-3 border-r border-gray-200 text-right font-medium text-gray-800">
-                  {row.daftarUlang.toLocaleString('id-ID')}
-                </td>
-                <td className="px-4 py-3 text-right font-medium text-gray-800">
-                  {row.mahasiswa.toLocaleString('id-ID')}
-                </td>
-              </tr>
-            ))}
+            {visibleRows.length > 0 &&
+              visibleRows.map((row, idx) => (
+                <tr key={`${mode}-${row.name}`} className="hover:bg-slate-50/80 transition-colors">
+                  <td className="px-4 py-3 border-r border-gray-200 text-gray-700">{idx + 1}</td>
+                  <td className="px-4 py-3 border-r border-gray-200 text-gray-800">{row.name}</td>
+                  <td className="px-4 py-3 border-r border-gray-200 text-right font-medium text-gray-800">
+                    {row.peminat.toLocaleString('id-ID')}
+                  </td>
+                  <td className="px-4 py-3 border-r border-gray-200 text-right font-medium text-gray-800">
+                    {row.pendaftar.toLocaleString('id-ID')}
+                  </td>
+                  <td className="px-4 py-3 border-r border-gray-200 text-right font-medium text-gray-800">
+                    {row.lulus.toLocaleString('id-ID')}
+                  </td>
+                  <td className="px-4 py-3 border-r border-gray-200 text-right font-medium text-gray-800">
+                    {row.daftarUlang.toLocaleString('id-ID')}
+                  </td>
+                  <td className="px-4 py-3 text-right font-medium text-gray-800">
+                    {row.mahasiswa.toLocaleString('id-ID')}
+                  </td>
+                </tr>
+              ))}
           </tbody>
         </table>
       </div>

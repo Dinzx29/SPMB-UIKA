@@ -395,14 +395,16 @@ const TabelInfoGrafik = ({
     'pascasarjana',
     'fik',
   ]);
-  const [tahapan, setTahapan] = useState('Diterima Program Studi');
-  const [tampilan, setTampilan] = useState('Tabel');
+  const [tahapan, setTahapan] = useState('Peminat');
+  const [tampilan, setTampilan] = useState('Grafik');
 
   const opsiTahapan = ['Peminat', 'Pendaftar', 'Diterima Program Studi'];
-  const opsiTampilan = ['Tabel', 'Grafik'];
+  const opsiTampilan = ['Grafik', 'Tabel'];
+
+  const isEmptyPeriode = periode.startsWith('2027');
 
   const isDefaultState =
-    periode === '2027 Genap' &&
+    periode === '2026 Ganjil' &&
     prodi === '-- Semua Unit / Program Studi --' &&
     gelombang === '-- Semua --' &&
     jalur === '-- Semua --' &&
@@ -411,9 +413,21 @@ const TabelInfoGrafik = ({
     jenjang === '-- Semua --' &&
     pendidikanAsal === '-- Semua --';
 
-  const subtitlePeriode = `Periode Akademik ${isDefaultState ? '2026 Ganjil' : periode}`;
+  const subtitlePeriode = `Periode Akademik ${periode}`;
 
   const dataAktif = useMemo(() => {
+    if (isEmptyPeriode) {
+      return {
+        id: 'univ',
+        title: 'Universitas Ibn Khaldun',
+        p1: 0,
+        p2: 0,
+        p3: 0,
+        total: 0,
+        children: [],
+      };
+    }
+
     const stageKey = STAGE_KEY_MAP[tahapan] || 'diterima';
 
     // Hitung faktor skala filter seperti PendaftarChart.jsx
@@ -543,6 +557,7 @@ const TabelInfoGrafik = ({
     };
   }, [
     tahapan,
+    isEmptyPeriode,
     isDefaultState,
     periode,
     prodi,
@@ -588,9 +603,11 @@ const TabelInfoGrafik = ({
           <h2 className="text-[20px] font-bold text-gray-900">
             Info Grafik Penerimaan Mahasiswa Baru
           </h2>
-          <p className="text-[13px] text-gray-400 font-light mt-0.5">
-            Sebaran pendaftar per fakultas dan program studi · {subtitlePeriode}
-          </p>
+          {!isEmptyPeriode && (
+            <p className="text-[13px] text-gray-400 font-light mt-0.5">
+              Sebaran pendaftar per fakultas dan program studi · {subtitlePeriode}
+            </p>
+          )}
         </div>
 
         {/* Filter Atas */}
@@ -616,8 +633,8 @@ const TabelInfoGrafik = ({
         </div>
       </div>
 
-      {/* LOGIKA TAMPILAN */}
-      {tampilan === 'Tabel' ? (
+      {/* LOGIKA TAMPILAN (Sembunyikan tabel & grafik saat periode belum memiliki data) */}
+      {!isEmptyPeriode && (tampilan === 'Tabel' ? (
         // ====== TAMPILAN TABEL ======
         <div className="overflow-x-auto border border-gray-200 rounded-sm relative z-10 mt-2">
           <table className="w-full text-left text-[13px] text-gray-700 border-collapse">
@@ -639,32 +656,34 @@ const TabelInfoGrafik = ({
               </tr>
             </thead>
             <tbody>
-              <tr className="bg-gray-100 font-bold text-gray-800 border-b border-gray-200">
-                <td
-                  className="px-4 py-3 flex items-center gap-2 cursor-pointer"
-                  onClick={() => toggleExpand(dataAktif.id)}
-                >
-                  <span className="text-gray-500 text-[10px] w-4">
-                    {expanded.includes(dataAktif.id) ? '▼' : '▶'}
-                  </span>
-                  {dataAktif.title}
-                </td>
-                <td className="px-4 py-3 text-center border-l border-gray-200 tabular-nums">
-                  {dataAktif.p1.toLocaleString('id-ID')}
-                </td>
-                <td className="px-4 py-3 text-center border-l border-gray-200 tabular-nums">
-                  {dataAktif.p2.toLocaleString('id-ID')}
-                </td>
-                <td className="px-4 py-3 text-center border-l border-gray-200 tabular-nums">
-                  {dataAktif.p3.toLocaleString('id-ID')}
-                </td>
-                <td className="px-4 py-3 text-center border-l border-gray-200 tabular-nums">
-                  {dataAktif.total.toLocaleString('id-ID')}
-                </td>
-              </tr>
+              {!isEmptyPeriode && (
+                <>
+                  <tr className="bg-gray-100 font-bold text-gray-800 border-b border-gray-200">
+                    <td
+                      className="px-4 py-3 flex items-center gap-2 cursor-pointer"
+                      onClick={() => toggleExpand(dataAktif.id)}
+                    >
+                      <span className="text-gray-500 text-[10px] w-4">
+                        {expanded.includes(dataAktif.id) ? '▼' : '▶'}
+                      </span>
+                      {dataAktif.title}
+                    </td>
+                    <td className="px-4 py-3 text-center border-l border-gray-200 tabular-nums">
+                      {dataAktif.p1.toLocaleString('id-ID')}
+                    </td>
+                    <td className="px-4 py-3 text-center border-l border-gray-200 tabular-nums">
+                      {dataAktif.p2.toLocaleString('id-ID')}
+                    </td>
+                    <td className="px-4 py-3 text-center border-l border-gray-200 tabular-nums">
+                      {dataAktif.p3.toLocaleString('id-ID')}
+                    </td>
+                    <td className="px-4 py-3 text-center border-l border-gray-200 tabular-nums">
+                      {dataAktif.total.toLocaleString('id-ID')}
+                    </td>
+                  </tr>
 
-              {expanded.includes(dataAktif.id) &&
-                dataAktif.children.map((fakultas) => (
+                  {expanded.includes(dataAktif.id) &&
+                    dataAktif.children.map((fakultas) => (
                   <React.Fragment key={fakultas.id}>
                     <tr className="bg-gray-50 font-bold text-gray-800 border-b border-gray-200">
                       <td
@@ -713,6 +732,8 @@ const TabelInfoGrafik = ({
                       ))}
                   </React.Fragment>
                 ))}
+                </>
+              )}
             </tbody>
           </table>
         </div>
@@ -727,7 +748,12 @@ const TabelInfoGrafik = ({
               {dataAktif.title} — {tahapan}
             </h3>
           </div>
-          <ResponsiveContainer width="100%" height="92%">
+          {isEmptyPeriode ? (
+            <div className="h-[85%] flex items-center justify-center text-gray-400 text-[13px]">
+              Belum ada data pendaftar pada {subtitlePeriode}.
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height="92%">
             <BarChart
               data={dataGrafik}
               layout="vertical"
@@ -775,8 +801,9 @@ const TabelInfoGrafik = ({
               <Bar dataKey="Pilihan 3" fill="#f59e0b" barSize={14} radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
+          )}
         </div>
-      )}
+      ))}
     </div>
   );
 };
