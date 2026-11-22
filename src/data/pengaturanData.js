@@ -1,50 +1,160 @@
 // DATA MASTER PENGATURAN SPMB UNIVERSITAS IBN KHALDUN BOGOR
+import { basePendaftarList } from './pendaftarData.js';
+
+const computeFunnelFromPendaftar = (periode, gelombang, jalurKetPrefix, sistemKuliah) => {
+  const targetJalur = `${periode} - ${gelombang}`.toLowerCase();
+  const targetPrefix = jalurKetPrefix.toLowerCase();
+  const targetSistem = sistemKuliah.toLowerCase();
+
+  const matches = basePendaftarList.filter((item) => {
+    if ((item.jalur || '').toLowerCase() !== targetJalur) return false;
+    const ket = (item.ketJalur || '').toLowerCase();
+    return ket.includes(targetPrefix) && ket.includes(targetSistem);
+  });
+
+  const peminat = matches.length;
+  const pendaftar = matches.filter((m) => (m.filterStatuses || []).includes('Akun Aktif (Pendaftar)')).length;
+  const lulus = matches.filter((m) => (m.filterStatuses || []).includes('Lulus')).length;
+  const daftarUlang = matches.filter((m) => (m.filterStatuses || []).includes('Sudah Daftar Ulang')).length;
+  const mahasiswa = matches.filter((m) => (m.filterStatuses || []).includes('Sudah Memiliki NIM')).length;
+
+  return { peminat, pendaftar, lulus, daftarUlang, mahasiswa };
+};
+
+// Data Periode 2026 Genap Persis Sesuai SIAKAD UIKA & Dashboard 2026 Genap (10 Peminat, 3 Pendaftar)
+const PERIODE_2026_GENAP = [
+  {
+    id: '20262-1',
+    kode: '20262-RPL-TR-REG',
+    namaPeriode: 'Jalur RPL (S1)',
+    periode: '2026 Genap',
+    gelombang: 'Gelombang 1',
+    jalur: 'RPL Transfer SKS',
+    sistemKuliah: 'Reguler',
+    waktuPelaksanaan: '12 Okt - 31 Des 2026',
+    pendaftaranDibuka: true,
+    bayar: true,
+    status: 'Aktif',
+    funnel: { peminat: 0, pendaftar: 0, lulus: 0, daftarUlang: 0, mahasiswa: 0 },
+  },
+  {
+    id: '20262-2',
+    kode: '20262-RPL-TR-KAR',
+    namaPeriode: 'Jalur RPL (S1)',
+    periode: '2026 Genap',
+    gelombang: 'Gelombang 1',
+    jalur: 'RPL Transfer SKS',
+    sistemKuliah: 'Karyawan',
+    waktuPelaksanaan: '12 Okt - 31 Des 2026',
+    pendaftaranDibuka: true,
+    bayar: true,
+    status: 'Aktif',
+    funnel: { peminat: 1, pendaftar: 0, lulus: 0, daftarUlang: 0, mahasiswa: 0 },
+  },
+  {
+    id: '20262-3',
+    kode: '20262-RPL-PR-REG',
+    namaPeriode: 'Jalur RPL (S1)',
+    periode: '2026 Genap',
+    gelombang: 'Gelombang 1',
+    jalur: 'RPL PEROLEHAN SKS',
+    sistemKuliah: 'Reguler',
+    waktuPelaksanaan: '12 Okt - 31 Des 2026',
+    pendaftaranDibuka: true,
+    bayar: true,
+    status: 'Aktif',
+    funnel: { peminat: 3, pendaftar: 1, lulus: 0, daftarUlang: 0, mahasiswa: 0 },
+  },
+  {
+    id: '20262-4',
+    kode: '20262-RPL-PR-KAR',
+    namaPeriode: 'Jalur RPL (S1)',
+    periode: '2026 Genap',
+    gelombang: 'Gelombang 1',
+    jalur: 'RPL PEROLEHAN SKS',
+    sistemKuliah: 'Karyawan',
+    waktuPelaksanaan: '12 Okt - 31 Des 2026',
+    pendaftaranDibuka: true,
+    bayar: true,
+    status: 'Aktif',
+    funnel: { peminat: 3, pendaftar: 1, lulus: 0, daftarUlang: 0, mahasiswa: 0 },
+  },
+  {
+    id: '20262-5',
+    kode: '20262-S2-REG',
+    namaPeriode: 'JALUR PASCASARJANA (S2)',
+    periode: '2026 Genap',
+    gelombang: 'Gelombang 1',
+    jalur: 'PASCASARJANA (S2)',
+    sistemKuliah: 'Reguler',
+    waktuPelaksanaan: '2 Nov 2026 - 18 Mar 2027',
+    pendaftaranDibuka: true,
+    bayar: true,
+    status: 'Aktif',
+    funnel: { peminat: 2, pendaftar: 1, lulus: 0, daftarUlang: 0, mahasiswa: 0 },
+  },
+  {
+    id: '20262-6',
+    kode: '20262-S3-REG',
+    namaPeriode: 'JALUR PASCASARJANA (S3)',
+    periode: '2026 Genap',
+    gelombang: 'Gelombang 1',
+    jalur: 'PASCASARJANA (S3)',
+    sistemKuliah: 'Reguler',
+    waktuPelaksanaan: '2 Nov 2026 - 18 Mar 2027',
+    pendaftaranDibuka: true,
+    bayar: true,
+    status: 'Aktif',
+    funnel: { peminat: 1, pendaftar: 0, lulus: 0, daftarUlang: 0, mahasiswa: 0 },
+  },
+];
+
+const HISTORICAL_TEMPLATES = [
+  { namaPeriode: 'SELEKSI MANDIRI (S1)', gelombang: 'Gelombang 1', jalur: 'SELEKSI MANDIRI', sistemKuliah: 'Reguler', jadwalSuffix: 'Jan - Mar' },
+  { namaPeriode: 'SELEKSI MANDIRI (S1)', gelombang: 'Gelombang 2', jalur: 'SELEKSI MANDIRI', sistemKuliah: 'Reguler', jadwalSuffix: 'Apr - Jun' },
+  { namaPeriode: 'SELEKSI MANDIRI (Karyawan)', gelombang: 'Gelombang 2', jalur: 'SELEKSI MANDIRI', sistemKuliah: 'Karyawan', jadwalSuffix: 'Apr - Jul' },
+  { namaPeriode: 'BEASISWA KIP', gelombang: 'Gelombang 1', jalur: 'BEASISWA KIP', sistemKuliah: 'Reguler', jadwalSuffix: 'Feb - Mei' },
+  { namaPeriode: 'Jalur Prestasi', gelombang: 'Gelombang 1', jalur: 'Jalur Prestasi', sistemKuliah: 'Reguler', jadwalSuffix: 'Jan - Apr' },
+  { namaPeriode: 'PPG (Guru Tertentu)', gelombang: 'Gelombang 1', jalur: 'PPG (Guru Tertentu)', sistemKuliah: 'Reguler', jadwalSuffix: 'Mar - Jun' },
+  { namaPeriode: 'JALUR PASCASARJANA (S2)', gelombang: 'Gelombang 1', jalur: 'PASCASARJANA (S2)', sistemKuliah: 'Karyawan', jadwalSuffix: 'Feb - Agu' },
+  { namaPeriode: 'JALUR PASCASARJANA (S3)', gelombang: 'Gelombang 1', jalur: 'PASCASARJANA (S3)', sistemKuliah: 'Karyawan', jadwalSuffix: 'Feb - Agu' },
+  { namaPeriode: 'Jalur RPL (Perolehan SKS)', gelombang: 'Gelombang 3', jalur: 'RPL PEROLEHAN SKS', sistemKuliah: 'Karyawan', jadwalSuffix: 'Jun - Agu' },
+  { namaPeriode: 'Jalur RPL (Transfer SKS)', gelombang: 'Gelombang 3', jalur: 'RPL Transfer SKS', sistemKuliah: 'Reguler', jadwalSuffix: 'Jun - Agu' },
+  { namaPeriode: 'Jalur RPL (Transfer SKS)', gelombang: 'Gelombang 1', jalur: 'RPL Transfer SKS', sistemKuliah: 'Karyawan', jadwalSuffix: 'Jan - Mar' },
+  { namaPeriode: 'Jalur RPL (Transfer SKS)', gelombang: 'Gelombang 2', jalur: 'RPL Transfer SKS', sistemKuliah: 'Karyawan', jadwalSuffix: 'Apr - Jun' },
+];
+
+const HISTORICAL_PERIODS = [
+  { periode: '2026 Ganjil', year: '2026', active: true, open: true },
+  { periode: '2025 Ganjil', year: '2025', active: false, open: false },
+  { periode: '2025 Genap', year: '2025', active: false, open: false },
+  { periode: '2024 Ganjil', year: '2024', active: false, open: false },
+  { periode: '2024 Genap', year: '2024', active: false, open: false },
+];
+
+const HISTORICAL_PERIODE_ROWS = HISTORICAL_PERIODS.flatMap(({ periode, year, active, open }) =>
+  HISTORICAL_TEMPLATES.map((tpl, idx) => {
+    const funnel = computeFunnelFromPendaftar(periode, tpl.gelombang, tpl.jalur, tpl.sistemKuliah);
+    return {
+      id: `${periode.replace(/\s+/g, '-')}-${idx + 1}`,
+      kode: `${year}-${idx + 1}`,
+      namaPeriode: tpl.namaPeriode,
+      periode,
+      gelombang: tpl.gelombang,
+      jalur: tpl.jalur,
+      sistemKuliah: tpl.sistemKuliah,
+      waktuPelaksanaan: `${tpl.jadwalSuffix} ${year}`,
+      pendaftaranDibuka: open,
+      bayar: tpl.jalur !== 'BEASISWA KIP',
+      status: active ? 'Aktif' : 'Kadaluarsa',
+      funnel,
+    };
+  }).filter((row) => row.funnel.peminat > 0 || periode === '2026 Ganjil')
+);
 
 export const PERIODE_PENDAFTARAN_DATA = [
-  {
-    id: 1,
-    kode: '20261',
-    nama: '2026/2027 Ganjil',
-    tahun: '2026/2027',
-    semester: 'Ganjil',
-    tglBuka: '01 Januari 2026',
-    tglTutup: '31 Agustus 2026',
-    status: 'Aktif',
-    jumlahPendaftar: 1420
-  },
-  {
-    id: 2,
-    kode: '20252',
-    nama: '2025/2026 Genap',
-    tahun: '2025/2026',
-    semester: 'Genap',
-    tglBuka: '01 Oktober 2025',
-    tglTutup: '28 Februari 2026',
-    status: 'Aktif',
-    jumlahPendaftar: 485
-  },
-  {
-    id: 3,
-    kode: '20251',
-    nama: '2025/2026 Ganjil',
-    tahun: '2025/2026',
-    semester: 'Ganjil',
-    tglBuka: '01 Januari 2025',
-    tglTutup: '31 Agustus 2025',
-    status: 'Tutup',
-    jumlahPendaftar: 1890
-  },
-  {
-    id: 4,
-    kode: '20242',
-    nama: '2024/2025 Genap',
-    tahun: '2024/2025',
-    semester: 'Genap',
-    tglBuka: '01 Oktober 2024',
-    tglTutup: '28 Februari 2025',
-    status: 'Tutup',
-    jumlahPendaftar: 512
-  }
+  ...PERIODE_2026_GENAP,
+  ...HISTORICAL_PERIODE_ROWS,
 ];
 
 export const PROGRAM_STUDI_PENGATURAN_DATA = [

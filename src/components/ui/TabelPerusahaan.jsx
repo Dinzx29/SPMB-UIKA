@@ -222,15 +222,15 @@ const TabelPerusahaan = ({
       <div className="w-full overflow-x-auto border border-gray-200 rounded-sm">
         <table className="w-full text-left text-[13px] text-gray-700 border-collapse">
           <thead>
-            <tr className="bg-[#004488] text-white">
-              <th className="px-4 py-3 font-semibold border-r border-[#165ca3] w-14">No.</th>
-              <th className="px-4 py-3 font-semibold border-r border-[#165ca3] min-w-[260px]">
+            <tr className="bg-[#004b87] text-white">
+              <th className="px-4 py-3 font-semibold border-r border-white w-14">No.</th>
+              <th className="px-4 py-3 font-semibold border-r border-white min-w-[260px]">
                 {mode === 'perusahaan' ? 'Nama Perusahaan' : 'Prodi Pilihan 1'}
               </th>
-              <th className="px-4 py-3 font-semibold text-right border-r border-[#165ca3] w-[11%]">Peminat</th>
-              <th className="px-4 py-3 font-semibold text-right border-r border-[#165ca3] w-[11%]">Pendaftar</th>
-              <th className="px-4 py-3 font-semibold text-right border-r border-[#165ca3] w-[10%]">Lulus</th>
-              <th className="px-4 py-3 font-semibold text-right border-r border-[#165ca3] w-[12%]">Daftar Ulang</th>
+              <th className="px-4 py-3 font-semibold text-right border-r border-white w-[11%]">Peminat</th>
+              <th className="px-4 py-3 font-semibold text-right border-r border-white w-[11%]">Pendaftar</th>
+              <th className="px-4 py-3 font-semibold text-right border-r border-white w-[10%]">Lulus</th>
+              <th className="px-4 py-3 font-semibold text-right border-r border-white w-[12%]">Daftar Ulang</th>
               <th className="px-4 py-3 font-semibold text-right w-[12%]">Mahasiswa</th>
             </tr>
           </thead>

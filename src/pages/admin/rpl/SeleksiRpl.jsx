@@ -1,6 +1,47 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  useGelombangOptions,
+  useJalurOptions,
+  useSistemKuliahOptions,
+  useJenisPendaftaranOptions,
+} from '../../../hooks/useReferensi';
+
+const buildPendaftarPayload = (item) => {
+  const words = (item.nama || '').trim().split(/\s+/).filter(Boolean);
+  const inisial =
+    words.length >= 2
+      ? `${words[0][0]}${words[1][0]}`.toUpperCase()
+      : (item.nama || 'RP').slice(0, 2).toUpperCase();
+  const isBelumAktif = item.status === 'Belum Aktif';
+  const statuses = isBelumAktif
+    ? ['Akun Belum Aktif (Peminat)', 'Belum Finalisasi']
+    : ['Akun Aktif (Pendaftar)', 'Sudah Finalisasi', item.status];
+
+  return {
+    id: `rpl-${item.noPendaftar}`,
+    kode: item.noPendaftar,
+    nama: item.nama,
+    inisial,
+    warna: 'bg-[#2b4c5e]',
+    isFoto: false,
+    jalur: `${item.periode} - ${item.gelombang}`,
+    ketJalur: `${item.jalur} - ${item.sistemKuliah}`,
+    tipeRpl: item.tipeRpl,
+    prodi: [item.prodi],
+    email: item.email,
+    telepon: item.telepon,
+    jenisKelamin: item.gender,
+    daftarOnline: true,
+    agama: isBelumAktif ? '' : 'Islam',
+    suku: isBelumAktif ? '' : 'Sunda',
+    status: statuses,
+    filterStatuses: statuses,
+  };
+};
 
 const SeleksiRpl = () => {
+  const navigate = useNavigate();
   // STATE PENCARIAN & FILTER UTAMA
   const [searchQuery, setSearchQuery] = useState('');
   const [periode, setPeriode] = useState('2026 Genap');
@@ -27,7 +68,7 @@ const SeleksiRpl = () => {
   const [activeTab, setActiveTab] = useState('Peminat');
 
   // DATA DUMMY LENGKAP PENDAFTAR VALIDASI RPL
-  const allData = [
+  const allData = useMemo(() => [
     {
       id: 1,
       noPendaftar: '262110730001',
@@ -137,7 +178,7 @@ const SeleksiRpl = () => {
       status: 'Menunggu Asesor',
       tab: 'Perlu Didistribusikan Asesor'
     }
-  ];
+  ], []);
 
   // BUKA MODAL FILTER LENGKAP
   const handleOpenFilterModal = () => {
@@ -192,34 +233,13 @@ const SeleksiRpl = () => {
     'Aktif',
   ];
 
-  const jalurModalOptions = [
-    '-- Semua Jalur Pendaftaran --',
-    'RPL PEROLEHAN SKS',
-    'RPL TRANSFER SKS',
-    'Jalur Reguler (Ujian Mandiri)',
-    'Jalur Prestasi'
-  ];
+  const jalurModalOptions = useJalurOptions('-- Semua Jalur Pendaftaran --');
 
-  const gelombangModalOptions = [
-    '-- Semua Gelombang --',
-    'Gelombang 1',
-    'Gelombang 2',
-    'Gelombang 3'
-  ];
+  const gelombangModalOptions = useGelombangOptions('-- Semua Gelombang --');
 
-  const sistemKuliahModalOptions = [
-    '-- Semua Sistem Kuliah --',
-    'Karyawan',
-    'Reguler',
-    'Karyawan RPL YAPE'
-  ];
+  const sistemKuliahModalOptions = useSistemKuliahOptions('-- Semua Sistem Kuliah --');
 
-  const jenisPendaftaranModalOptions = [
-    '-- Semua Jenis Pendaftaran --',
-    'Pendaftar Baru',
-    'Alih Jenjang',
-    'Pindahan'
-  ];
+  const jenisPendaftaranModalOptions = useJenisPendaftaranOptions('-- Semua Jenis Pendaftaran --');
 
   // HITUNG JUMLAH PER TAB
   const tabCounts = useMemo(() => {
@@ -527,11 +547,11 @@ const SeleksiRpl = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[950px]">
               <thead>
-                <tr className="border-b border-slate-200 bg-white text-[13px] font-bold text-slate-800">
-                  <th className="py-3 px-5 w-[280px]">Pendaftar</th>
-                  <th className="py-3 px-5 w-[280px]">Periode</th>
-                  <th className="py-3 px-5 w-[240px]">Pilihan Prodi</th>
-                  <th className="py-3 px-5 w-[260px]">Kontak</th>
+                <tr className="bg-[#004b87] text-[13px] font-semibold text-white">
+                  <th className="py-3 px-5 w-[280px] border-r border-white">Pendaftar</th>
+                  <th className="py-3 px-5 w-[280px] border-r border-white">Periode</th>
+                  <th className="py-3 px-5 w-[240px] border-r border-white">Pilihan Prodi</th>
+                  <th className="py-3 px-5 w-[260px] border-r border-white">Kontak</th>
                   <th className="py-3 px-5 w-[140px]">Status</th>
                 </tr>
               </thead>
@@ -544,13 +564,20 @@ const SeleksiRpl = () => {
                       <div className="text-[11.5px] text-slate-400 font-mono tracking-wide">
                         {item.noPendaftar}
                       </div>
-                      <a
-                        href="#detail"
-                        onClick={(e) => e.preventDefault()}
-                        className="font-bold text-[13.5px] text-slate-900 hover:text-[#004b87] block mt-0.5 tracking-tight hover:underline cursor-pointer"
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate('/admin/data_pendaftar', {
+                            state: {
+                              pendaftar: buildPendaftarPayload(item),
+                              from: '/admin/rpl/seleksi',
+                            },
+                          })
+                        }
+                        className="font-bold text-[13.5px] text-left text-slate-900 hover:text-[#004b87] block mt-0.5 tracking-tight hover:underline cursor-pointer"
                       >
                         {item.nama} ({item.gender})
-                      </a>
+                      </button>
                       <span className="inline-block bg-[#e0e7ff] text-[#3730a3] text-[10.5px] font-medium px-2 py-0.5 rounded mt-1.5 border border-indigo-100">
                         {item.tipeRpl}
                       </span>

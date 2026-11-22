@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { SK_PENERIMAAN_RPL_DATA } from '../../../data/rplData';
 
 const SkPenerimaanRpl = () => {
@@ -76,11 +76,11 @@ const SkPenerimaanRpl = () => {
             <table className="w-full text-left border-collapse min-w-[950px]">
               <thead>
                 <tr className="bg-[#004b87] text-white text-[13px] font-bold">
-                  <th className="py-3.5 px-4 text-center w-[50px] border-r border-[#003c6c]">No</th>
-                  <th className="py-3.5 px-4 w-[230px] border-r border-[#003c6c]">Nomor SK Rektor</th>
-                  <th className="py-3.5 px-4 border-r border-[#003c6c]">Perihal & Keterangan</th>
-                  <th className="py-3.5 px-4 w-[160px] border-r border-[#003c6c]">Tanggal Penetapan</th>
-                  <th className="py-3.5 px-4 text-center w-[130px] border-r border-[#003c6c]">Total Diterima</th>
+                  <th className="py-3.5 px-4 text-center w-[50px] border-r border-white">No</th>
+                  <th className="py-3.5 px-4 w-[230px] border-r border-white">Nomor SK Rektor</th>
+                  <th className="py-3.5 px-4 border-r border-white">Perihal & Keterangan</th>
+                  <th className="py-3.5 px-4 w-[160px] border-r border-white">Tanggal Penetapan</th>
+                  <th className="py-3.5 px-4 text-center w-[130px] border-r border-white">Total Diterima</th>
                   <th className="py-3.5 px-4 text-center w-[140px]">Aksi</th>
                 </tr>
               </thead>

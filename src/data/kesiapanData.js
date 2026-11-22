@@ -545,3 +545,163 @@ export const INITIAL_KESIAPAN_DATA = [
     ]
   }
 ];
+
+const PRODI_KODE_MAP = {
+  'FKIP-01': '82119',
+  'FKIP-02': '84202',
+  'FKIP-03': '86207',
+  'FKIP-04': '86205',
+  'FKIP-05': '86904',
+  'FKIP-06': '88203',
+  'FH-01': '74101',
+  'FH-02': '74201',
+  'FEB-01': '61201',
+  'FEB-02': '61209',
+  'FEB-03': '62201',
+  'FEB-04': '61206',
+  'FAI-01': '86208',
+  'FAI-02': '74230',
+  'FAI-03': '60202',
+  'FAI-04': '61211',
+  'FAI-05': '86201',
+  'FAI-06': '70233',
+  'FAI-07': '74231',
+  'FAI-08': '76231',
+  'FAI-09': '86232',
+  'FTS-01': '20201',
+  'FTS-02': '21201',
+  'FTS-03': '22201',
+  'FTS-04': '95201',
+  'FTS-05': '41201',
+  'FTS-06': '55201',
+  'FTS-07': '57201',
+  'PASCA-01': '60102',
+  'PASCA-02': '60202',
+  'PASCA-03': '61101',
+  'PASCA-04': '70102',
+  'PASCA-05': '86108',
+  'PASCA-06': '86107',
+  'PASCA-07': '86208',
+  'FIK-01': '13201',
+  'FIK-02': '13211',
+};
+
+export const getProdiKode = (prodi) => {
+  if (!prodi) return '';
+  return prodi.kodeProdi || PRODI_KODE_MAP[prodi.id] || prodi.id;
+};
+
+export const getMataKuliahByProdi = (prodi) => {
+  if (!prodi) return {};
+  const isFilled = prodi.statusCpmk === 'Sudah Terisi';
+
+  if (prodi.jenjang === 'S3') {
+    return {
+      1: [
+        {
+          id: `${prodi.id}-mk1`,
+          kode: 'PSD901',
+          nama: 'Filsafat Ilmu & Epistemologi Islam',
+          sks: 3,
+          status: 'Wajib',
+          nilaiMin: 'B',
+          statusCpmk: prodi.statusCpmk || 'Belum Terisi',
+          konsentrasi: '-',
+          rpl: '-',
+          cpmkList: isFilled
+            ? [{ kode: 'CPMK-1', deskripsi: 'Menganalisis landasan filosofis keilmuan Islam kontemporer' }]
+            : [],
+        },
+      ],
+      2: [
+        {
+          id: `${prodi.id}-mk2`,
+          kode: 'PSD902',
+          nama: 'Metodologi Riset Disertasi Lanjutan',
+          sks: 3,
+          status: 'Wajib',
+          nilaiMin: 'B',
+          statusCpmk: prodi.statusCpmk || 'Belum Terisi',
+          konsentrasi: '-',
+          rpl: '-',
+          cpmkList: isFilled
+            ? [{ kode: 'CPMK-1', deskripsi: 'Merancang desain penelitian disertasi berbasis standar akademik' }]
+            : [],
+        },
+      ],
+    };
+  }
+
+  if (prodi.jenjang === 'S2') {
+    return {
+      1: [
+        {
+          id: `${prodi.id}-mk1`,
+          kode: 'PPS801',
+          nama: 'Metodologi Penelitian Lanjutan',
+          sks: 3,
+          status: 'Wajib',
+          nilaiMin: 'B',
+          statusCpmk: prodi.statusCpmk || 'Belum Terisi',
+          konsentrasi: '-',
+          rpl: '-',
+          cpmkList: isFilled
+            ? [{ kode: 'CPMK-1', deskripsi: 'Menyusun proposal riset ilmiah magister sesuai kaidah' }]
+            : [],
+        },
+      ],
+      2: [
+        {
+          id: `${prodi.id}-mk2`,
+          kode: 'PPS802',
+          nama: 'Kajian Teori & Isu Strategis Kontemporer',
+          sks: 3,
+          status: 'Wajib',
+          nilaiMin: 'B',
+          statusCpmk: prodi.statusCpmk || 'Belum Terisi',
+          konsentrasi: '-',
+          rpl: '-',
+          cpmkList: isFilled
+            ? [{ kode: 'CPMK-1', deskripsi: 'Mengevaluasi dinamika isu keilmuan dalam bidang studi' }]
+            : [],
+        },
+      ],
+    };
+  }
+
+  // Default MKDU UIKA untuk S1 / Prof sesuai tampilan SIAKAD
+  return {
+    1: [
+      {
+        id: `${prodi.id}-mk1`,
+        kode: 'UIK107',
+        nama: 'Bahasa Indonesia',
+        sks: 2,
+        status: 'Wajib',
+        nilaiMin: 'C',
+        statusCpmk: prodi.statusCpmk || 'Belum Terisi',
+        konsentrasi: '-',
+        rpl: '-',
+        cpmkList: isFilled
+          ? [{ kode: 'CPMK-1', deskripsi: 'Mampu menggunakan bahasa Indonesia yang baik dan benar dalam penulisan karya ilmiah' }]
+          : [],
+      },
+    ],
+    2: [
+      {
+        id: `${prodi.id}-mk2`,
+        kode: 'UIK106',
+        nama: 'Pendidikan Kewarganegaraan',
+        sks: 2,
+        status: 'Wajib',
+        nilaiMin: 'C',
+        statusCpmk: prodi.statusCpmk || 'Belum Terisi',
+        konsentrasi: '-',
+        rpl: '-',
+        cpmkList: isFilled
+          ? [{ kode: 'CPMK-1', deskripsi: 'Memahami hakikat identitas nasional, konstitusi, dan demokrasi Pancasila' }]
+          : [],
+      },
+    ],
+  };
+};

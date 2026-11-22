@@ -20,7 +20,7 @@ const TableKesiapan = ({
         {/* HEADER TABEL BIRU SESUAI PERSIS FOTO */}
         <thead>
           <tr className="bg-[#004b87] text-white text-[13px] font-bold">
-            <th className="py-3 px-3 text-center w-[46px] border-r border-[#003d70]">
+            <th className="py-3 px-3 text-center w-[46px] border-r border-white">
               <input
                 type="checkbox"
                 checked={isAllSelected}
@@ -29,19 +29,19 @@ const TableKesiapan = ({
                 className="w-4 h-4 rounded-sm border-gray-300 text-[#004b87] focus:ring-0 cursor-pointer align-middle"
               />
             </th>
-            <th className="py-3 px-4 text-center border-r border-[#003d70]">
+            <th className="py-3 px-4 text-center border-r border-white">
               Unit
             </th>
-            <th className="py-3 px-3 text-center w-[110px] border-r border-[#003d70]">
+            <th className="py-3 px-3 text-center w-[110px] border-r border-white">
               Kurikulum
             </th>
-            <th className="py-3 px-3 text-center w-[210px] border-r border-[#003d70] leading-tight">
+            <th className="py-3 px-3 text-center w-[210px] border-r border-white leading-tight">
               Mata Kuliah Konversi<br />RPL
             </th>
-            <th className="py-3 px-3 text-center w-[230px] border-r border-[#003d70]">
+            <th className="py-3 px-3 text-center w-[230px] border-r border-white">
               SKS Mata Kuliah Kurikulum
             </th>
-            <th className="py-3 px-3 text-center w-[120px] border-r border-[#003d70] leading-tight">
+            <th className="py-3 px-3 text-center w-[120px] border-r border-white leading-tight">
               Status<br />CPMK
             </th>
             <th className="py-3 px-3 text-center w-[90px]">

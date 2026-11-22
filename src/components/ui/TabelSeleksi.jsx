@@ -149,25 +149,25 @@ const TabelSeleksi = ({
       <div className="w-full overflow-x-auto border-x border-t border-gray-200 border-b-2 border-b-[#004488]">
         <table className="w-full text-left border-collapse text-[13px] min-w-[780px]">
           <thead>
-            <tr className="bg-[#004488] text-white">
-              <th className="py-3 px-3.5 font-semibold border-r border-[#165ca3] w-14">No.</th>
-              <th className="py-3 px-4 font-semibold text-center border-r border-[#165ca3] min-w-[300px]">
+            <tr className="bg-[#004b87] text-white">
+              <th className="py-3 px-3.5 font-semibold border-r border-white w-14">No.</th>
+              <th className="py-3 px-4 font-semibold text-center border-r border-white min-w-[300px]">
                 Nama Seleksi
               </th>
-              <th className="py-3 px-3.5 font-semibold text-center border-r border-[#165ca3] w-[115px] leading-snug">
+              <th className="py-3 px-3.5 font-semibold text-center border-r border-white w-[115px] leading-snug">
                 Jumlah Peserta
               </th>
-              <th className="py-3 px-3.5 font-semibold text-center border-r border-[#165ca3] w-[145px] leading-snug">
+              <th className="py-3 px-3.5 font-semibold text-center border-r border-white w-[145px] leading-snug">
                 Peserta Belum
                 <br />
                 Memiliki Nilai
               </th>
-              <th className="py-3 px-3.5 font-semibold text-center border-r border-[#165ca3] w-[105px] leading-snug">
+              <th className="py-3 px-3.5 font-semibold text-center border-r border-white w-[105px] leading-snug">
                 Nilai
                 <br />
                 Terendah
               </th>
-              <th className="py-3 px-3.5 font-semibold text-center border-r border-[#165ca3] w-[105px] leading-snug">
+              <th className="py-3 px-3.5 font-semibold text-center border-r border-white w-[105px] leading-snug">
                 Nilai
                 <br />
                 Tertinggi

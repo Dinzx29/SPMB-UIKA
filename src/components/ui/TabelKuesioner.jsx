@@ -213,17 +213,17 @@ const TabelKuesioner = ({
       <div className="w-full overflow-x-auto border-x border-t border-gray-200 border-b-2 border-b-[#004488]">
         <table className="w-full text-left border-collapse text-[13px] min-w-[880px]">
           <thead>
-            <tr className="bg-[#004488] text-white">
-              <th className="py-3 px-4 font-semibold text-center border-r border-[#165ca3] w-[30%]">
+            <tr className="bg-[#004b87] text-white">
+              <th className="py-3 px-4 font-semibold text-center border-r border-white w-[30%]">
                 Pertanyaan
               </th>
-              <th className="py-3 px-2 font-semibold text-center border-r border-[#165ca3] w-10">
+              <th className="py-3 px-2 font-semibold text-center border-r border-white w-10">
                 #
               </th>
-              <th className="py-3 px-4 font-semibold text-center border-r border-[#165ca3] w-[20%]">
+              <th className="py-3 px-4 font-semibold text-center border-r border-white w-[20%]">
                 Jawaban
               </th>
-              <th className="py-3 px-3 font-semibold text-center border-r border-[#165ca3] w-[9%]">
+              <th className="py-3 px-3 font-semibold text-center border-r border-white w-[9%]">
                 Jumlah
               </th>
               <th className="py-3 px-4 font-semibold text-center w-[37%]" />

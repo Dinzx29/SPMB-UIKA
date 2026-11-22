@@ -136,17 +136,17 @@ const ProfileColumnTable = ({ sections }) => (
   <div className="w-full overflow-x-auto border-x border-t border-gray-200 border-b-2 border-b-[#004488]">
     <table className="w-full text-left border-collapse text-[13px]">
       <thead>
-        <tr className="bg-[#004488] text-white">
-          <th className="py-3 px-3 font-semibold text-center border-r border-[#165ca3] w-[24%]">
+        <tr className="bg-[#004b87] text-white">
+          <th className="py-3 px-3 font-semibold text-center border-r border-white w-[24%]">
             Pertanyaan
           </th>
-          <th className="py-3 px-2 font-semibold text-center border-r border-[#165ca3] w-9">
+          <th className="py-3 px-2 font-semibold text-center border-r border-white w-9">
             #
           </th>
-          <th className="py-3 px-3 font-semibold text-center border-r border-[#165ca3]">
+          <th className="py-3 px-3 font-semibold text-center border-r border-white">
             Jawaban
           </th>
-          <th className="py-3 px-3 font-semibold text-center border-r border-[#165ca3] w-[72px]">
+          <th className="py-3 px-3 font-semibold text-center border-r border-white w-[72px]">
             Jumlah
           </th>
           <th className="py-3 px-3 font-semibold text-center w-[66px]">(%)</th>

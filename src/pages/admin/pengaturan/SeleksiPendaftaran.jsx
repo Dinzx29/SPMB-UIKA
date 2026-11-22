@@ -1,107 +1,278 @@
-import React, { useState } from 'react';
-import { SELEKSI_PENDAFTARAN_DATA } from '../../../data/pengaturanData';
+import { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  PERIODE_PENDAFTARAN_DATA,
+  PROGRAM_STUDI_PENGATURAN_DATA,
+} from '../../../data/pengaturanData';
+import { SeleksiPendaftaranFilterSection } from '../../../components/pengaturan/FilterPengaturan';
+import { SeleksiPendaftaranTableSection } from '../../../components/pengaturan/TabelPengaturan';
+import {
+  useGelombangOptions,
+  useJalurOptions,
+  useSistemKuliahOptions,
+} from '../../../hooks/useReferensi';
+
+/** Alamat: /admin/pengaturan/seleksi | Komponen UI: src/components/pengaturan/ */
+
+const ALL_PRODI_LABEL = '-- Semua Seleksi Program Studi --';
+
+const makeComboKey = (periode, jalur, gelombang, sistemKuliah) =>
+  `${periode}|${jalur}|${gelombang}|${sistemKuliah}`;
+
+const buildInitialSeleksiMap = () => {
+  const map = {};
+
+  PERIODE_PENDAFTARAN_DATA.forEach((p) => {
+    const key = makeComboKey(p.periode, p.jalur, p.gelombang, p.sistemKuliah);
+    const isRpl = p.jalur.toLowerCase().includes('rpl');
+    const isPasca = p.jalur.includes('(S2)') || p.jalur.includes('(S3)');
+
+    if (isRpl) {
+      map[key] = [
+        {
+          id: `${key}-1`,
+          seleksiPenerimaan: 'Seleksi Administrasi & Portofolio RPL',
+          programStudi: ALL_PRODI_LABEL,
+          urutan: 1,
+          wajibMengikuti: true,
+          persentase: 60,
+          tglMulai: '12 Okt 2026',
+          tglSelesai: '31 Des 2026',
+        },
+        {
+          id: `${key}-2`,
+          seleksiPenerimaan: 'Wawancara Asesor RPL',
+          programStudi: ALL_PRODI_LABEL,
+          urutan: 2,
+          wajibMengikuti: true,
+          persentase: 40,
+          tglMulai: '15 Okt 2026',
+          tglSelesai: '05 Jan 2027',
+        },
+      ];
+    } else if (isPasca) {
+      map[key] = [
+        {
+          id: `${key}-1`,
+          seleksiPenerimaan: 'Tes Potensi Akademik (TPA)',
+          programStudi: ALL_PRODI_LABEL,
+          urutan: 1,
+          wajibMengikuti: true,
+          persentase: 50,
+          tglMulai: '02 Nov 2026',
+          tglSelesai: '18 Mar 2027',
+        },
+        {
+          id: `${key}-2`,
+          seleksiPenerimaan: 'Wawancara Program Pascasarjana',
+          programStudi: ALL_PRODI_LABEL,
+          urutan: 2,
+          wajibMengikuti: true,
+          persentase: 50,
+          tglMulai: '05 Nov 2026',
+          tglSelesai: '20 Mar 2027',
+        },
+      ];
+    } else {
+      map[key] = [
+        {
+          id: `${key}-1`,
+          seleksiPenerimaan: 'Ujian Tulis Berbasis Komputer (CBT)',
+          programStudi: ALL_PRODI_LABEL,
+          urutan: 1,
+          wajibMengikuti: true,
+          persentase: 70,
+          tglMulai: p.waktuPelaksanaan,
+          tglSelesai: p.waktuPelaksanaan,
+        },
+        {
+          id: `${key}-2`,
+          seleksiPenerimaan: 'Wawancara & Baca Tulis Al-Quran',
+          programStudi: ALL_PRODI_LABEL,
+          urutan: 2,
+          wajibMengikuti: true,
+          persentase: 30,
+          tglMulai: p.waktuPelaksanaan,
+          tglSelesai: p.waktuPelaksanaan,
+        },
+      ];
+    }
+  });
+
+  return map;
+};
 
 const SeleksiPendaftaran = () => {
-  const [dataList] = useState(SELEKSI_PENDAFTARAN_DATA);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [seleksiMap, setSeleksiMap] = useState(() => buildInitialSeleksiMap());
 
-  const filteredData = dataList.filter(item => 
-    item.nama.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.kategori.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.kode.includes(searchQuery)
+  // Default persis gambar SIAKAD: 2026 Ganjil + SBMPTN + -- Semua Seleksi Program Studi -- + Gelombang 1 + Reguler -> Data kosong
+  const [periodeFilter, setPeriodeFilter] = useState('2026 Ganjil');
+  const jalurOptions = useJalurOptions();
+  const [jalurFilter, setJalurFilter] = useState(() => jalurOptions[0] || '');
+  const [prodiFilter, setProdiFilter] = useState(ALL_PRODI_LABEL);
+  const gelombangOptions = useGelombangOptions();
+  const [gelombangFilter, setGelombangFilter] = useState(() => gelombangOptions[0] || '');
+  const sistemKuliahOptions = useSistemKuliahOptions();
+  const [sistemKuliahFilter, setSistemKuliahFilter] = useState(() => sistemKuliahOptions[0] || '');
+
+  const [editingRowId, setEditingRowId] = useState(null);
+  const [editDraft, setEditDraft] = useState({
+    urutan: 1,
+    wajibMengikuti: true,
+    persentase: 0,
+    tglMulai: '',
+    tglSelesai: '',
+  });
+  const [toast, setToast] = useState(null);
+
+  const showToast = (msg, type = 'success') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 2600);
+  };
+
+  const periodeOptions = useMemo(() => {
+    const startYear = Math.max(2027, new Date().getFullYear());
+    const opts = [];
+    for (let y = startYear; y >= 2020; y -= 1) {
+      opts.push(`${y} Genap`);
+      opts.push(`${y} Ganjil`);
+    }
+    return opts;
+  }, []);
+
+  const prodiOptions = useMemo(
+    () => [ALL_PRODI_LABEL, ...PROGRAM_STUDI_PENGATURAN_DATA.map((p) => p.nama)],
+    []
   );
 
+  const activeKey = makeComboKey(periodeFilter, jalurFilter, gelombangFilter, sistemKuliahFilter);
+  const currentRows = useMemo(() => {
+    const rows = seleksiMap[activeKey] || [];
+    if (prodiFilter === ALL_PRODI_LABEL) return rows;
+    return rows.filter(
+      (r) => r.programStudi === ALL_PRODI_LABEL || r.programStudi === prodiFilter
+    );
+  }, [seleksiMap, activeKey, prodiFilter]);
+
+  const handleStartEdit = (row) => {
+    setEditingRowId(row.id);
+    setEditDraft({
+      urutan: row.urutan,
+      wajibMengikuti: row.wajibMengikuti,
+      persentase: row.persentase,
+      tglMulai: row.tglMulai,
+      tglSelesai: row.tglSelesai,
+    });
+  };
+
+  const handleSaveEdit = (rowId) => {
+    setSeleksiMap((prev) => ({
+      ...prev,
+      [activeKey]: (prev[activeKey] || []).map((r) =>
+        r.id === rowId
+          ? {
+              ...r,
+              urutan: Number(editDraft.urutan) || 1,
+              wajibMengikuti: Boolean(editDraft.wajibMengikuti),
+              persentase: Number(editDraft.persentase) || 0,
+              tglMulai: editDraft.tglMulai,
+              tglSelesai: editDraft.tglSelesai,
+            }
+          : r
+      ),
+    }));
+    setEditingRowId(null);
+    showToast('Pengaturan seleksi pendaftaran berhasil diperbarui.');
+  };
+
+  const handleDeleteRow = (row) => {
+    setSeleksiMap((prev) => ({
+      ...prev,
+      [activeKey]: (prev[activeKey] || []).filter((r) => r.id !== row.id),
+    }));
+    showToast(`Komponen "${row.seleksiPenerimaan}" berhasil dihapus.`);
+  };
+
   return (
-    <div className="w-full bg-[#f4f6f9] min-h-screen pb-16 font-sans">
-      <div className="max-w-[1550px] mx-auto px-4 sm:px-6 pt-4">
-        
-        {/* BREADCRUMB */}
-        <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-2">
-          <svg className="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-          <span className="text-slate-400">›</span>
-          <span className="hover:text-slate-700 cursor-pointer">Pengaturan</span>
-          <span className="text-slate-400">›</span>
-          <span className="text-slate-700 font-semibold">Seleksi Pendaftaran</span>
-        </div>
-
-        {/* HEADER */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
-          <h1 className="text-[22px] font-bold text-slate-900 tracking-tight">
-            Pengaturan Seleksi Pendaftaran
-          </h1>
-          <button
-            type="button"
-            onClick={() => alert('Fitur tambah jalur seleksi siap')}
-            className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 py-2 rounded text-[13px] font-semibold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+    <div className="w-full bg-[#f4f6f9] min-h-screen pb-16 font-sans text-slate-800 animate-fadeIn">
+      {toast &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className={`fixed top-5 right-5 z-[9998] px-4 py-2.5 rounded shadow-lg text-white text-[13.5px] flex items-center gap-2 animate-fadeIn ${
+              toast.type === 'warning' ? 'bg-amber-600' : 'bg-[#00a65a]'
+            }`}
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
+            <span>{toast.msg}</span>
+          </div>,
+          document.body
+        )}
+
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 pt-4 space-y-4">
+        {/* BREADCRUMB & HEADER */}
+        <div>
+          <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-2">
+            <svg className="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
-            <span>Tambah Jalur Seleksi</span>
-          </button>
-        </div>
-
-        {/* CARD TABEL */}
-        <div className="bg-white rounded-sm shadow-2xs border border-slate-200 border-t-4 border-t-[#0073b7] overflow-hidden">
-          <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-            <span className="text-xs text-slate-500 font-medium">
-              Total Jalur Seleksi: <strong className="text-slate-800">{filteredData.length}</strong>
-            </span>
-            <input
-              type="text"
-              placeholder="Cari Jalur Seleksi..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-[34px] px-3 border border-slate-300 rounded text-xs text-slate-700 outline-none focus:border-sky-500 w-64"
-            />
+            <span className="text-slate-400">›</span>
+            <span className="hover:text-slate-700 cursor-pointer">Pengaturan</span>
+            <span className="text-slate-400">›</span>
+            <span className="text-slate-700 font-semibold">Seleksi Pendaftaran</span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[13px] border-collapse">
-              <thead>
-                <tr className="bg-white border-b border-slate-200 text-slate-800 font-bold">
-                  <th className="py-3 px-4 w-[60px] text-center">No</th>
-                  <th className="py-3 px-4 w-[120px]">Kode</th>
-                  <th className="py-3 px-4">Nama Seleksi</th>
-                  <th className="py-3 px-4">Kategori Seleksi</th>
-                  <th className="py-3 px-4">Metode Seleksi</th>
-                  <th className="py-3 px-4 w-[140px]">Biaya Pendaftaran</th>
-                  <th className="py-3 px-4 w-[100px] text-center">Status</th>
-                  <th className="py-3 px-4 w-[90px] text-center">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
-                {filteredData.map((item, idx) => (
-                  <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3 px-4 text-center text-slate-500">{idx + 1}</td>
-                    <td className="py-3 px-4 font-mono font-bold text-slate-800">{item.kode}</td>
-                    <td className="py-3 px-4 font-semibold text-slate-900">{item.nama}</td>
-                    <td className="py-3 px-4 text-slate-600">{item.kategori}</td>
-                    <td className="py-3 px-4 text-slate-600">{item.metode}</td>
-                    <td className="py-3 px-4 font-bold text-slate-800">{item.biaya}</td>
-                    <td className="py-3 px-4 text-center">
-                      <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800">
-                        {item.status}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      <button className="text-sky-700 hover:text-sky-900 text-xs font-semibold hover:underline">
-                        Edit
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="flex items-baseline gap-2.5">
+            <h1 className="text-[24px] font-bold text-slate-900 tracking-tight">Pengaturan</h1>
+            <span className="text-[15px] text-slate-400 font-light">Seleksi Pendaftaran</span>
           </div>
         </div>
 
+        <SeleksiPendaftaranFilterSection
+          periodeOptions={periodeOptions}
+          jalurOptions={jalurOptions}
+          prodiOptions={prodiOptions}
+          gelombangOptions={gelombangOptions}
+          sistemKuliahOptions={sistemKuliahOptions}
+          periodeFilter={periodeFilter}
+          onPeriodeChange={(val) => {
+            setPeriodeFilter(val);
+            setEditingRowId(null);
+          }}
+          jalurFilter={jalurFilter}
+          onJalurChange={(val) => {
+            setJalurFilter(val);
+            setEditingRowId(null);
+          }}
+          prodiFilter={prodiFilter}
+          onProdiChange={(val) => {
+            setProdiFilter(val);
+            setEditingRowId(null);
+          }}
+          gelombangFilter={gelombangFilter}
+          onGelombangChange={(val) => {
+            setGelombangFilter(val);
+            setEditingRowId(null);
+          }}
+          sistemKuliahFilter={sistemKuliahFilter}
+          onSistemKuliahChange={(val) => {
+            setSistemKuliahFilter(val);
+            setEditingRowId(null);
+          }}
+        />
+
+        <SeleksiPendaftaranTableSection
+          rows={currentRows}
+          editingRowId={editingRowId}
+          editDraft={editDraft}
+          setEditDraft={setEditDraft}
+          onStartEdit={handleStartEdit}
+          onSaveEdit={handleSaveEdit}
+          onCancelEdit={() => setEditingRowId(null)}
+          onDeleteRow={handleDeleteRow}
+        />
       </div>
     </div>
   );
 };
 
 export default SeleksiPendaftaran;
-

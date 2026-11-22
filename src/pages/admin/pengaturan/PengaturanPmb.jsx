@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { PENGATURAN_PMB_DATA } from '../../../data/pengaturanData';
 
 const PengaturanPmb = () => {

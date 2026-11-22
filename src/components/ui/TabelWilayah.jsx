@@ -823,46 +823,46 @@ const TabelWilayah = ({
           <div className="overflow-x-auto border-y border-gray-200">
             <table className="w-full text-left border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#004488] text-white select-none">
+                <tr className="bg-[#004b87] text-white select-none">
                   <th
                     onClick={() => handleSort('no')}
-                    className="py-2.5 px-3 font-semibold border-r border-[#12569b] w-14 cursor-pointer whitespace-nowrap"
+                    className="py-2.5 px-3 font-semibold border-r border-white w-14 cursor-pointer whitespace-nowrap"
                   >
                     No.{renderSortIcon('no')}
                   </th>
                   <th
                     onClick={() => handleSort('name')}
-                    className="py-2.5 px-3 font-semibold text-center border-r border-[#12569b] min-w-[220px] cursor-pointer whitespace-nowrap"
+                    className="py-2.5 px-3 font-semibold text-center border-r border-white min-w-[220px] cursor-pointer whitespace-nowrap"
                   >
                     Nama Kota / Kabupaten{renderSortIcon('name')}
                   </th>
                   <th
                     onClick={() => handleSort('province')}
-                    className="py-2.5 px-3 font-semibold text-center border-r border-[#12569b] min-w-[165px] cursor-pointer whitespace-nowrap"
+                    className="py-2.5 px-3 font-semibold text-center border-r border-white min-w-[165px] cursor-pointer whitespace-nowrap"
                   >
                     Nama Provinsi{renderSortIcon('province')}
                   </th>
                   <th
                     onClick={() => handleSort('peminat')}
-                    className="py-2.5 px-3 font-semibold text-right border-r border-[#12569b] w-[90px] cursor-pointer whitespace-nowrap"
+                    className="py-2.5 px-3 font-semibold text-right border-r border-white w-[90px] cursor-pointer whitespace-nowrap"
                   >
                     Peminat{renderSortIcon('peminat')}
                   </th>
                   <th
                     onClick={() => handleSort('pendaftar')}
-                    className="py-2.5 px-3 font-semibold text-right border-r border-[#12569b] w-[96px] cursor-pointer whitespace-nowrap"
+                    className="py-2.5 px-3 font-semibold text-right border-r border-white w-[96px] cursor-pointer whitespace-nowrap"
                   >
                     Pendaftar{renderSortIcon('pendaftar')}
                   </th>
                   <th
                     onClick={() => handleSort('lulus')}
-                    className="py-2.5 px-3 font-semibold text-right border-r border-[#12569b] w-[80px] cursor-pointer whitespace-nowrap"
+                    className="py-2.5 px-3 font-semibold text-right border-r border-white w-[80px] cursor-pointer whitespace-nowrap"
                   >
                     Lulus{renderSortIcon('lulus')}
                   </th>
                   <th
                     onClick={() => handleSort('daftarUlang')}
-                    className="py-2.5 px-3 font-semibold text-right border-r border-[#12569b] w-[108px] cursor-pointer whitespace-nowrap"
+                    className="py-2.5 px-3 font-semibold text-right border-r border-white w-[108px] cursor-pointer whitespace-nowrap"
                   >
                     Daftar Ulang{renderSortIcon('daftarUlang')}
                   </th>

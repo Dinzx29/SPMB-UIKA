@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import SearchableSelect from '../../../components/ui/SearchableSelect';
 import { SIERRA_RPL_DATA } from '../../../data/rplData';
 import { PERIODE_OPTIONS } from '../../../data/kesiapanData';
@@ -136,13 +136,13 @@ const SierraRpl = () => {
             <table className="w-full text-left border-collapse min-w-[1000px]">
               <thead>
                 <tr className="bg-[#004b87] text-white text-[13px] font-bold">
-                  <th className="py-3.5 px-4 text-center w-[50px] border-r border-[#003c6c]">No</th>
-                  <th className="py-3.5 px-4 w-[110px] border-r border-[#003c6c]">Kode Prodi</th>
-                  <th className="py-3.5 px-4 border-r border-[#003c6c]">Nama Program Studi</th>
-                  <th className="py-3.5 px-4 w-[180px] border-r border-[#003c6c]">Jenis RPL</th>
-                  <th className="py-3.5 px-4 text-center w-[130px] border-r border-[#003c6c]">Kuota SIERRA</th>
-                  <th className="py-3.5 px-4 text-center w-[130px] border-r border-[#003c6c]">Dilaporkan</th>
-                  <th className="py-3.5 px-4 text-center w-[150px] border-r border-[#003c6c]">Status Sync</th>
+                  <th className="py-3.5 px-4 text-center w-[50px] border-r border-white">No</th>
+                  <th className="py-3.5 px-4 w-[110px] border-r border-white">Kode Prodi</th>
+                  <th className="py-3.5 px-4 border-r border-white">Nama Program Studi</th>
+                  <th className="py-3.5 px-4 w-[180px] border-r border-white">Jenis RPL</th>
+                  <th className="py-3.5 px-4 text-center w-[130px] border-r border-white">Kuota SIERRA</th>
+                  <th className="py-3.5 px-4 text-center w-[130px] border-r border-white">Dilaporkan</th>
+                  <th className="py-3.5 px-4 text-center w-[150px] border-r border-white">Status Sync</th>
                   <th className="py-3.5 px-4 text-center w-[120px]">Aksi</th>
                 </tr>
               </thead>

@@ -1,7 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import SearchableSelect from '../../../components/ui/SearchableSelect';
+import { useState, useMemo } from 'react';
 import { INITIAL_ASESOR_DATA } from '../../../data/rplData';
-import { UNIT_OPTIONS } from '../../../data/kesiapanData';
 
 const MasterAsesorRpl = () => {
   // Mode Tampilan: 'list' | 'detail' | 'edit'
@@ -30,16 +28,10 @@ const MasterAsesorRpl = () => {
     bidangKeahlian: ''
   });
 
-  // State Modal Tambah Asesor
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [formNidn, setFormNidn] = useState('');
-  const [formNama, setFormNama] = useState('');
-  const [formHomebase, setFormHomebase] = useState('');
-  const [formProdi, setFormProdi] = useState('S1 - Teknik Informatika');
-  const [formFakultas, setFormFakultas] = useState('Fakultas Teknik Dan Sains');
-  const [formNoSk, setFormNoSk] = useState('');
-  const [formSertifikat, setFormSertifikat] = useState('');
-  const [formDapatLogin, setFormDapatLogin] = useState(true);
+  // State Baris Inline Tambah Asesor (sesuai tampilan SIAKAD)
+  const [isAddingInline, setIsAddingInline] = useState(false);
+  const [inlinePegawaiInput, setInlinePegawaiInput] = useState('');
+  const [inlineError, setInlineError] = useState(false);
 
   // State Modal Konfirmasi Hapus (Pengganti window.confirm)
   const [deleteModal, setDeleteModal] = useState({
@@ -52,24 +44,6 @@ const MasterAsesorRpl = () => {
     setNotification({ msg, type });
     setTimeout(() => setNotification(null), 3000);
   };
-
-  const prodiOptions = [
-    'S1 - Teknik Informatika',
-    'S1 - Pendidikan Agama Islam',
-    'S1 - Manajemen',
-    'S1 - Akuntansi',
-    'S1 - Ilmu Hukum',
-    'S1 - Pendidikan Matematika',
-    'S1 - Pendidikan Bahasa Inggris',
-    'S1 - Teknologi Pendidikan',
-    'S1 - Pendidikan Masyarakat',
-    'S1 - Kesehatan Masyarakat',
-    'S1 - Teknik Sipil',
-    'S2 - Pendidikan Agama Islam (S2)',
-    'S2 - Ekonomi Syariah (S2)'
-  ];
-
-  const fakultasOptions = UNIT_OPTIONS.filter(u => u !== 'Universitas Ibn Khaldun');
 
   // Filter Data Berdasarkan Toolbar & Query
   const filteredData = useMemo(() => {
@@ -176,24 +150,43 @@ const MasterAsesorRpl = () => {
     closeDeleteModal();
   };
 
-  // Handler Submit Tambah Asesor
-  const handleAddAsesor = (e) => {
-    e.preventDefault();
-    if (!formNidn || !formNama) {
-      alert('NIDN dan Nama Lengkap wajib diisi!');
+  // Handler Submit Inline Tambah Asesor
+  const handleStartInlineAdd = () => {
+    setIsAddingInline(true);
+    setInlinePegawaiInput('');
+    setInlineError(false);
+    setCurrentPage(1);
+  };
+
+  const handleCancelInlineAdd = () => {
+    setIsAddingInline(false);
+    setInlinePegawaiInput('');
+    setInlineError(false);
+  };
+
+  const handleSaveInlineAdd = () => {
+    const raw = inlinePegawaiInput.trim();
+    if (!raw) {
+      setInlineError(true);
+      showNotification('Mohon mengisi Nama Pegawai terlebih dahulu.', 'info');
       return;
     }
 
+    const parts = raw.split(' - ');
+    const hasNidnPrefix = parts.length >= 2 && /^\d+$/.test(parts[0].trim());
+    const nidn = hasNidnPrefix ? parts[0].trim() : `04${String(Date.now()).slice(-8)}`;
+    const nama = (hasNidnPrefix ? parts.slice(1).join(' - ').trim() : raw).toUpperCase();
+
     const newAsesor = {
       id: Date.now(),
-      nidn: formNidn.trim(),
-      nama: formNama.trim().toUpperCase(),
-      homebase: formHomebase.trim(),
-      dapatLogin: formDapatLogin,
-      prodi: formProdi,
-      fakultas: formFakultas,
-      noSk: formNoSk || `SK-ASESOR/UIKA/2026/${Math.floor(100 + Math.random() * 900)}`,
-      sertifikat: formSertifikat || `BNSP-RPL-2026-${Math.floor(100 + Math.random() * 900)}`,
+      nidn,
+      nama,
+      homebase: '',
+      dapatLogin: true,
+      prodi: 'S1 - Teknik Informatika',
+      fakultas: 'Universitas Ibn Khaldun',
+      noSk: `SK-ASESOR/UIKA/2026/${Math.floor(100 + Math.random() * 900)}`,
+      sertifikat: `BNSP-RPL-2026-${Math.floor(100 + Math.random() * 900)}`,
       status: 'Aktif',
       noRegistrasi: '',
       asosiasiProfesi: '',
@@ -204,27 +197,21 @@ const MasterAsesorRpl = () => {
       pekerjaan: '',
       namaInstansi: '',
       jabatanInstansi: '',
-      bidangKeahlian: ''
+      bidangKeahlian: '',
     };
 
     setAsesorList((prev) => [newAsesor, ...prev]);
-    setIsModalOpen(false);
-    setFormNidn('');
-    setFormNama('');
-    setFormHomebase('');
-    setFormNoSk('');
-    setFormSertifikat('');
+    handleCancelInlineAdd();
     showNotification(`Asesor ${newAsesor.nama} berhasil ditambahkan!`);
   };
 
   return (
     <div className="relative flex flex-col gap-4 w-full font-sans bg-[#f8fafc] p-4 sm:p-6 min-h-screen text-slate-800">
-      
+
       {/* Toast Notifikasi */}
       {notification && (
-        <div className={`fixed top-4 right-4 z-[100] px-4 py-3 rounded-md shadow-lg text-white text-[13.5px] font-medium flex items-center gap-2 transition-all duration-300 animate-slideIn ${
-          notification.type === 'info' ? 'bg-[#0f3b66]' : 'bg-[#00a65a]'
-        }`}>
+        <div className={`fixed top-4 right-4 z-[100] px-4 py-3 rounded-md shadow-lg text-white text-[13.5px] font-medium flex items-center gap-2 transition-all duration-300 animate-slideIn ${notification.type === 'info' ? 'bg-[#0f3b66]' : 'bg-[#00a65a]'
+          }`}>
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
           </svg>
@@ -233,13 +220,13 @@ const MasterAsesorRpl = () => {
       )}
 
       <div className="max-w-[1700px] w-full mx-auto flex flex-col gap-4">
-        
+
         {/* ==================================================================== */}
         {/* TAMPILAN 1: MODE DETAIL ATAU EDIT BIODATA ASESOR (PERSIS SESUAI FOTO) */}
         {/* ==================================================================== */}
         {viewMode !== 'list' && currentAsesor && (
           <div className="flex flex-col gap-4 animate-fadeIn">
-            
+
             {/* Header & Breadcrumb Detail (Sesuai Foto 1 & 2) */}
             <div>
               <div className="flex items-center gap-1.5 text-[13px] text-gray-500 mb-1.5">
@@ -265,10 +252,10 @@ const MasterAsesorRpl = () => {
 
             {/* Kotak Card Utama (Border Top Hijau #00a65a Persis Foto) */}
             <div className="w-full bg-white border border-gray-200 border-t-[3px] border-t-[#00a65a] rounded-sm p-4 sm:p-5 shadow-xs relative">
-              
+
               {/* Toolbar Atas Detail / Edit (Persis Foto 1 & 2) */}
               <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 mb-6 pb-4 border-b border-gray-100">
-                
+
                 {/* Kiri: Kolom Pencarian dengan Tombol Biru */}
                 <div className="flex items-center h-[34px] rounded-sm border border-gray-300 bg-white overflow-hidden shadow-2xs w-full max-w-[320px]">
                   <input
@@ -288,7 +275,7 @@ const MasterAsesorRpl = () => {
 
                 {/* Kanan: Tombol Aksi Sesuai Mode */}
                 <div className="flex items-center gap-2">
-                  
+
                   {/* Mode DETAIL (Foto 1): Kembali ke Daftar & Edit */}
                   {viewMode === 'detail' && (
                     <>
@@ -356,10 +343,10 @@ const MasterAsesorRpl = () => {
 
               {/* Grid 2 Kolom Formulir Detail / Edit (Persis Foto 1 & 2) */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-3.5">
-                
+
                 {/* Kolom Kiri */}
                 <div className="space-y-3.5">
-                  
+
                   {/* Nama Asesor (Teks tetap di kedua mode) */}
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 border-b border-gray-100 pb-3 min-h-[38px]">
                     <label className="sm:w-64 text-[13px] font-bold text-[#286090] shrink-0">
@@ -459,7 +446,7 @@ const MasterAsesorRpl = () => {
 
                 {/* Kolom Kanan */}
                 <div className="space-y-3.5">
-                  
+
                   {/* Homebase */}
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 border-b border-gray-100 pb-3 min-h-[38px]">
                     <label className="sm:w-64 text-[13px] font-bold text-[#286090] shrink-0">
@@ -590,10 +577,10 @@ const MasterAsesorRpl = () => {
 
               {/* TOOLBAR ATAS: DROPDOWN, PENCARIAN & TOMBOL TAMBAH (PERSIS SEPERTI DI FOTO) */}
               <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 mb-4">
-                
+
                 {/* Bagian Kiri: Dropdown Filter & Search Bar Terpadu */}
                 <div className="flex flex-wrap items-center gap-2">
-                  
+
                   {/* Dropdown Filter "-- Semua --" */}
                   <select
                     value={toolbarFilter}
@@ -602,7 +589,6 @@ const MasterAsesorRpl = () => {
                   >
                     <option value="-- Semua --">-- Semua --</option>
                     <option value="Nama Pegawai">Nama Pegawai</option>
-                    <option value="Homebase">Homebase</option>
                   </select>
 
                   {/* Input Group Pencarian Terpadu dengan Tombol Hijau & Biru */}
@@ -645,7 +631,7 @@ const MasterAsesorRpl = () => {
                 <div className="flex items-center">
                   <button
                     type="button"
-                    onClick={() => setIsModalOpen(true)}
+                    onClick={handleStartInlineAdd}
                     className="flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] text-white px-4 h-[34px] rounded-sm text-[13px] font-bold transition-colors shadow-2xs cursor-pointer"
                   >
                     <span className="text-[16px] leading-none font-bold">+</span>
@@ -660,16 +646,16 @@ const MasterAsesorRpl = () => {
                 <table className="w-full text-left text-[13px] text-gray-700 border-collapse min-w-[950px]">
                   <thead>
                     <tr className="bg-[#004b87] text-white">
-                      <th className="px-3 py-3 font-semibold border-r border-[#005a9c] w-[5%] text-center">
+                      <th className="px-3 py-3 font-semibold border-r border-white w-[5%] text-center">
                         No.
                       </th>
-                      <th className="px-4 py-3 font-semibold border-r border-[#005a9c] w-[50%] text-center">
+                      <th className="px-4 py-3 font-semibold border-r border-white w-[50%] text-center">
                         Nama Pegawai
                       </th>
-                      <th className="px-4 py-3 font-semibold border-r border-[#005a9c] w-[20%] text-center">
+                      <th className="px-4 py-3 font-semibold border-r border-white w-[20%] text-center">
                         Homebase
                       </th>
-                      <th className="px-3 py-3 font-semibold border-r border-[#005a9c] w-[13%] text-center">
+                      <th className="px-3 py-3 font-semibold border-r border-white w-[13%] text-center">
                         Dapat Login?
                       </th>
                       <th className="px-3 py-3 font-semibold text-center w-[12%]">
@@ -678,15 +664,68 @@ const MasterAsesorRpl = () => {
                     </tr>
                   </thead>
                   <tbody>
+                    {isAddingInline && (
+                      <tr className="border-b border-[#e5e7eb] bg-white">
+                        <td className="px-3 py-2.5 border-r border-[#e5e7eb]"></td>
+                        <td className="px-4 py-2 border-r border-[#e5e7eb]">
+                          <input
+                            type="text"
+                            autoFocus
+                            value={inlinePegawaiInput}
+                            onChange={(e) => {
+                              setInlinePegawaiInput(e.target.value);
+                              setInlineError(false);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                handleSaveInlineAdd();
+                              } else if (e.key === 'Escape') {
+                                handleCancelInlineAdd();
+                              }
+                            }}
+                            placeholder="Cari Nama Pegawai"
+                            className={`w-full h-[34px] px-3 text-[13px] border rounded-sm outline-none bg-white text-gray-800 placeholder-gray-400 transition-colors ${inlineError ? 'border-red-500 focus:border-red-600' : 'border-gray-300 focus:border-[#004b87]'
+                              }`}
+                          />
+                        </td>
+                        <td className="px-4 py-2.5 border-r border-[#e5e7eb] text-gray-700"></td>
+                        <td className="px-3 py-2.5 border-r border-[#e5e7eb]"></td>
+                        <td className="px-3 py-2 text-center">
+                          <div className="flex justify-center items-center gap-1.5">
+                            <button
+                              type="button"
+                              title="Simpan"
+                              onClick={handleSaveInlineAdd}
+                              className="bg-[#00a65a] hover:bg-[#008d4c] text-white p-1.5 rounded-sm transition-colors shadow-2xs cursor-pointer"
+                            >
+                              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                              </svg>
+                            </button>
+                            <button
+                              type="button"
+                              title="Batal"
+                              onClick={handleCancelInlineAdd}
+                              className="bg-[#f39c12] hover:bg-[#e08e0b] text-white p-1.5 rounded-sm transition-colors shadow-2xs cursor-pointer"
+                            >
+                              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                              </svg>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+
                     {displayedData.length > 0 ? (
                       displayedData.map((item, index) => {
                         const rowNumber = (currentPage - 1) * rowsPerPage + index + 1;
                         return (
                           <tr
                             key={item.id}
-                            className={`border-b border-[#e5e7eb] transition-colors ${
-                              index % 2 === 0 ? 'bg-white hover:bg-[#f1f5f9]' : 'bg-[#f9fafc] hover:bg-[#f1f5f9]'
-                            }`}
+                            className={`border-b border-[#e5e7eb] transition-colors ${index % 2 === 0 ? 'bg-white hover:bg-[#f1f5f9]' : 'bg-[#f9fafc] hover:bg-[#f1f5f9]'
+                              }`}
                           >
                             {/* No. */}
                             <td className="px-3 py-3 text-center border-r border-[#e5e7eb] font-normal text-gray-700">
@@ -761,7 +800,7 @@ const MasterAsesorRpl = () => {
 
               {/* PAGINATION BAWAH TABEL (PERSIS SEPERTI DI FOTO) */}
               <div className="flex flex-col sm:flex-row justify-between items-center mt-4 gap-3">
-                
+
                 {/* Badge Info Data */}
                 <div className="bg-[#f0f4f8] border border-gray-200 rounded-sm px-3.5 py-1.5 w-full sm:w-auto">
                   <span className="text-[13px] text-gray-700">
@@ -771,7 +810,7 @@ const MasterAsesorRpl = () => {
 
                 {/* Kontrol Paginasi & Dropdown Baris */}
                 <div className="flex flex-wrap items-center gap-3">
-                  
+
                   {/* Dropdown 10 baris */}
                   <select
                     value={rowsPerPage}
@@ -811,11 +850,10 @@ const MasterAsesorRpl = () => {
                         key={page}
                         type="button"
                         onClick={() => setCurrentPage(page)}
-                        className={`px-3 py-1.5 border-t border-b border-gray-300 text-[13px] cursor-pointer transition-colors ${
-                          currentPage === page
-                            ? 'bg-[#004b87] text-white font-medium border-[#004b87]'
-                            : 'bg-white text-gray-700 hover:bg-gray-50'
-                        }`}
+                        className={`px-3 py-1.5 border-t border-b border-gray-300 text-[13px] cursor-pointer transition-colors ${currentPage === page
+                          ? 'bg-[#004b87] text-white font-medium border-[#004b87]'
+                          : 'bg-white text-gray-700 hover:bg-gray-50'
+                          }`}
                       >
                         {page}
                       </button>
@@ -849,152 +887,16 @@ const MasterAsesorRpl = () => {
 
       </div>
 
-      {/* ===== MODAL TAMBAH ASESOR ===== */}
-      {isModalOpen && (
-        <div
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[100] flex items-center justify-center p-4 transition-opacity"
-          onClick={() => setIsModalOpen(false)}
-        >
-          <div
-            className="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 animate-fadeIn"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="bg-[#004b87] px-6 py-4 flex items-center justify-between text-white">
-              <h3 className="text-[16px] font-bold">Tambah Data Asesor RPL</h3>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="text-white/80 hover:text-white text-2xl font-bold leading-none cursor-pointer"
-              >
-                &times;
-              </button>
-            </div>
-
-            <form onSubmit={handleAddAsesor} className="p-6 space-y-4 text-[13px]">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">NIDN / NIK *</label>
-                  <input
-                    type="text"
-                    required
-                    value={formNidn}
-                    onChange={(e) => setFormNidn(e.target.value)}
-                    placeholder="Contoh: 0416067004"
-                    className="w-full border border-gray-300 rounded px-3 py-2 text-[13px] outline-none focus:border-[#004b87]"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Homebase</label>
-                  <input
-                    type="text"
-                    value={formHomebase}
-                    onChange={(e) => setFormHomebase(e.target.value)}
-                    placeholder="Contoh: S1 - Manajemen"
-                    className="w-full border border-gray-300 rounded px-3 py-2 text-[13px] outline-none focus:border-[#004b87]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Nama Lengkap & Gelar *</label>
-                <input
-                  type="text"
-                  required
-                  value={formNama}
-                  onChange={(e) => setFormNama(e.target.value)}
-                  placeholder="Contoh: INDAH SRI REDJEKI, S.Pd., M.Pd."
-                  className="w-full border border-gray-300 rounded px-3 py-2 text-[13px] outline-none focus:border-[#004b87]"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Program Studi</label>
-                <SearchableSelect
-                  options={prodiOptions}
-                  value={formProdi}
-                  onChange={setFormProdi}
-                  placeholder="Pilih Program Studi..."
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Fakultas / Unit</label>
-                <SearchableSelect
-                  options={fakultasOptions}
-                  value={formFakultas}
-                  onChange={setFormFakultas}
-                  placeholder="Pilih Fakultas..."
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Nomor SK Penugasan</label>
-                  <input
-                    type="text"
-                    value={formNoSk}
-                    onChange={(e) => setFormNoSk(e.target.value)}
-                    placeholder="Contoh: SK-ASESOR/UIKA/2026/011"
-                    className="w-full border border-gray-300 rounded px-3 py-2 text-[13px] outline-none focus:border-[#004b87]"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">No. Sertifikat Asesor</label>
-                  <input
-                    type="text"
-                    value={formSertifikat}
-                    onChange={(e) => setFormSertifikat(e.target.value)}
-                    placeholder="Contoh: BNSP-RPL-2026-0011"
-                    className="w-full border border-gray-300 rounded px-3 py-2 text-[13px] outline-none focus:border-[#004b87]"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 pt-2">
-                <input
-                  type="checkbox"
-                  id="dapatLogin"
-                  checked={formDapatLogin}
-                  onChange={(e) => setFormDapatLogin(e.target.checked)}
-                  className="w-4 h-4 cursor-pointer accent-[#004b87] rounded"
-                />
-                <label htmlFor="dapatLogin" className="text-gray-700 font-medium cursor-pointer">
-                  Dapat Login ke Sistem Penilaian RPL
-                </label>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-4 border-t border-gray-100">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-50 text-[13px] font-medium"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 bg-[#00a65a] hover:bg-[#008d4c] text-white font-bold rounded text-[13px] transition-colors shadow-2xs"
-                >
-                  Simpan Asesor
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
       {/* ===== POP UP KONFIRMASI HAPUS ASESOR RAPI & FORMAL ===== */}
       {deleteModal.isOpen && (
         <div
-          className={`fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[200] flex items-center justify-center p-4 transition-opacity duration-300 ${
-            deleteModal.isAnimating ? 'opacity-100' : 'opacity-0'
-          }`}
+          className={`fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[200] flex items-center justify-center p-4 transition-opacity duration-300 ${deleteModal.isAnimating ? 'opacity-100' : 'opacity-0'
+            }`}
           onClick={closeDeleteModal}
         >
           <div
-            className={`bg-white rounded-2xl shadow-2xl w-full max-w-[440px] overflow-hidden border border-slate-200 transform transition-all duration-300 flex flex-col items-center text-center p-7 ${
-              deleteModal.isAnimating ? 'scale-100 opacity-100 translate-y-0' : 'scale-95 opacity-0 translate-y-4'
-            }`}
+            className={`bg-white rounded-2xl shadow-2xl w-full max-w-[440px] overflow-hidden border border-slate-200 transform transition-all duration-300 flex flex-col items-center text-center p-7 ${deleteModal.isAnimating ? 'scale-100 opacity-100 translate-y-0' : 'scale-95 opacity-0 translate-y-4'
+              }`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Ikon Hapus Merah */}

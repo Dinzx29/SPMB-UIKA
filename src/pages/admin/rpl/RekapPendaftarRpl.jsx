@@ -1,8 +1,13 @@
-import React, { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
 import { REKAP_PENDAFTAR_RPL_DATA } from '../../../data/rplData';
 import logoUika from '../../../assets/img/Logo.jpg';
+import {
+  useGelombangOptions,
+  useJalurOptions,
+  useSistemKuliahOptions,
+} from '../../../hooks/useReferensi';
 
 const RekapPendaftarRpl = () => {
   // STATE PARAMETER FORM SESUAI TAMPILAN RESMI SIAKAD UIKA
@@ -55,23 +60,11 @@ const RekapPendaftarRpl = () => {
     'Direkomendasikan',
   ];
 
-  const jalurOptions = [
-    '-- Pilih Jalur Pendaftar --',
-    'RPL PEROLEHAN SKS',
-    'RPL TRANSFER SKS',
-  ];
+  const jalurOptions = useJalurOptions('-- Pilih Jalur Pendaftar --');
 
-  const gelombangOptions = [
-    '-- Pilih Gelombang --',
-    'Gelombang 1',
-  ];
+  const gelombangOptions = useGelombangOptions('-- Pilih Gelombang --');
 
-  const sistemKuliahOptions = [
-    '-- Pilih Sistem Kuliah --',
-    'Reguler',
-    'Karyawan',
-    'Karyawan RPL YAPE',
-  ];
+  const sistemKuliahOptions = useSistemKuliahOptions('-- Pilih Sistem Kuliah --');
 
   const formatOptions = ['HTML', 'PDF', 'Excel (XLS)'];
 

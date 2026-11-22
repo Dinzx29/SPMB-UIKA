@@ -1,112 +1,449 @@
-import React, { useState } from 'react';
-import { JADWAL_SELEKSI_DATA } from '../../../data/pengaturanData';
+import { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
+import { PERIODE_PENDAFTARAN_DATA } from '../../../data/pengaturanData';
+import { JadwalSeleksiFilterSection } from '../../../components/pengaturan/FilterPengaturan';
+import { JadwalSeleksiTableSection } from '../../../components/pengaturan/TabelPengaturan';
+import {
+  ModalKonfirmasiHapus,
+  ModalInformasiPeringatan,
+} from '../../../components/pengaturan/ModalPengaturan';
+import {
+  useGelombangOptions,
+  useJalurOptions,
+  useSistemKuliahOptions,
+} from '../../../hooks/useReferensi';
+
+/** Alamat: /admin/pengaturan/jadwal | Komponen UI: src/components/pengaturan/ */
+
+const SEARCH_CATEGORY_OPTIONS = [
+  '-- Semua --',
+  'JenisProgram',
+  'Seleksi',
+  'Ruang',
+  'Jadwal Mulai',
+  'Jadwal Selesai',
+  'Kuota',
+  'Peserta',
+  'No. Ujian',
+];
+
+const makeComboKey = (periode, jalur, gelombang, sistemKuliah) =>
+  `${periode}|${jalur}|${gelombang}|${sistemKuliah}`;
+
+const buildInitialJadwalMap = () => {
+  const map = {};
+
+  PERIODE_PENDAFTARAN_DATA.forEach((p, idx) => {
+    const key = makeComboKey(p.periode, p.jalur, p.gelombang, p.sistemKuliah);
+    const isRpl = p.jalur.toLowerCase().includes('rpl');
+    const isPasca = p.jalur.includes('(S2)') || p.jalur.includes('(S3)');
+    const yearShort = (p.periode || '2026').slice(2, 4);
+
+    if (isRpl) {
+      map[key] = [
+        {
+          id: `${key}-1`,
+          jenisProgram: 'Rekognisi Pembelajaran Lampau',
+          seleksi: 'Seleksi Administrasi & Portofolio RPL',
+          ruang: 'Online / Portal RPL',
+          jadwalMulai: '12 Okt 2026 08:00',
+          jadwalSelesai: '31 Des 2026 16:00',
+          kuota: 100,
+          peserta: p.funnel?.pendaftar || 0,
+          noUjian: `${yearShort}2110${String(idx + 1).padStart(2, '0')}`,
+        },
+        {
+          id: `${key}-2`,
+          jenisProgram: 'Rekognisi Pembelajaran Lampau',
+          seleksi: 'Wawancara Asesor RPL',
+          ruang: 'Ruang Asesmen RPL 1',
+          jadwalMulai: '15 Okt 2026 09:00',
+          jadwalSelesai: '05 Jan 2027 15:00',
+          kuota: 60,
+          peserta: p.funnel?.pendaftar || 0,
+          noUjian: `${yearShort}2120${String(idx + 1).padStart(2, '0')}`,
+        },
+      ];
+    } else if (isPasca) {
+      map[key] = [
+        {
+          id: `${key}-1`,
+          jenisProgram: 'Pascasarjana',
+          seleksi: 'Tes Potensi Akademik (TPA)',
+          ruang: 'Lab CBT Pascasarjana',
+          jadwalMulai: '02 Nov 2026 08:30',
+          jadwalSelesai: '18 Mar 2027 12:00',
+          kuota: 80,
+          peserta: p.funnel?.pendaftar || 0,
+          noUjian: `${yearShort}3110${String(idx + 1).padStart(2, '0')}`,
+        },
+      ];
+    } else {
+      map[key] = [
+        {
+          id: `${key}-1`,
+          jenisProgram: 'Reguler',
+          seleksi: 'Ujian Tulis Berbasis Komputer (CBT)',
+          ruang: 'Lab Komputer Gedung A',
+          jadwalMulai: `${p.waktuPelaksanaan} 08:00`,
+          jadwalSelesai: `${p.waktuPelaksanaan} 11:30`,
+          kuota: 150,
+          peserta: p.funnel?.pendaftar || 0,
+          noUjian: `${yearShort}1110${String(idx + 1).padStart(2, '0')}`,
+        },
+      ];
+    }
+  });
+
+  return map;
+};
 
 const JadwalSeleksi = () => {
-  const [dataList] = useState(JADWAL_SELEKSI_DATA);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [jadwalMap, setJadwalMap] = useState(() => buildInitialJadwalMap());
 
-  const filteredData = dataList.filter(item => 
-    item.gelombang.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.jalur.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  // Default persis gambar SIAKAD: 2025 Genap + SBMPTN + Seleksi kosong + Gelombang 1 + Reguler -> Data kosong
+  const [periodeFilter, setPeriodeFilter] = useState('2025 Genap');
+  const jalurOptions = useJalurOptions();
+  const [jalurFilter, setJalurFilter] = useState(() => jalurOptions[0] || '');
+  const [seleksiFilter, setSeleksiFilter] = useState('');
+  const gelombangOptions = useGelombangOptions();
+  const [gelombangFilter, setGelombangFilter] = useState(() => gelombangOptions[0] || '');
+  const sistemKuliahOptions = useSistemKuliahOptions();
+  const [sistemKuliahFilter, setSistemKuliahFilter] = useState(() => sistemKuliahOptions[0] || '');
+
+  const [searchCategory, setSearchCategory] = useState('-- Semua --');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
+
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [pageSize, setPageSize] = useState(10);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const [editingRowId, setEditingRowId] = useState(null);
+  const [editDraft, setEditDraft] = useState({
+    ruang: '',
+    jadwalMulai: '',
+    jadwalSelesai: '',
+    kuota: 0,
+  });
+
+  const [confirmModal, setConfirmModal] = useState({
+    isOpen: false,
+    isAnimating: false,
+    title: '',
+    message: '',
+    onConfirm: null,
+  });
+  const [infoModal, setInfoModal] = useState({
+    isOpen: false,
+    isAnimating: false,
+    message: 'Silakan centang data yang ingin dihapus terlebih dahulu',
+  });
+  const [toast, setToast] = useState(null);
+
+  const openInfoModal = (message) => {
+    setInfoModal({ isOpen: true, isAnimating: true, message });
+  };
+
+  const closeInfoModal = () => {
+    setInfoModal((prev) => ({ ...prev, isAnimating: false }));
+    setTimeout(() => {
+      setInfoModal((prev) => ({ ...prev, isOpen: false }));
+    }, 150);
+  };
+
+  const openConfirmModal = ({ title, message, onConfirm }) => {
+    setConfirmModal({
+      isOpen: true,
+      isAnimating: true,
+      title,
+      message,
+      onConfirm,
+    });
+  };
+
+  const closeConfirmModal = () => {
+    setConfirmModal((prev) => ({ ...prev, isAnimating: false }));
+    setTimeout(() => {
+      setConfirmModal((prev) => ({ ...prev, isOpen: false, onConfirm: null }));
+    }, 150);
+  };
+
+  const showToast = (msg, type = 'success') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 2600);
+  };
+
+  const periodeOptions = useMemo(() => {
+    const startYear = Math.max(2027, new Date().getFullYear());
+    const opts = [];
+    for (let y = startYear; y >= 2020; y -= 1) {
+      opts.push(`${y} Genap`);
+      opts.push(`${y} Ganjil`);
+    }
+    return opts;
+  }, []);
+
+  const activeKey = makeComboKey(periodeFilter, jalurFilter, gelombangFilter, sistemKuliahFilter);
+  const comboRows = useMemo(() => jadwalMap[activeKey] || [], [jadwalMap, activeKey]);
+
+  const seleksiOptions = useMemo(() => {
+    const uniqueSeleksi = Array.from(new Set(comboRows.map((r) => r.seleksi)));
+    return ['', ...uniqueSeleksi];
+  }, [comboRows]);
+
+  const filteredData = useMemo(() => {
+    const q = appliedSearch.trim().toLowerCase();
+    return comboRows.filter((row) => {
+      if (seleksiFilter && row.seleksi !== seleksiFilter) return false;
+      if (!q) return true;
+      if (searchCategory === 'JenisProgram') return row.jenisProgram.toLowerCase().includes(q);
+      if (searchCategory === 'Seleksi') return row.seleksi.toLowerCase().includes(q);
+      if (searchCategory === 'Ruang') return row.ruang.toLowerCase().includes(q);
+      if (searchCategory === 'Jadwal Mulai') return row.jadwalMulai.toLowerCase().includes(q);
+      if (searchCategory === 'Jadwal Selesai') return row.jadwalSelesai.toLowerCase().includes(q);
+      if (searchCategory === 'Kuota') return String(row.kuota).toLowerCase().includes(q);
+      if (searchCategory === 'Peserta') return String(row.peserta).toLowerCase().includes(q);
+      if (searchCategory === 'No. Ujian') return row.noUjian.toLowerCase().includes(q);
+      return (
+        row.jenisProgram.toLowerCase().includes(q) ||
+        row.seleksi.toLowerCase().includes(q) ||
+        row.ruang.toLowerCase().includes(q) ||
+        row.jadwalMulai.toLowerCase().includes(q) ||
+        row.jadwalSelesai.toLowerCase().includes(q) ||
+        String(row.kuota).toLowerCase().includes(q) ||
+        String(row.peserta).toLowerCase().includes(q) ||
+        row.noUjian.toLowerCase().includes(q)
+      );
+    });
+  }, [comboRows, seleksiFilter, appliedSearch, searchCategory]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * pageSize;
+  const paginatedData = filteredData.slice(startIndex, startIndex + pageSize);
+
+  const paginationPages = useMemo(() => {
+    const pages = [];
+    for (let i = 1; i <= totalPages; i += 1) pages.push(i);
+    return pages;
+  }, [totalPages]);
+
+  const isAllPageSelected =
+    paginatedData.length > 0 && paginatedData.every((row) => selectedIds.includes(row.id));
+
+  const resetFilterState = () => {
+    setSelectedIds([]);
+    setEditingRowId(null);
+    setCurrentPage(1);
+  };
+
+  const handleToggleSelectAllPage = () => {
+    const pageIds = paginatedData.map((r) => r.id);
+    if (isAllPageSelected) {
+      setSelectedIds((prev) => prev.filter((id) => !pageIds.includes(id)));
+    } else {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...pageIds])));
+    }
+  };
+
+  const handleToggleSelectRow = (id) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    setAppliedSearch(searchQuery);
+    setCurrentPage(1);
+  };
+
+  const handleResetSearch = () => {
+    setSearchCategory('-- Semua --');
+    setSearchQuery('');
+    setAppliedSearch('');
+    setCurrentPage(1);
+  };
+
+  const handleStartEdit = (row) => {
+    setEditingRowId(row.id);
+    setEditDraft({
+      ruang: row.ruang,
+      jadwalMulai: row.jadwalMulai,
+      jadwalSelesai: row.jadwalSelesai,
+      kuota: row.kuota,
+    });
+  };
+
+  const handleSaveEdit = (rowId) => {
+    setJadwalMap((prev) => ({
+      ...prev,
+      [activeKey]: (prev[activeKey] || []).map((r) =>
+        r.id === rowId
+          ? {
+              ...r,
+              ruang: editDraft.ruang,
+              jadwalMulai: editDraft.jadwalMulai,
+              jadwalSelesai: editDraft.jadwalSelesai,
+              kuota: Number(editDraft.kuota) || 0,
+            }
+          : r
+      ),
+    }));
+    setEditingRowId(null);
+    showToast('Jadwal seleksi berhasil diperbarui.');
+  };
+
+  const handleDeleteSingle = (row) => {
+    openConfirmModal({
+      title: 'Hapus Jadwal Seleksi',
+      message: `Apakah Anda yakin ingin menghapus jadwal "${row.seleksi}" (${row.ruang})?`,
+      onConfirm: () => {
+        setJadwalMap((prev) => ({
+          ...prev,
+          [activeKey]: (prev[activeKey] || []).filter((r) => r.id !== row.id),
+        }));
+        setSelectedIds((prev) => prev.filter((id) => id !== row.id));
+        closeConfirmModal();
+        showToast('Jadwal seleksi berhasil dihapus.');
+      },
+    });
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedIds.length === 0) {
+      openInfoModal('Silakan centang data yang ingin dihapus terlebih dahulu');
+      return;
+    }
+    openConfirmModal({
+      title: 'Hapus Jadwal Terpilih',
+      message: `Apakah Anda yakin ingin menghapus ${selectedIds.length} jadwal seleksi terpilih?`,
+      onConfirm: () => {
+        setJadwalMap((prev) => ({
+          ...prev,
+          [activeKey]: (prev[activeKey] || []).filter((r) => !selectedIds.includes(r.id)),
+        }));
+        setSelectedIds([]);
+        closeConfirmModal();
+        showToast('Jadwal seleksi terpilih berhasil dihapus.');
+      },
+    });
+  };
 
   return (
-    <div className="w-full bg-[#f4f6f9] min-h-screen pb-16 font-sans">
-      <div className="max-w-[1550px] mx-auto px-4 sm:px-6 pt-4">
-        
-        {/* BREADCRUMB */}
-        <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-2">
-          <svg className="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-          <span className="text-slate-400">›</span>
-          <span className="hover:text-slate-700 cursor-pointer">Pengaturan</span>
-          <span className="text-slate-400">›</span>
-          <span className="text-slate-700 font-semibold">Jadwal Seleksi</span>
-        </div>
-
-        {/* HEADER */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
-          <h1 className="text-[22px] font-bold text-slate-900 tracking-tight">
-            Pengaturan Jadwal Gelombang & Seleksi
-          </h1>
-          <button
-            type="button"
-            onClick={() => alert('Fitur tambah jadwal siap')}
-            className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 py-2 rounded text-[13px] font-semibold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+    <div className="w-full bg-[#f4f6f9] min-h-screen pb-16 font-sans text-slate-800 animate-fadeIn">
+      {toast &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className={`fixed top-5 right-5 z-[9998] px-4 py-2.5 rounded shadow-lg text-white text-[13.5px] flex items-center gap-2 animate-fadeIn ${
+              toast.type === 'warning' ? 'bg-amber-600' : 'bg-[#00a65a]'
+            }`}
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
+            <span>{toast.msg}</span>
+          </div>,
+          document.body
+        )}
+
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 pt-4 space-y-4">
+        {/* BREADCRUMB & HEADER */}
+        <div>
+          <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-2">
+            <svg className="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
-            <span>Tambah Jadwal</span>
-          </button>
-        </div>
-
-        {/* CARD TABEL */}
-        <div className="bg-white rounded-sm shadow-2xs border border-slate-200 border-t-4 border-t-[#0073b7] overflow-hidden">
-          <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-            <span className="text-xs text-slate-500 font-medium">
-              Total Jadwal Gelombang: <strong className="text-slate-800">{filteredData.length}</strong>
-            </span>
-            <input
-              type="text"
-              placeholder="Cari Gelombang / Jalur..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-[34px] px-3 border border-slate-300 rounded text-xs text-slate-700 outline-none focus:border-sky-500 w-64"
-            />
+            <span className="text-slate-400">›</span>
+            <span className="hover:text-slate-700 cursor-pointer">Pengaturan</span>
+            <span className="text-slate-400">›</span>
+            <span className="text-slate-700 font-semibold">Jadwal Seleksi</span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[13px] border-collapse">
-              <thead>
-                <tr className="bg-white border-b border-slate-200 text-slate-800 font-bold">
-                  <th className="py-3 px-4 w-[60px] text-center">No</th>
-                  <th className="py-3 px-4 w-[160px]">Gelombang</th>
-                  <th className="py-3 px-4 w-[150px]">Jalur Seleksi</th>
-                  <th className="py-3 px-4">Periode Pendaftaran</th>
-                  <th className="py-3 px-4 w-[140px]">Tgl Ujian CBT</th>
-                  <th className="py-3 px-4 w-[140px]">Pengumuman</th>
-                  <th className="py-3 px-4 w-[120px] text-center">Status</th>
-                  <th className="py-3 px-4 w-[90px] text-center">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
-                {filteredData.map((item, idx) => (
-                  <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3 px-4 text-center text-slate-500">{idx + 1}</td>
-                    <td className="py-3 px-4 font-bold text-slate-900">{item.gelombang}</td>
-                    <td className="py-3 px-4 text-slate-700">{item.jalur}</td>
-                    <td className="py-3 px-4 text-slate-600">
-                      {item.tglMulai} s.d. {item.tglSelesai}
-                    </td>
-                    <td className="py-3 px-4 text-slate-800 font-medium">{item.tglUjian}</td>
-                    <td className="py-3 px-4 text-sky-700 font-bold">{item.tglPengumuman}</td>
-                    <td className="py-3 px-4 text-center">
-                      <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
-                        item.status === 'Berlangsung'
-                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                          : 'bg-amber-100 text-amber-800 border border-amber-200'
-                      }`}>
-                        {item.status}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      <button className="text-sky-700 hover:text-sky-900 text-xs font-semibold hover:underline">
-                        Edit
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="flex items-baseline gap-2.5">
+            <h1 className="text-[24px] font-bold text-slate-900 tracking-tight">Pengaturan</h1>
+            <span className="text-[15px] text-slate-400 font-light">Jadwal</span>
           </div>
         </div>
 
+        <JadwalSeleksiFilterSection
+          periodeOptions={periodeOptions}
+          jalurOptions={jalurOptions}
+          seleksiOptions={seleksiOptions}
+          gelombangOptions={gelombangOptions}
+          sistemKuliahOptions={sistemKuliahOptions}
+          periodeFilter={periodeFilter}
+          onPeriodeChange={(val) => {
+            setPeriodeFilter(val);
+            setSeleksiFilter('');
+            resetFilterState();
+          }}
+          jalurFilter={jalurFilter}
+          onJalurChange={(val) => {
+            setJalurFilter(val);
+            setSeleksiFilter('');
+            resetFilterState();
+          }}
+          seleksiFilter={seleksiFilter}
+          onSeleksiChange={(val) => {
+            setSeleksiFilter(val);
+            resetFilterState();
+          }}
+          gelombangFilter={gelombangFilter}
+          onGelombangChange={(val) => {
+            setGelombangFilter(val);
+            setSeleksiFilter('');
+            resetFilterState();
+          }}
+          sistemKuliahFilter={sistemKuliahFilter}
+          onSistemKuliahChange={(val) => {
+            setSistemKuliahFilter(val);
+            setSeleksiFilter('');
+            resetFilterState();
+          }}
+        />
+
+        <JadwalSeleksiTableSection
+          searchCategory={searchCategory}
+          searchCategoryOptions={SEARCH_CATEGORY_OPTIONS}
+          onSearchCategoryChange={setSearchCategory}
+          searchQuery={searchQuery}
+          onSearchQueryChange={setSearchQuery}
+          onSearchSubmit={handleSearchSubmit}
+          onResetSearch={handleResetSearch}
+          onBulkDeleteClick={handleBulkDelete}
+          paginatedData={paginatedData}
+          filteredTotal={filteredData.length}
+          selectedIds={selectedIds}
+          isAllPageSelected={isAllPageSelected}
+          onToggleSelectAllPage={handleToggleSelectAllPage}
+          onToggleSelectRow={handleToggleSelectRow}
+          editingRowId={editingRowId}
+          editDraft={editDraft}
+          setEditDraft={setEditDraft}
+          onStartEdit={handleStartEdit}
+          onSaveEdit={handleSaveEdit}
+          onCancelEdit={() => setEditingRowId(null)}
+          onDeleteSingle={handleDeleteSingle}
+          pageSize={pageSize}
+          onPageSizeChange={(val) => {
+            setPageSize(val);
+            setCurrentPage(1);
+          }}
+          safePage={safePage}
+          totalPages={totalPages}
+          paginationPages={paginationPages}
+          onPageChange={setCurrentPage}
+        />
       </div>
+
+      <ModalKonfirmasiHapus confirmModal={confirmModal} onClose={closeConfirmModal} />
+      <ModalInformasiPeringatan
+        isOpen={infoModal.isOpen}
+        isAnimating={infoModal.isAnimating}
+        title="Informasi"
+        message={infoModal.message}
+        onClose={closeInfoModal}
+      />
     </div>
   );
 };
 
 export default JadwalSeleksi;
-

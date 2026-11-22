@@ -108,3 +108,26 @@ body {
   animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Standar Tampilan Tabel SIAKAD: Header Biru Tua Garis Putih & Grid Body Abu Halus */
+@layer base {
+  table:has(> thead > tr.bg-\[\#004b87\]) {
+    border-collapse: collapse;
+  }
+
+  table:has(> thead > tr.bg-\[\#004b87\]) > thead > tr > th {
+    border-color: #ffffff;
+  }
+
+  table:has(> thead > tr.bg-\[\#004b87\]) > thead > tr > th + th {
+    border-left: 1px solid #ffffff;
+  }
+
+  table:has(> thead > tr.bg-\[\#004b87\]) > thead > tr + tr > th {
+    border-top: 1px solid #ffffff;
+  }
+
+  table:has(> thead > tr.bg-\[\#004b87\]) > tbody > tr > td {
+    border: 1px solid #e5e7eb;
+  }
+}
+

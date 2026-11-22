@@ -3,6 +3,75 @@ import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import logoUika from '../../assets/img/logo.jpg';
 import { useAuth } from '../../context/AuthContext';
+import { REFERENSI_MENU_GROUPS } from '../../data/referensiData';
+
+const LANG_STORAGE_KEY = 'spmb_uika_lang';
+const PROFILE_PHOTO_KEY = 'spmb_uika_profile_photo';
+const PROFILE_PHOTO_EVENT = 'spmb-profile-photo-updated';
+const PROFILE_NAME_KEY = 'spmb_uika_profile_name';
+const PROFILE_NAME_EVENT = 'spmb-profile-name-updated';
+const DEFAULT_PROFILE_NAME = 'MUHAMMAD BAEDILLAH';
+const DEFAULT_AVATAR_URL = 'https://api.dicebear.com/7.x/avataaars/svg?seed=Admin';
+
+const NAVBAR_LABELS = {
+  id: {
+    subtitle: 'SIM Seleksi Penerimaan Mahasiswa Baru',
+    dashboard: 'Dashboard',
+    pendaftar: 'Pendaftar',
+    ods: 'One Day Service',
+    rpl: 'Rekognisi Pembelajaran Lampau',
+    pengaturan: 'Pengaturan',
+    seleksi: 'Seleksi',
+    kelulusan: 'Kelulusan',
+    referensi: 'Referensi',
+    laporan: 'Laporan',
+    viewProfile: 'Lihat Profil',
+    appLanguage: 'Bahasa Aplikasi',
+    help: 'Bantuan',
+    logout: 'Keluar',
+    modalTitle: 'Pilih Bahasa',
+  },
+  en: {
+    subtitle: 'New Student Admission Information System',
+    dashboard: 'Dashboard',
+    pendaftar: 'Applicants',
+    ods: 'One Day Service',
+    rpl: 'Recognition of Prior Learning',
+    pengaturan: 'Settings',
+    seleksi: 'Selection',
+    kelulusan: 'Graduation',
+    referensi: 'Reference',
+    laporan: 'Reports',
+    viewProfile: 'View Profile',
+    appLanguage: 'Application Language',
+    help: 'Help',
+    logout: 'Logout',
+    modalTitle: 'Select Language',
+  },
+};
+
+const FlagIndonesiaCircle = ({ sizeClass = 'w-8 h-8' }) => (
+  <span
+    className={`${sizeClass} rounded-full overflow-hidden border border-slate-200 flex flex-col shrink-0 shadow-2xs`}
+  >
+    <span className="w-full h-1/2 bg-[#dc2626] block" />
+    <span className="w-full h-1/2 bg-white block" />
+  </span>
+);
+
+const FlagUkCircle = ({ sizeClass = 'w-8 h-8' }) => (
+  <span
+    className={`${sizeClass} rounded-full overflow-hidden border border-slate-200 inline-flex items-center justify-center shrink-0 shadow-2xs`}
+  >
+    <svg viewBox="0 0 60 60" className="w-full h-full">
+      <rect width="60" height="60" fill="#012169" />
+      <path d="M0,0 L60,60 M60,0 L0,60" stroke="#ffffff" strokeWidth="11" />
+      <path d="M0,0 L60,60 M60,0 L0,60" stroke="#C8102E" strokeWidth="6" />
+      <path d="M30,0 L30,60 M0,30 L60,30" stroke="#ffffff" strokeWidth="16" />
+      <path d="M30,0 L30,60 M0,30 L60,30" stroke="#C8102E" strokeWidth="9" />
+    </svg>
+  </span>
+);
 
 const Navbar = () => {
   const location = useLocation();
@@ -14,6 +83,50 @@ const Navbar = () => {
   const [isAnimating, setIsAnimating] = useState(false);
   const profileRef = useRef(null);
   const [profilePos, setProfilePos] = useState({ top: 0, right: 0 });
+  const [avatarUrl, setAvatarUrl] = useState(() => {
+    if (typeof window === 'undefined') return DEFAULT_AVATAR_URL;
+    const saved = window.localStorage.getItem(PROFILE_PHOTO_KEY);
+    if (saved === '__removed__') return '';
+    return saved || DEFAULT_AVATAR_URL;
+  });
+  const [profileName, setProfileName] = useState(() => {
+    if (typeof window === 'undefined') return DEFAULT_PROFILE_NAME;
+    return window.localStorage.getItem(PROFILE_NAME_KEY) || DEFAULT_PROFILE_NAME;
+  });
+
+  useEffect(() => {
+    const syncPhoto = () => {
+      const saved = window.localStorage.getItem(PROFILE_PHOTO_KEY);
+      if (saved === '__removed__') setAvatarUrl('');
+      else setAvatarUrl(saved || DEFAULT_AVATAR_URL);
+    };
+    const syncName = () => {
+      const savedName = window.localStorage.getItem(PROFILE_NAME_KEY);
+      setProfileName(savedName || DEFAULT_PROFILE_NAME);
+    };
+    const handleStorage = () => {
+      syncPhoto();
+      syncName();
+    };
+    window.addEventListener(PROFILE_PHOTO_EVENT, syncPhoto);
+    window.addEventListener(PROFILE_NAME_EVENT, syncName);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener(PROFILE_PHOTO_EVENT, syncPhoto);
+      window.removeEventListener(PROFILE_NAME_EVENT, syncName);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
+  // 🔥 STATE BAHASA APLIKASI & MODAL PILIH BAHASA
+  const [appLang, setAppLang] = useState(() => {
+    if (typeof window === 'undefined') return 'id';
+    return window.localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'id';
+  });
+  const [isLangModalOpen, setIsLangModalOpen] = useState(false);
+  const [isLangModalAnimating, setIsLangModalAnimating] = useState(false);
+  const [langToast, setLangToast] = useState(null);
+  const t = NAVBAR_LABELS[appLang] || NAVBAR_LABELS.id;
 
   // 🔥 STATE UNTUK DROPDOWN REKOGNISI PEMBELAJARAN LAMPAU (RPL)
   const [isRplOpen, setIsRplOpen] = useState(false);
@@ -27,6 +140,25 @@ const Navbar = () => {
   const [isPengaturanAnimating, setIsPengaturanAnimating] = useState(false);
   const pengaturanRef = useRef(null);
   const [pengaturanPos, setPengaturanPos] = useState({ top: 0, left: 0 });
+
+  // 🔥 STATE UNTUK DROPDOWN SELEKSI
+  const [isSeleksiOpen, setIsSeleksiOpen] = useState(false);
+  const [isSeleksiAnimating, setIsSeleksiAnimating] = useState(false);
+  const seleksiRef = useRef(null);
+  const [seleksiPos, setSeleksiPos] = useState({ top: 0, left: 0 });
+
+  // 🔥 STATE UNTUK DROPDOWN KELULUSAN
+  const [isKelulusanOpen, setIsKelulusanOpen] = useState(false);
+  const [isKelulusanAnimating, setIsKelulusanAnimating] = useState(false);
+  const kelulusanRef = useRef(null);
+  const [kelulusanPos, setKelulusanPos] = useState({ top: 0, left: 0 });
+
+  // 🔥 STATE UNTUK DROPDOWN REFERENSI
+  const [isReferensiOpen, setIsReferensiOpen] = useState(false);
+  const [isReferensiAnimating, setIsReferensiAnimating] = useState(false);
+  const referensiRef = useRef(null);
+  const [referensiPos, setReferensiPos] = useState({ top: 0, left: 0 });
+  const [activeReferensiGroup, setActiveReferensiGroup] = useState(null);
 
   const handleProfileClick = () => {
     if (profileRef.current) {
@@ -46,6 +178,18 @@ const Navbar = () => {
     if (isPengaturanOpen) {
       setIsPengaturanAnimating(false);
       setIsPengaturanOpen(false);
+    }
+    if (isSeleksiOpen) {
+      setIsSeleksiAnimating(false);
+      setIsSeleksiOpen(false);
+    }
+    if (isKelulusanOpen) {
+      setIsKelulusanAnimating(false);
+      setIsKelulusanOpen(false);
+    }
+    if (isReferensiOpen) {
+      setIsReferensiAnimating(false);
+      setIsReferensiOpen(false);
     }
 
     if (isProfileOpen) {
@@ -77,6 +221,18 @@ const Navbar = () => {
     if (isPengaturanOpen) {
       setIsPengaturanAnimating(false);
       setIsPengaturanOpen(false);
+    }
+    if (isSeleksiOpen) {
+      setIsSeleksiAnimating(false);
+      setIsSeleksiOpen(false);
+    }
+    if (isKelulusanOpen) {
+      setIsKelulusanAnimating(false);
+      setIsKelulusanOpen(false);
+    }
+    if (isReferensiOpen) {
+      setIsReferensiAnimating(false);
+      setIsReferensiOpen(false);
     }
 
     if (isRplOpen) {
@@ -111,6 +267,18 @@ const Navbar = () => {
       setIsRplOpen(false);
       setIsLaporanOpen(false);
     }
+    if (isSeleksiOpen) {
+      setIsSeleksiAnimating(false);
+      setIsSeleksiOpen(false);
+    }
+    if (isKelulusanOpen) {
+      setIsKelulusanAnimating(false);
+      setIsKelulusanOpen(false);
+    }
+    if (isReferensiOpen) {
+      setIsReferensiAnimating(false);
+      setIsReferensiOpen(false);
+    }
 
     if (isPengaturanOpen) {
       setIsPengaturanAnimating(false);
@@ -121,11 +289,155 @@ const Navbar = () => {
     }
   };
 
+  const handleSeleksiClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (seleksiRef.current) {
+      const rect = seleksiRef.current.getBoundingClientRect();
+      setSeleksiPos({
+        top: rect.bottom + 6,
+        left: Math.max(16, rect.left)
+      });
+    }
+
+    // Tutup profil, RPL, & Pengaturan jika Seleksi dibuka
+    if (isProfileOpen) {
+      setIsAnimating(false);
+      setIsProfileOpen(false);
+    }
+    if (isRplOpen) {
+      setIsRplAnimating(false);
+      setIsRplOpen(false);
+      setIsLaporanOpen(false);
+    }
+    if (isPengaturanOpen) {
+      setIsPengaturanAnimating(false);
+      setIsPengaturanOpen(false);
+    }
+    if (isKelulusanOpen) {
+      setIsKelulusanAnimating(false);
+      setIsKelulusanOpen(false);
+    }
+    if (isReferensiOpen) {
+      setIsReferensiAnimating(false);
+      setIsReferensiOpen(false);
+    }
+
+    if (isSeleksiOpen) {
+      setIsSeleksiAnimating(false);
+      setTimeout(() => setIsSeleksiOpen(false), 200);
+    } else {
+      setIsSeleksiOpen(true);
+      setTimeout(() => setIsSeleksiAnimating(true), 10);
+    }
+  };
+
+  const handleKelulusanClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (kelulusanRef.current) {
+      const rect = kelulusanRef.current.getBoundingClientRect();
+      setKelulusanPos({
+        top: rect.bottom + 6,
+        left: Math.max(16, rect.left)
+      });
+    }
+
+    // Tutup profil, RPL, Pengaturan, & Seleksi jika Kelulusan dibuka
+    if (isProfileOpen) {
+      setIsAnimating(false);
+      setIsProfileOpen(false);
+    }
+    if (isRplOpen) {
+      setIsRplAnimating(false);
+      setIsRplOpen(false);
+      setIsLaporanOpen(false);
+    }
+    if (isPengaturanOpen) {
+      setIsPengaturanAnimating(false);
+      setIsPengaturanOpen(false);
+    }
+    if (isSeleksiOpen) {
+      setIsSeleksiAnimating(false);
+      setIsSeleksiOpen(false);
+    }
+    if (isReferensiOpen) {
+      setIsReferensiAnimating(false);
+      setIsReferensiOpen(false);
+    }
+
+    if (isKelulusanOpen) {
+      setIsKelulusanAnimating(false);
+      setTimeout(() => setIsKelulusanOpen(false), 200);
+    } else {
+      setIsKelulusanOpen(true);
+      setTimeout(() => setIsKelulusanAnimating(true), 10);
+    }
+  };
+
+  const computeReferensiPosition = () => {
+    if (!referensiRef.current) return;
+    const rect = referensiRef.current.getBoundingClientRect();
+    const totalPanelWidth = 530;
+    const maxLeft = Math.max(16, window.innerWidth - totalPanelWidth - 16);
+    setReferensiPos({
+      top: rect.bottom + 6,
+      left: Math.min(Math.max(16, rect.left - 130), maxLeft),
+    });
+  };
+
+  const handleReferensiClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    computeReferensiPosition();
+
+    // Tutup dropdown lain jika Referensi dibuka
+    if (isProfileOpen) {
+      setIsAnimating(false);
+      setIsProfileOpen(false);
+    }
+    if (isRplOpen) {
+      setIsRplAnimating(false);
+      setIsRplOpen(false);
+      setIsLaporanOpen(false);
+    }
+    if (isPengaturanOpen) {
+      setIsPengaturanAnimating(false);
+      setIsPengaturanOpen(false);
+    }
+    if (isSeleksiOpen) {
+      setIsSeleksiAnimating(false);
+      setIsSeleksiOpen(false);
+    }
+    if (isKelulusanOpen) {
+      setIsKelulusanAnimating(false);
+      setIsKelulusanOpen(false);
+    }
+
+    if (isReferensiOpen) {
+      setIsReferensiAnimating(false);
+      setTimeout(() => setIsReferensiOpen(false), 200);
+      setActiveReferensiGroup(null);
+    } else {
+      setActiveReferensiGroup(null);
+      setIsReferensiOpen(true);
+      setTimeout(() => setIsReferensiAnimating(true), 10);
+    }
+  };
+
   useEffect(() => {
     function handleClickOutside(event) {
       if (profileRef.current && !profileRef.current.contains(event.target)) {
         const dropdownElement = document.getElementById('profile-dropdown-portal');
-        if (dropdownElement && !dropdownElement.contains(event.target)) {
+        const langModalElement = document.getElementById('language-modal-portal');
+        if (
+          dropdownElement &&
+          !dropdownElement.contains(event.target) &&
+          (!langModalElement || !langModalElement.contains(event.target))
+        ) {
           setIsAnimating(false);
           setTimeout(() => setIsProfileOpen(false), 200);
         }
@@ -147,6 +459,31 @@ const Navbar = () => {
           setTimeout(() => setIsPengaturanOpen(false), 200);
         }
       }
+
+      if (seleksiRef.current && !seleksiRef.current.contains(event.target)) {
+        const seleksiElement = document.getElementById('seleksi-dropdown-portal');
+        if (seleksiElement && !seleksiElement.contains(event.target)) {
+          setIsSeleksiAnimating(false);
+          setTimeout(() => setIsSeleksiOpen(false), 200);
+        }
+      }
+
+      if (kelulusanRef.current && !kelulusanRef.current.contains(event.target)) {
+        const kelulusanElement = document.getElementById('kelulusan-dropdown-portal');
+        if (kelulusanElement && !kelulusanElement.contains(event.target)) {
+          setIsKelulusanAnimating(false);
+          setTimeout(() => setIsKelulusanOpen(false), 200);
+        }
+      }
+
+      if (referensiRef.current && !referensiRef.current.contains(event.target)) {
+        const referensiElement = document.getElementById('referensi-dropdown-portal');
+        if (referensiElement && !referensiElement.contains(event.target)) {
+          setIsReferensiAnimating(false);
+          setTimeout(() => setIsReferensiOpen(false), 200);
+          setActiveReferensiGroup(null);
+        }
+      }
     }
 
     function handleWindowChange() {
@@ -165,6 +502,26 @@ const Navbar = () => {
           left: Math.max(16, rect.left)
         });
       }
+
+      if (isSeleksiOpen && seleksiRef.current) {
+        const rect = seleksiRef.current.getBoundingClientRect();
+        setSeleksiPos({
+          top: rect.bottom + 6,
+          left: Math.max(16, rect.left)
+        });
+      }
+
+      if (isKelulusanOpen && kelulusanRef.current) {
+        const rect = kelulusanRef.current.getBoundingClientRect();
+        setKelulusanPos({
+          top: rect.bottom + 6,
+          left: Math.max(16, rect.left)
+        });
+      }
+
+      if (isReferensiOpen && referensiRef.current) {
+        computeReferensiPosition();
+      }
     }
 
     document.addEventListener("mousedown", handleClickOutside);
@@ -176,11 +533,41 @@ const Navbar = () => {
       window.removeEventListener("scroll", handleWindowChange);
       window.removeEventListener("resize", handleWindowChange);
     };
-  }, [isRplOpen, isPengaturanOpen]);
+  }, [isRplOpen, isPengaturanOpen, isSeleksiOpen, isKelulusanOpen, isReferensiOpen]);
 
   const handleLogout = () => {
     logout();
     navigate('/');
+  };
+
+  const handleOpenLangModal = () => {
+    setIsLangModalOpen(true);
+    setTimeout(() => setIsLangModalAnimating(true), 10);
+  };
+
+  const handleCloseLangModal = () => {
+    setIsLangModalAnimating(false);
+    setTimeout(() => setIsLangModalOpen(false), 180);
+  };
+
+  const handleSelectLanguage = (nextLang) => {
+    setAppLang(nextLang);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(LANG_STORAGE_KEY, nextLang);
+      document.documentElement.lang = nextLang;
+    }
+    setIsLangModalAnimating(false);
+    setIsAnimating(false);
+    setTimeout(() => {
+      setIsLangModalOpen(false);
+      setIsProfileOpen(false);
+    }, 180);
+    setLangToast(
+      nextLang === 'en'
+        ? 'Application language switched to English'
+        : 'Bahasa aplikasi diubah ke Bahasa Indonesia'
+    );
+    setTimeout(() => setLangToast(null), 2400);
   };
 
   const isActive = (path) => {
@@ -214,6 +601,54 @@ const Navbar = () => {
         currentPath.startsWith('/admin/pengaturan_pmb')
       );
     }
+    if (path === '/admin/seleksi') {
+      return (
+        currentPath.startsWith('/admin/seleksi') ||
+        currentPath.startsWith('/admin/list_nilaiseleksi') ||
+        currentPath.startsWith('/admin/list_syaratseleksi') ||
+        currentPath.startsWith('/admin/set_nilaiseleksi') ||
+        currentPath.startsWith('/admin/set_syaratseleksi') ||
+        currentPath.startsWith('/admin/set_uktpendaftar') ||
+        currentPath.startsWith('/admin/set_bidikmisi')
+      );
+    }
+    if (path === '/admin/kelulusan') {
+      return (
+        currentPath.startsWith('/admin/kelulusan') ||
+        currentPath.startsWith('/admin/list_kelulusan') ||
+        currentPath.startsWith('/admin/set_registrasi') ||
+        currentPath.startsWith('/admin/set_mahasiswa') ||
+        currentPath.startsWith('/admin/ms_batalnim')
+      );
+    }
+    if (path === '/admin/referensi') {
+      return (
+        currentPath.startsWith('/admin/referensi') ||
+        currentPath.startsWith('/admin/ms_gelombang') ||
+        currentPath.startsWith('/admin/ms_jalurpendaftaran') ||
+        currentPath.startsWith('/admin/ms_sistemkuliah') ||
+        currentPath.startsWith('/admin/ms_jenisprogram') ||
+        currentPath.startsWith('/admin/ms_jenispendaftaran') ||
+        currentPath.startsWith('/admin/list_pengumuman') ||
+        currentPath.startsWith('/admin/data_pengumuman') ||
+        currentPath.startsWith('/admin/ms_linkterkait') ||
+        currentPath.startsWith('/admin/list_broadcast') ||
+        currentPath.startsWith('/admin/data_broadcast') ||
+        currentPath.startsWith('/admin/ms_jenisseleksi') ||
+        currentPath.startsWith('/admin/data_jenisseleksi') ||
+        currentPath.startsWith('/admin/ms_komposisi') ||
+        currentPath.startsWith('/admin/ms_jenissyarat') ||
+        currentPath.startsWith('/admin/ms_syarat') ||
+        currentPath.startsWith('/admin/data_syarat') ||
+        currentPath.startsWith('/admin/ms_mapel') ||
+        currentPath.startsWith('/admin/ms_penilaian') ||
+        currentPath.startsWith('/admin/ms_jenisinstitusi') ||
+        currentPath.startsWith('/admin/list_sekolah') ||
+        currentPath.startsWith('/admin/data_sekolah') ||
+        currentPath.startsWith('/admin/ms_universitas') ||
+        currentPath.startsWith('/admin/ms_universitasprodi')
+      );
+    }
     if (path === '/admin/login_as') {
       return currentPath.startsWith('/admin/login_as') || currentPath.startsWith('/admin/login-as');
     }
@@ -233,7 +668,7 @@ const Navbar = () => {
   };
 
   return (
-    <div className="bg-[#047857] text-white shadow-sm relative z-40 font-sans w-full">
+    <div className="bg-gradient-to-r from-[#056950] via-[#0d8668] to-[#1aa086] text-white shadow-sm relative z-40 font-sans w-full">
       
       {/* OVERLAY GELAP */}
       {isProfileOpen && createPortal(
@@ -246,12 +681,12 @@ const Navbar = () => {
         document.body
       )}
 
-      {/* Ornamen Batik */}
+      {/* Ornamen Batik Geometris (Belah Ketupat & Bintang) */}
       <div 
-        className="absolute top-0 right-0 h-full w-1/2 opacity-10 pointer-events-none z-0"
+        className="absolute top-0 right-0 h-full w-1/2 opacity-[0.13] pointer-events-none z-0"
         style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.5' stroke-opacity='0.8'%3E%3Ccircle cx='40' cy='40' r='15'/%3E%3Ccircle cx='40' cy='40' r='30'/%3E%3Ccircle cx='0' cy='0' r='15'/%3E%3Ccircle cx='80' cy='0' r='15'/%3E%3Ccircle cx='0' cy='80' r='15'/%3E%3Ccircle cx='80' cy='80' r='15'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='0.6'%3E%3Ccircle cx='40' cy='40' r='3'/%3E%3Ccircle cx='0' cy='0' r='3'/%3E%3Ccircle cx='80' cy='0' r='3'/%3E%3Ccircle cx='0' cy='80' r='3'/%3E%3Ccircle cx='80' cy='80' r='3'/%3E%3C/g%3E%3C/svg%3E")`,
-          backgroundSize: '80px 80px',
+          backgroundImage: `url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.2' stroke-opacity='0.85'%3E%3Cpath d='M32 4 L60 32 L32 60 L4 32 Z'/%3E%3Cpath d='M32 14 L50 32 L32 50 L14 32 Z' stroke-opacity='0.6'/%3E%3Cpath d='M0 0 L14 14 M64 0 L50 14 M0 64 L14 50 M64 64 L50 50' stroke-opacity='0.55'/%3E%3Cpath d='M32 22 L38 32 L32 42 L26 32 Z' stroke-opacity='0.75'/%3E%3Cpath d='M22 32 L32 26 L42 32 L32 38 Z' stroke-opacity='0.75'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='0.55'%3E%3Cpolygon points='32,29 35,32 32,35 29,32'/%3E%3Cpolygon points='0,30 2,32 0,34'/%3E%3Cpolygon points='64,30 62,32 64,34'/%3E%3Cpolygon points='30,0 32,2 34,0'/%3E%3Cpolygon points='30,64 32,62 34,64'/%3E%3C/g%3E%3C/svg%3E")`,
+          backgroundSize: '64px 64px',
           maskImage: 'linear-gradient(to left, black 20%, transparent 100%)',
           WebkitMaskImage: 'linear-gradient(to left, black 20%, transparent 100%)'
         }}
@@ -267,7 +702,7 @@ const Navbar = () => {
           </div>
           <div className="flex flex-col justify-center">
             <span className="text-[15px] text-white/90 font-normal mb-1">
-              SIM Seleksi Penerimaan Mahasiswa Baru
+              {t.subtitle}
             </span>
             <h1 className="text-[26px] font-bold leading-none tracking-wide">
               Universitas Ibn Khaldun
@@ -311,8 +746,14 @@ const Navbar = () => {
             className="flex items-center gap-2 cursor-pointer p-1 rounded-full hover:bg-white/20 transition-all duration-200"
             onClick={handleProfileClick}
           >
-            <div className="w-[40px] h-[40px] bg-white rounded-full p-[2px] overflow-hidden border-2 border-white shadow-sm shrink-0">
-              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" alt="User" className="w-full h-full object-cover rounded-full bg-[#e5e7eb]" />
+            <div className="w-[40px] h-[40px] bg-white rounded-full p-[2px] overflow-hidden border-2 border-white shadow-sm shrink-0 flex items-center justify-center">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt="User" className="w-full h-full object-cover rounded-full bg-[#e5e7eb]" />
+              ) : (
+                <svg className="w-6 h-6 text-slate-400" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
+                </svg>
+              )}
             </div>
             <svg className={`w-4 h-4 text-white transition-transform duration-300 ${isProfileOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
@@ -326,17 +767,17 @@ const Navbar = () => {
         <div className="max-w-[1400px] mx-auto px-8 flex justify-between items-center text-[14px] font-light tracking-wide overflow-x-auto whitespace-nowrap hide-scrollbar h-[48px]">
           
           <Link to="/admin/dashboard" className={`flex items-center ${getLinkClass('/admin/dashboard')}`}>
-            <div className="h-[36px] flex items-center">Dashboard</div>
+            <div className="h-[36px] flex items-center">{t.dashboard}</div>
           </Link>
           
           <Link to="/admin/pendaftar" className={`flex items-center ${getLinkClass('/admin/pendaftar')}`}>
-            <div className="h-[36px] flex items-center">Pendaftar</div>
+            <div className="h-[36px] flex items-center">{t.pendaftar}</div>
           </Link>
           
           {/* 🔥 LINK ONE DAY SERVICE DISAMBUNGKAN KE RUTE */}
           <Link to="/admin/one_day_service" className={`flex items-center ${getLinkClass('/admin/one_day_service')}`}>
             <div className="h-[36px] flex flex-col justify-center text-center leading-[1.15]">
-              <span>One Day Service</span>
+              <span>{t.ods}</span>
             </div>
           </Link>
           
@@ -347,7 +788,7 @@ const Navbar = () => {
               className={`flex items-center gap-1.5 cursor-pointer outline-none ${getLinkClass('/admin/rpl')}`}
             >
               <div className="h-[36px] flex flex-col justify-center leading-[1.15] text-left">
-                <span>Rekognisi Pembelajaran Lampau</span>
+                <span>{t.rpl}</span>
               </div>
               <svg 
                 className={`w-3.5 h-3.5 text-white/90 transition-transform duration-300 ${isRplOpen ? 'rotate-180' : ''}`} 
@@ -366,7 +807,7 @@ const Navbar = () => {
               className={`flex items-center gap-1.5 cursor-pointer outline-none ${getLinkClass('/admin/pengaturan')}`}
             >
               <div className="h-[36px] flex flex-col justify-center leading-[1.15] text-left">
-                <span>Pengaturan</span>
+                <span>{t.pengaturan}</span>
               </div>
               <svg 
                 className={`w-3.5 h-3.5 text-white/90 transition-transform duration-300 ${isPengaturanOpen ? 'rotate-180' : ''}`} 
@@ -377,27 +818,63 @@ const Navbar = () => {
               </svg>
             </button>
           </div>
-          <div className={getDivClass('/seleksi')}>
-            <div className="h-[36px] flex items-center gap-1.5">
-              <span>Seleksi</span> 
-              <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" /></svg>
-            </div>
+          {/* 🔥 SELEKSI DENGAN DROPDOWN PERSIS SEPERTI GAMBAR SIAKAD */}
+          <div ref={seleksiRef} className="relative flex items-center">
+            <button
+              onClick={handleSeleksiClick}
+              className={`flex items-center gap-1.5 cursor-pointer outline-none ${getLinkClass('/admin/seleksi')}`}
+            >
+              <div className="h-[36px] flex flex-col justify-center leading-[1.15] text-left">
+                <span>{t.seleksi}</span>
+              </div>
+              <svg
+                className={`w-3.5 h-3.5 text-white/90 transition-transform duration-300 ${isSeleksiOpen ? 'rotate-180' : ''}`}
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+              </svg>
+            </button>
           </div>
-          <div className={getDivClass('/kelulusan')}>
-            <div className="h-[36px] flex items-center gap-1.5">
-              <span>Kelulusan</span> 
-              <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" /></svg>
-            </div>
+          {/* 🔥 KELULUSAN DENGAN DROPDOWN PERSIS SEPERTI GAMBAR SIAKAD */}
+          <div ref={kelulusanRef} className="relative flex items-center">
+            <button
+              onClick={handleKelulusanClick}
+              className={`flex items-center gap-1.5 cursor-pointer outline-none ${getLinkClass('/admin/kelulusan')}`}
+            >
+              <div className="h-[36px] flex flex-col justify-center leading-[1.15] text-left">
+                <span>{t.kelulusan}</span>
+              </div>
+              <svg
+                className={`w-3.5 h-3.5 text-white/90 transition-transform duration-300 ${isKelulusanOpen ? 'rotate-180' : ''}`}
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+              </svg>
+            </button>
           </div>
-          <div className={getDivClass('/referensi')}>
-            <div className="h-[36px] flex items-center gap-1.5">
-              <span>Referensi</span> 
-              <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" /></svg>
-            </div>
+          {/* 🔥 REFERENSI DENGAN DROPDOWN + FLYOUT SUBMENU PERSIS GAMBAR SIAKAD */}
+          <div ref={referensiRef} className="relative flex items-center">
+            <button
+              onClick={handleReferensiClick}
+              className={`flex items-center gap-1.5 cursor-pointer outline-none ${getLinkClass('/admin/referensi')}`}
+            >
+              <div className="h-[36px] flex flex-col justify-center leading-[1.15] text-left">
+                <span>{t.referensi}</span>
+              </div>
+              <svg
+                className={`w-3.5 h-3.5 text-white/90 transition-transform duration-300 ${isReferensiOpen ? 'rotate-180' : ''}`}
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+              </svg>
+            </button>
           </div>
           <div className={getDivClass('/laporan')}>
             <div className="h-[36px] flex items-center gap-1.5">
-              <span>Laporan</span> 
+              <span>{t.laporan}</span> 
               <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" /></svg>
             </div>
           </div>
@@ -425,15 +902,28 @@ const Navbar = () => {
           }}
         >
           <div className="p-6 flex items-center gap-4 bg-white">
-            <div className="w-[56px] h-[56px] rounded-full border border-gray-200 overflow-hidden shrink-0 bg-gray-50 p-0.5">
-              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" alt="User" className="w-full h-full object-cover rounded-full" />
+            <div className="w-[56px] h-[56px] rounded-full border border-gray-200 overflow-hidden shrink-0 bg-gray-50 p-0.5 flex items-center justify-center">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt="User" className="w-full h-full object-cover rounded-full" />
+              ) : (
+                <svg className="w-8 h-8 text-slate-400" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
+                </svg>
+              )}
             </div>
             <div className="flex flex-col">
               <h3 className="text-[16px] font-bold text-gray-900 uppercase leading-tight mb-1">
-                MUHAMMAD BAEDILLAH
+                {profileName}
               </h3>
-              <Link to="#" className="text-[13px] text-blue-600 font-semibold hover:underline flex items-center gap-1">
-                Lihat Profil <span aria-hidden="true">&rarr;</span>
+              <Link
+                to="/admin/profil"
+                onClick={() => {
+                  setIsAnimating(false);
+                  setIsProfileOpen(false);
+                }}
+                className="text-[13px] text-blue-600 font-semibold hover:underline flex items-center gap-1"
+              >
+                {t.viewProfile} <span aria-hidden="true">&rarr;</span>
               </Link>
             </div>
           </div>
@@ -441,27 +931,45 @@ const Navbar = () => {
           <div className="border-t border-gray-100 mx-6"></div>
 
           <div className="p-4 space-y-1 bg-white">
-            <div className="flex items-center justify-between px-3 py-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors group">
+            <button
+              type="button"
+              onClick={handleOpenLangModal}
+              className="w-full flex items-center justify-between px-3 py-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors group"
+            >
               <div className="flex items-center gap-4 text-gray-600 group-hover:text-gray-900">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                 </svg>
-                <span className="text-[14px] font-medium">Bahasa Aplikasi</span>
+                <span className="text-[14px] font-medium">{t.appLanguage}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[12px] text-gray-400 font-medium">ID</span>
-                <div className="w-[22px] h-[14px] bg-red-600 rounded-[2px] flex flex-col justify-between overflow-hidden">
-                  <div className="w-full h-1/2 bg-red-600"></div>
-                  <div className="w-full h-1/2 bg-white"></div>
-                </div>
+                <span className="text-[12px] text-gray-400 font-medium uppercase">
+                  {appLang}
+                </span>
+                {appLang === 'en' ? (
+                  <div className="w-[22px] h-[14px] rounded-[2px] overflow-hidden border border-gray-200">
+                    <svg viewBox="0 0 60 36" className="w-full h-full">
+                      <rect width="60" height="36" fill="#012169" />
+                      <path d="M0,0 L60,36 M60,0 L0,36" stroke="#ffffff" strokeWidth="7" />
+                      <path d="M0,0 L60,36 M60,0 L0,36" stroke="#C8102E" strokeWidth="3.5" />
+                      <path d="M30,0 L30,36 M0,18 L60,18" stroke="#ffffff" strokeWidth="10" />
+                      <path d="M30,0 L30,36 M0,18 L60,18" stroke="#C8102E" strokeWidth="6" />
+                    </svg>
+                  </div>
+                ) : (
+                  <div className="w-[22px] h-[14px] bg-red-600 rounded-[2px] border border-gray-200 flex flex-col justify-between overflow-hidden">
+                    <div className="w-full h-1/2 bg-red-600"></div>
+                    <div className="w-full h-1/2 bg-white"></div>
+                  </div>
+                )}
               </div>
-            </div>
+            </button>
 
             <div className="flex items-center gap-4 px-3 py-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors text-gray-600 group">
               <svg className="w-5 h-5 group-hover:text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <span className="text-[14px] font-medium group-hover:text-gray-900">Bantuan</span>
+              <span className="text-[14px] font-medium group-hover:text-gray-900">{t.help}</span>
             </div>
 
             <div className="border-t border-gray-100 my-2"></div>
@@ -473,9 +981,84 @@ const Navbar = () => {
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
               </svg>
-              <span className="text-[14px] font-semibold">Keluar</span>
+              <span className="text-[14px] font-semibold">{t.logout}</span>
             </button>
           </div>
+        </div>,
+        document.body
+      )}
+
+      {/* 🔥 MODAL PILIH BAHASA PERSIS GAMBAR SIAKAD */}
+      {isLangModalOpen && createPortal(
+        <div id="language-modal-portal" className="fixed inset-0 z-[120]">
+          <div
+            onClick={handleCloseLangModal}
+            className={`fixed inset-0 bg-black/50 transition-opacity duration-200 ${
+              isLangModalAnimating ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+
+          <div
+            className={`fixed left-1/2 -translate-x-1/2 top-[110px] w-[calc(100%-32px)] max-w-[390px] bg-white rounded-xl shadow-2xl border border-slate-100 p-6 transition-all duration-200 ease-out ${
+              isLangModalAnimating
+                ? 'opacity-100 scale-100 translate-y-0'
+                : 'opacity-0 scale-95 -translate-y-2'
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-[18px] font-bold text-slate-800 mb-4">{t.modalTitle}</h3>
+
+            <div className="divide-y divide-slate-100">
+              <button
+                type="button"
+                onClick={() => handleSelectLanguage('id')}
+                className={`w-full flex items-center justify-between gap-3.5 py-3 px-2.5 rounded-lg text-left transition-colors cursor-pointer ${
+                  appLang === 'id' ? 'bg-emerald-50/70' : 'hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex items-center gap-3.5">
+                  <FlagIndonesiaCircle />
+                  <div className="flex flex-col">
+                    <span className="text-[14px] font-semibold text-slate-800 leading-tight">
+                      Bahasa Indonesia
+                    </span>
+                    <span className="text-[12.5px] text-slate-500 mt-0.5">Indonesia</span>
+                  </div>
+                </div>
+                {appLang === 'id' && (
+                  <span className="text-[#047857] font-bold text-sm">✓</span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSelectLanguage('en')}
+                className={`w-full flex items-center justify-between gap-3.5 py-3 px-2.5 rounded-lg text-left transition-colors cursor-pointer ${
+                  appLang === 'en' ? 'bg-emerald-50/70' : 'hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex items-center gap-3.5">
+                  <FlagUkCircle />
+                  <div className="flex flex-col">
+                    <span className="text-[14px] font-semibold text-slate-800 leading-tight">
+                      English
+                    </span>
+                    <span className="text-[12.5px] text-slate-500 mt-0.5">United Kingdom</span>
+                  </div>
+                </div>
+                {appLang === 'en' && (
+                  <span className="text-[#047857] font-bold text-sm">✓</span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {langToast && createPortal(
+        <div className="fixed top-5 right-5 z-[9999] px-4 py-2.5 rounded shadow-lg bg-[#047857] text-white text-[13.5px] flex items-center gap-2 animate-fadeIn">
+          <span>{langToast}</span>
         </div>,
         document.body
       )}
@@ -484,6 +1067,7 @@ const Navbar = () => {
       {isRplOpen && createPortal(
         <div 
           id="rpl-dropdown-portal"
+          onMouseLeave={() => setIsLaporanOpen(false)}
           className={`fixed w-[310px] bg-[#047857] text-white rounded-xl shadow-2xl z-[90] overflow-visible origin-top-left transition-all duration-200 ease-out border border-white/20 ${
             isRplAnimating ? 'opacity-100 scale-100 translate-y-0 visible' : 'opacity-0 scale-95 -translate-y-2 invisible'
           }`}
@@ -717,6 +1301,269 @@ const Navbar = () => {
             </Link>
           </div>
         </div>,
+        document.body
+      )}
+
+      {/* 🔥 DROPDOWN SELEKSI (SESUAI STRUKTUR & URUTAN GAMBAR SIAKAD) */}
+      {isSeleksiOpen && createPortal(
+        <div
+          id="seleksi-dropdown-portal"
+          className={`fixed w-[280px] bg-[#047857] text-white rounded-xl shadow-2xl z-[90] overflow-visible origin-top-left transition-all duration-200 ease-out border border-white/20 ${
+            isSeleksiAnimating ? 'opacity-100 scale-100 translate-y-0 visible' : 'opacity-0 scale-95 -translate-y-2 invisible'
+          }`}
+          style={{
+            top: `${seleksiPos.top}px`,
+            left: `${seleksiPos.left}px`,
+          }}
+        >
+          {/* Header Judul Kategori */}
+          <div className="px-6 pt-5 pb-3">
+            <h4 className="text-[11px] font-bold text-white/80 uppercase tracking-wider">
+              SELEKSI
+            </h4>
+          </div>
+
+          <div className="border-t border-white/15 mx-6 mb-1"></div>
+
+          {/* Daftar Menu Items Seleksi */}
+          <div className="py-1 text-[13.5px]">
+            <Link
+              to="/admin/seleksi/nilai"
+              onClick={() => { setIsSeleksiAnimating(false); setIsSeleksiOpen(false); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              Nilai Seleksi
+            </Link>
+
+            <Link
+              to="/admin/seleksi/syarat"
+              onClick={() => { setIsSeleksiAnimating(false); setIsSeleksiOpen(false); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              Syarat Seleksi
+            </Link>
+
+            <div className="border-t border-white/15 mx-6 my-1"></div>
+
+            <Link
+              to="/admin/seleksi/pengisian-nilai"
+              onClick={() => { setIsSeleksiAnimating(false); setIsSeleksiOpen(false); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              Pengisian Nilai
+            </Link>
+
+            <Link
+              to="/admin/seleksi/kelengkapan-syarat"
+              onClick={() => { setIsSeleksiAnimating(false); setIsSeleksiOpen(false); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              Kelengkapan Syarat
+            </Link>
+
+            <Link
+              to="/admin/seleksi/ukt-pendaftar"
+              onClick={() => { setIsSeleksiAnimating(false); setIsSeleksiOpen(false); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              UKT Pendaftar
+            </Link>
+
+            <Link
+              to="/admin/seleksi/kip-kuliah"
+              onClick={() => { setIsSeleksiAnimating(false); setIsSeleksiOpen(false); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              KIP Kuliah
+            </Link>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* 🔥 DROPDOWN KELULUSAN (SESUAI STRUKTUR & URUTAN GAMBAR SIAKAD) */}
+      {isKelulusanOpen && createPortal(
+        <div
+          id="kelulusan-dropdown-portal"
+          className={`fixed w-[280px] bg-[#047857] text-white rounded-xl shadow-2xl z-[90] overflow-visible origin-top-left transition-all duration-200 ease-out border border-white/20 ${
+            isKelulusanAnimating ? 'opacity-100 scale-100 translate-y-0 visible' : 'opacity-0 scale-95 -translate-y-2 invisible'
+          }`}
+          style={{
+            top: `${kelulusanPos.top}px`,
+            left: `${kelulusanPos.left}px`,
+          }}
+        >
+          {/* Header Judul Kategori */}
+          <div className="px-6 pt-5 pb-3">
+            <h4 className="text-[11px] font-bold text-white/80 uppercase tracking-wider">
+              KELULUSAN
+            </h4>
+          </div>
+
+          <div className="border-t border-white/15 mx-6 mb-1"></div>
+
+          {/* Daftar Menu Items Kelulusan */}
+          <div className="py-1 text-[13.5px]">
+            <Link
+              to="/admin/kelulusan/rekomendasi-prodi"
+              onClick={() => { setIsKelulusanAnimating(false); setIsKelulusanOpen(false); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              Rekomendasi Prodi
+            </Link>
+
+            <Link
+              to="/admin/kelulusan/registrasi-ulang"
+              onClick={() => { setIsKelulusanAnimating(false); setIsKelulusanOpen(false); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              Registrasi Ulang
+            </Link>
+
+            <Link
+              to="/admin/kelulusan/generate-mahasiswa"
+              onClick={() => { setIsKelulusanAnimating(false); setIsKelulusanOpen(false); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              Generate Mahasiswa
+            </Link>
+
+            <Link
+              to="/admin/kelulusan/pembatalan-nim"
+              onClick={() => { setIsKelulusanAnimating(false); setIsKelulusanOpen(false); }}
+              className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+            >
+              Pembatalan NIM
+            </Link>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* 🔥 DROPDOWN REFERENSI (KONSISTEN DENGAN FLYOUT RPL: SUBMENU PUTIH HANYA TAMPIL SAAT DI-HOVER & HILANG SAAT KURSOR PINDAH) */}
+      {isReferensiOpen && createPortal(
+        (() => {
+          const activeGroupObj = REFERENSI_MENU_GROUPS.find(
+            (g) => g.key === activeReferensiGroup
+          );
+          return (
+            <div
+              id="referensi-dropdown-portal"
+              onMouseLeave={() => setActiveReferensiGroup(null)}
+              className={`fixed w-[265px] bg-[#047857] text-white rounded-xl shadow-2xl z-[90] overflow-visible origin-top-left transition-all duration-200 ease-out border border-white/20 ${
+                isReferensiAnimating
+                  ? 'opacity-100 scale-100 translate-y-0 visible'
+                  : 'opacity-0 scale-95 -translate-y-2 invisible'
+              }`}
+              style={{
+                top: `${referensiPos.top}px`,
+                left: `${referensiPos.left}px`,
+              }}
+            >
+              {/* Header Judul Kategori */}
+              <div
+                className="px-6 pt-5 pb-3"
+                onMouseEnter={() => setActiveReferensiGroup(null)}
+              >
+                <h4 className="text-[11px] font-bold text-white/80 uppercase tracking-wider">
+                  REFERENSI
+                </h4>
+              </div>
+
+              <div className="border-t border-white/15 mx-6 mb-1"></div>
+
+              {/* Daftar Menu Items Referensi */}
+              <div className="py-1 text-[13.5px]">
+                {REFERENSI_MENU_GROUPS.map((group) => {
+                  const isSelected = activeReferensiGroup === group.key;
+                  return (
+                    <button
+                      key={group.key}
+                      type="button"
+                      onMouseEnter={() => setActiveReferensiGroup(group.key)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setActiveReferensiGroup((prev) =>
+                          prev === group.key ? null : group.key
+                        );
+                      }}
+                      className={`w-full flex items-center justify-between px-6 py-2.5 text-left transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-white/15 text-white font-medium'
+                          : 'text-white/95 hover:text-white hover:bg-white/10 font-normal'
+                      }`}
+                    >
+                      <span>{group.label}</span>
+                      <svg
+                        className={`w-4 h-4 text-white/80 shrink-0 transition-transform ${
+                          isSelected ? 'translate-x-0.5' : ''
+                        }`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                      </svg>
+                    </button>
+                  );
+                })}
+
+                <Link
+                  to="/admin/referensi/jenis-dokumen-rpl"
+                  onMouseEnter={() => setActiveReferensiGroup(null)}
+                  onClick={() => {
+                    setIsReferensiAnimating(false);
+                    setIsReferensiOpen(false);
+                    setActiveReferensiGroup(null);
+                  }}
+                  className="flex items-center px-6 py-2.5 text-white/95 hover:text-white hover:bg-white/10 font-normal transition-colors"
+                >
+                  Jenis Dokumen RPL
+                </Link>
+              </div>
+
+              {/* SUBMENU FLYOUT KANAN PUTIH (MUNCUL SAAT HOVER & HILANG SAAT KURSOR PINDAH) */}
+              <div
+                className={`absolute left-[calc(100%-1px)] top-0 w-[265px] min-h-full bg-white text-gray-800 rounded-xl shadow-2xl border border-gray-100 origin-top-left transition-all duration-200 ease-out z-[95] overflow-hidden before:absolute before:-left-3 before:top-0 before:w-3 before:h-full before:content-[''] ${
+                  activeGroupObj
+                    ? 'opacity-100 scale-100 translate-x-0 visible pointer-events-auto'
+                    : 'opacity-0 scale-95 -translate-x-1 invisible pointer-events-none'
+                }`}
+                onMouseLeave={() => setActiveReferensiGroup(null)}
+              >
+                {activeGroupObj && (
+                  <>
+                    <div className="px-6 pt-5 pb-3">
+                      <h5 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                        {activeGroupObj.heading}
+                      </h5>
+                    </div>
+
+                    <div className="border-t border-gray-100 mx-6 mb-1"></div>
+
+                    <div className="py-1 text-[13px]">
+                      {activeGroupObj.items.map((item) => (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          onClick={() => {
+                            setIsReferensiAnimating(false);
+                            setIsReferensiOpen(false);
+                            setActiveReferensiGroup(null);
+                          }}
+                          className="block px-6 py-3 text-gray-700 hover:text-[#047857] hover:bg-gray-50/80 font-normal transition-colors border-b border-gray-100/80 last:border-b-0"
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })(),
         document.body
       )}
     </div>

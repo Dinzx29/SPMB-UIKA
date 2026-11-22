@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 const ModalDetail = ({ isOpen, onClose, prodi }) => {
-  if (!isOpen || !prodi) return null;
-
   const [activeTab, setActiveTab] = useState('mk');
+
+  if (!isOpen || !prodi) return null;
 
   // Dummy list mata kuliah konversi untuk prodi ini
   const dummyMataKuliah = [
@@ -85,12 +85,12 @@ const ModalDetail = ({ isOpen, onClose, prodi }) => {
           {activeTab === 'mk' ? (
             <table className="w-full text-left text-[12.5px] border-collapse">
               <thead>
-                <tr className="bg-gray-100 text-gray-700 font-semibold border-b border-gray-200">
-                  <th className="py-2 px-3">Kode</th>
-                  <th className="py-2 px-3">Nama Mata Kuliah</th>
-                  <th className="py-2 px-3 text-center">SKS</th>
-                  <th className="py-2 px-3 text-center">Sifat</th>
-                  <th className="py-2 px-3">CPMK Terkait</th>
+                <tr className="bg-[#004b87] text-white font-semibold">
+                  <th className="py-2.5 px-3 border-r border-white">Kode</th>
+                  <th className="py-2.5 px-3 border-r border-white">Nama Mata Kuliah</th>
+                  <th className="py-2.5 px-3 text-center border-r border-white">SKS</th>
+                  <th className="py-2.5 px-3 text-center border-r border-white">Sifat</th>
+                  <th className="py-2.5 px-3">CPMK Terkait</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">

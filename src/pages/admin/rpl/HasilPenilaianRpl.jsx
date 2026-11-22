@@ -1,7 +1,12 @@
-import React, { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { jsPDF } from 'jspdf';
 import { HASIL_PENILAIAN_RPL_DATA } from '../../../data/rplData';
 import logoUika from '../../../assets/img/logo.jpg';
+import {
+  useGelombangOptions,
+  useJalurOptions,
+  useSistemKuliahOptions,
+} from '../../../hooks/useReferensi';
 
 const HasilPenilaianRpl = () => {
   // STATE PARAMETER LAPORAN FORM (SESUAI SIAKAD UIKA)
@@ -36,27 +41,11 @@ const HasilPenilaianRpl = () => {
     'RPL Transfer SKS (Tipe B)',
   ];
 
-  const jalurOptions = [
-    '-- Pilih Jalur Pendaftar --',
-    'RPL PEROLEHAN SKS',
-    'RPL TRANSFER SKS',
-    'Jalur Reguler (Ujian Mandiri)',
-    'Jalur Prestasi',
-  ];
+  const jalurOptions = useJalurOptions('-- Pilih Jalur Pendaftar --');
 
-  const gelombangOptions = [
-    '-- Pilih Gelombang --',
-    'Gelombang 1',
-    'Gelombang 2',
-    'Gelombang 3',
-  ];
+  const gelombangOptions = useGelombangOptions('-- Pilih Gelombang --');
 
-  const sistemKuliahOptions = [
-    '-- Pilih Sistem Kuliah --',
-    'Reguler',
-    'Karyawan',
-    'Karyawan RPL YAPE',
-  ];
+  const sistemKuliahOptions = useSistemKuliahOptions('-- Pilih Sistem Kuliah --');
 
   const prodiOptions = [
     '-- Pilih Prodi Lulus --',

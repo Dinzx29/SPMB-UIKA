@@ -2,6 +2,11 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import { basePendaftarList } from '../../data/pendaftarData';
+import {
+  useGelombangOptions,
+  useJalurOptions,
+  useSistemKuliahOptions,
+} from '../../hooks/useReferensi';
 
 const FACULTY_PRODI_MATCH = {
   '-- Fakultas Keguruan Dan Ilmu Pendidikan': ['Pendidikan Vokasional', 'Pendidikan Matematika', 'Teknologi Pendidikan', 'Pendidikan Masyarakat', 'Pendidikan Profesi Guru', 'Pendidikan Bahasa Inggris'],
@@ -230,19 +235,9 @@ const Pendaftar = () => {
   };
 
   const periodeOptions = generatePeriodeOptions();
-  const gelombangOptions = ['-- Semua Gelombang --', 'Gelombang 1', 'Gelombang 2', 'Gelombang 3'];
-  const jalurOptions = [
-    '-- Semua Jalur Pendaftaran --',
-    'SELEKSI MANDIRI',
-    'BEASISWA KIP',
-    'Jalur Prestasi',
-    'PPG (Guru Tertentu)',
-    'RPL PEROLEHAN SKS',
-    'RPL Transfer SKS',
-    'PASCASARJANA (S2)',
-    'PASCASARJANA (S3)',
-  ];
-  const sistemKuliahOptions = ['-- Semua Sistem Kuliah --', 'Reguler', 'Karyawan'];
+  const gelombangOptions = useGelombangOptions('-- Semua Gelombang --');
+  const jalurOptions = useJalurOptions('-- Semua Jalur Pendaftaran --');
+  const sistemKuliahOptions = useSistemKuliahOptions('-- Semua Sistem Kuliah --');
   const pilihanOptions = ['-- Semua Pilihan --', 'Pilihan 1', 'Pilihan 2', 'Pilihan 3'];
 
   const prodiOptions = [
@@ -342,30 +337,24 @@ const Pendaftar = () => {
     return true;
   }), [periode, gelombang, sistemKuliah, jalur, prodi, pilihan]);
 
-  // DUMMY DATA REAL-TIME UNTUK MODAL REVIEW SESUAI FILTER AKTIF
-  const reviewData = useMemo(() => {
-    const countBy = (statusName) =>
-      filteredWithoutStatus.filter((item) => (item.filterStatuses || item.status || []).includes(statusName)).length;
-    const periodeLabel = periode === '-- Semua Periode --' ? 'Semua Periode' : `Periode ${periode}`;
-
-    return [
-      { no: 1, status: 'Akun Aktif (Pendaftar)', jumlah: countBy('Akun Aktif (Pendaftar)'), ket: `Akun aktif pada ${periodeLabel}` },
-      { no: 2, status: 'Akun Belum Aktif (Peminat)', jumlah: countBy('Akun Belum Aktif (Peminat)'), ket: `Akun peminat pada ${periodeLabel}` },
-      { no: 3, status: 'Sudah Finalisasi', jumlah: countBy('Sudah Finalisasi'), ket: 'Telah mengunci biodata & berkas' },
-      { no: 4, status: 'Belum Finalisasi', jumlah: countBy('Belum Finalisasi'), ket: 'Belum menyelesaikan finalisasi data' },
-      { no: 5, status: 'Lulus', jumlah: countBy('Lulus'), ket: 'Dinyatakan lulus seleksi masuk' },
-      { no: 6, status: 'Tidak Lulus', jumlah: countBy('Tidak Lulus'), ket: '-' },
-      { no: 7, status: 'Direkomendasikan', jumlah: countBy('Direkomendasikan'), ket: '-' },
-      { no: 8, status: 'Belum Daftar Ulang', jumlah: countBy('Belum Daftar Ulang'), ket: 'Lulus namun belum daftar ulang' },
-      { no: 9, status: 'Belum Diterima Prodi', jumlah: countBy('Belum Diterima Prodi'), ket: 'Menunggu hasil seleksi / penetapan prodi' },
-      { no: 10, status: 'Cadangan', jumlah: countBy('Cadangan'), ket: '-' },
-      { no: 11, status: 'Sudah Daftar Ulang', jumlah: countBy('Sudah Daftar Ulang'), ket: 'Sudah melunasi biaya daftar ulang' },
-      { no: 12, status: 'Sudah Memiliki NIM', jumlah: countBy('Sudah Memiliki NIM'), ket: 'NIM mahasiswa sudah terbit' },
-      { no: 13, status: 'Belum Memiliki NIM', jumlah: countBy('Belum Memiliki NIM'), ket: 'Menunggu proses generate NIM' },
-      { no: 14, status: 'NIM Tidak Sama dengan PMB', jumlah: countBy('NIM Tidak Sama Dengan PMB'), ket: '-' },
-      { no: 15, status: 'Belum Memiliki Prodi', jumlah: countBy('Belum Memiliki Prodi'), ket: '-' },
-    ];
-  }, [filteredWithoutStatus, periode]);
+  // DATA MODAL REVIEW DATA PENDAFTARAN (KONSISTEN DENGAN SIAKAD: JUMLAH 0 & KETERANGAN KOSONG)
+  const reviewData = [
+    { no: 1, status: 'Akun Aktif (Pendaftar)', jumlah: 0, ket: '' },
+    { no: 2, status: 'Akun Belum Aktif (Peminat)', jumlah: 0, ket: '' },
+    { no: 3, status: 'Sudah Finalisasi', jumlah: 0, ket: '' },
+    { no: 4, status: 'Belum Finalisasi', jumlah: 0, ket: '' },
+    { no: 5, status: 'Lulus', jumlah: 0, ket: '' },
+    { no: 6, status: 'Tidak Lulus', jumlah: 0, ket: '' },
+    { no: 7, status: 'Rekomendasi', jumlah: 0, ket: '' },
+    { no: 8, status: 'Belum Daftar Ulang', jumlah: 0, ket: '' },
+    { no: 9, status: 'Belum Diterima Prodi', jumlah: 0, ket: '' },
+    { no: 10, status: 'Cadangan', jumlah: 0, ket: '' },
+    { no: 11, status: 'Daftar Ulang', jumlah: 0, ket: '' },
+    { no: 12, status: 'Sudah Memiliki NIM', jumlah: 0, ket: '' },
+    { no: 13, status: 'Belum Memiliki NIM', jumlah: 0, ket: '' },
+    { no: 14, status: 'NIM Tidak Sama dengan PMB', jumlah: 0, ket: '' },
+    { no: 15, status: 'Tidak Memiliki Prodi', jumlah: 0, ket: '' },
+  ];
 
   // Helper Penentu Warna Badge Status yang Formal dan Kontras
   const getStatusBadgeStyle = (st) => {
@@ -763,26 +752,26 @@ const Pendaftar = () => {
           <div className="overflow-x-auto border border-slate-200 rounded-md shadow-2xs">
             <table className="w-full text-left text-[13px] text-slate-700 border-collapse min-w-[1000px]">
               <thead>
-                <tr className="bg-[#0f3b66] text-white">
-                  <th className="px-3 py-3.5 font-semibold border-r border-[#1a4e80] w-[4%] text-center">
+                <tr className="bg-[#004b87] text-white">
+                  <th className="px-3 py-3.5 font-semibold border-r border-white w-[4%] text-center">
                     <input type="checkbox" className="w-4 h-4 cursor-pointer accent-blue-600 rounded" />
                   </th>
-                  <th className="px-3 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-[#1a4e80] w-[9%] text-center">
+                  <th className="px-3 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-white w-[9%] text-center">
                     Foto<br />Pendaftar
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-[#1a4e80] w-[18%] text-left">
+                  <th className="px-4 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-white w-[18%] text-left">
                     Nama & Kode Pendaftar
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-[#1a4e80] w-[18%] text-left">
+                  <th className="px-4 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-white w-[18%] text-left">
                     Jalur Pendaftaran
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-[#1a4e80] w-[18%] text-left">
+                  <th className="px-4 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-white w-[18%] text-left">
                     Program Studi
                   </th>
-                  <th className="px-3 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-[#1a4e80] w-[13%] text-center">
+                  <th className="px-3 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-white w-[13%] text-center">
                     Status<br />Pendaftar
                   </th>
-                  <th className="px-4 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-[#1a4e80] w-[14%] text-left">
+                  <th className="px-4 py-3.5 font-semibold text-xs tracking-wider uppercase border-r border-white w-[14%] text-left">
                     Kontak
                   </th>
                   <th className="px-3 py-3.5 font-semibold text-xs tracking-wider uppercase text-center w-[8%]">
@@ -1069,9 +1058,9 @@ const Pendaftar = () => {
               <table className="w-full text-left text-[13.5px] text-slate-700 border-collapse">
                 <thead className="bg-[#0f3b66] text-white sticky top-0 z-10">
                   <tr>
-                    <th className="px-4 py-3.5 font-semibold text-xs uppercase tracking-wider border-r border-[#1a4e80] w-[10%] text-center">No</th>
-                    <th className="px-6 py-3.5 font-semibold text-xs uppercase tracking-wider border-r border-[#1a4e80] w-[40%]">Status Pendaftar</th>
-                    <th className="px-4 py-3.5 font-semibold text-xs uppercase tracking-wider border-r border-[#1a4e80] w-[20%] text-center">Jumlah Pendaftar</th>
+                    <th className="px-4 py-3.5 font-semibold text-xs uppercase tracking-wider border-r border-white w-[10%] text-center">No</th>
+                    <th className="px-6 py-3.5 font-semibold text-xs uppercase tracking-wider border-r border-white w-[40%]">Status Pendaftar</th>
+                    <th className="px-4 py-3.5 font-semibold text-xs uppercase tracking-wider border-r border-white w-[20%] text-center">Jumlah Pendaftar</th>
                     <th className="px-6 py-3.5 font-semibold text-xs uppercase tracking-wider w-[30%] text-center">Keterangan</th>
                   </tr>
                 </thead>
@@ -1084,8 +1073,8 @@ const Pendaftar = () => {
                     >
                       <td className="px-4 py-2.5 text-center text-slate-500 border-r border-slate-200 font-mono text-xs">{row.no}</td>
                       <td className="px-6 py-2.5 font-semibold text-slate-800 border-r border-slate-200">{row.status}</td>
-                      <td className="px-4 py-2.5 text-center font-bold text-[#0f3b66] border-r border-slate-200">{row.jumlah || '-'}</td>
-                      <td className="px-6 py-2.5 text-slate-500 text-xs">{row.ket || '-'}</td>
+                      <td className="px-6 py-2.5 text-right font-bold text-slate-900 border-r border-slate-200 tabular-nums">{row.jumlah}</td>
+                      <td className="px-6 py-2.5 text-slate-500 text-xs">{row.ket}</td>
                     </tr>
                   ))}
                 </tbody>

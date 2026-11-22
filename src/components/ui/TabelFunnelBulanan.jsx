@@ -254,7 +254,7 @@ const TabelFunnelBulanan = ({ periode = '2027 Genap' }) => {
         {isEmptyPeriode ? (
           <table className="w-full border-collapse text-[13px] text-gray-800">
             <thead>
-              <tr className="bg-[#004b87] text-white text-center font-bold divide-x divide-white/20">
+              <tr className="bg-[#004b87] text-white text-center font-bold divide-x divide-white">
                 <th className="py-3 px-4 text-center font-bold tracking-wide">
                   Unit Kerja / Program Studi
                 </th>
@@ -270,13 +270,15 @@ const TabelFunnelBulanan = ({ periode = '2027 Genap' }) => {
                   <React.Fragment key={univ.id}>
                     <tr className="bg-white hover:bg-gray-50/80 transition-colors font-bold text-gray-900 border-b border-gray-200">
                       <td
-                        className="py-2.5 px-4 flex items-center gap-1.5 cursor-pointer select-none"
+                        className="py-2.5 px-4 cursor-pointer select-none"
                         onClick={() => toggleExpand(univ.id)}
                       >
-                        <span className="text-[10px] text-gray-600">
-                          {isUnivOpen ? '▼' : '▶'}
-                        </span>
-                        <span>{univ.title}</span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[10px] text-gray-600">
+                            {isUnivOpen ? '▼' : '▶'}
+                          </span>
+                          <span>{univ.title}</span>
+                        </div>
                       </td>
                       <td className="py-2.5 px-4 text-right border-l border-gray-200 text-gray-900 font-bold tabular-nums">
                         0
@@ -290,13 +292,15 @@ const TabelFunnelBulanan = ({ periode = '2027 Genap' }) => {
                           <React.Fragment key={fakultas.id}>
                             <tr className="bg-white hover:bg-gray-50/80 transition-colors font-bold text-gray-900 border-b border-gray-200">
                               <td
-                                className="py-2.5 px-4 pl-8 flex items-center gap-1.5 cursor-pointer select-none"
+                                className="py-2.5 px-4 pl-8 cursor-pointer select-none"
                                 onClick={() => toggleExpand(fakultas.id)}
                               >
-                                <span className="text-[10px] text-gray-600">
-                                  {isFakultasOpen ? '▼' : '▶'}
-                                </span>
-                                <span>{fakultas.title}</span>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-[10px] text-gray-600">
+                                    {isFakultasOpen ? '▼' : '▶'}
+                                  </span>
+                                  <span>{fakultas.title}</span>
+                                </div>
                               </td>
                               <td className="py-2.5 px-4 text-right border-l border-gray-200 text-gray-900 font-bold tabular-nums">
                                 0
@@ -330,7 +334,7 @@ const TabelFunnelBulanan = ({ periode = '2027 Genap' }) => {
 
           {/* HEADER 2 TINGKAT */}
           <thead>
-            <tr className="bg-[#004b87] text-white text-center font-bold divide-x divide-white/20 border-b border-white/20">
+            <tr className="bg-[#004b87] text-white text-center font-bold divide-x divide-white border-b border-white">
               <th rowSpan="2" className="py-3 px-4 text-center font-bold tracking-wide w-[360px] align-middle">
                 Unit Kerja / Program Studi
               </th>
@@ -348,7 +352,7 @@ const TabelFunnelBulanan = ({ periode = '2027 Genap' }) => {
               </th>
             </tr>
 
-            <tr className="bg-[#004b87] text-white text-center text-[12px] font-semibold divide-x divide-white/20">
+            <tr className="bg-[#004b87] text-white text-center text-[12px] font-semibold divide-x divide-white">
               <th className="py-2 px-2 w-[48px]">Jul</th>
               <th className="py-2 px-2 w-[48px]">Des</th>
               <th className="py-2 px-2 w-[48px]">Jan</th>
@@ -372,11 +376,13 @@ const TabelFunnelBulanan = ({ periode = '2027 Genap' }) => {
               return (
                 <React.Fragment key={univ.id}>
                   <tr className="bg-white hover:bg-gray-50/80 transition-colors font-bold text-gray-900 border-b border-gray-200">
-                    <td className="py-2.5 px-4 flex items-center gap-1.5 cursor-pointer select-none" onClick={() => toggleExpand(univ.id)}>
-                      <span className="text-[10px] text-gray-600 transition-transform">
-                        {isUnivOpen ? '▼' : '▶'}
-                      </span>
-                      <span>{univ.title}</span>
+                    <td className="py-2.5 px-4 cursor-pointer select-none" onClick={() => toggleExpand(univ.id)}>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] text-gray-600 transition-transform">
+                          {isUnivOpen ? '▼' : '▶'}
+                        </span>
+                        <span>{univ.title}</span>
+                      </div>
                     </td>
                     {univ.months.map((val, idx) => (
                       <td key={idx} className="py-2.5 px-2 text-center border-l border-gray-200 text-gray-900 font-bold">
@@ -395,13 +401,15 @@ const TabelFunnelBulanan = ({ periode = '2027 Genap' }) => {
                       <React.Fragment key={fakultas.id}>
                         <tr className="bg-white hover:bg-gray-50/80 transition-colors font-bold text-gray-900 border-b border-gray-200">
                           <td
-                            className="py-2.5 px-4 pl-8 flex items-center gap-1.5 cursor-pointer select-none"
+                            className="py-2.5 px-4 pl-8 cursor-pointer select-none"
                             onClick={() => toggleExpand(fakultas.id)}
                           >
-                            <span className="text-[10px] text-gray-600">
-                              {isFakultasOpen ? '▼' : '▶'}
-                            </span>
-                            <span>{fakultas.title}</span>
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-[10px] text-gray-600">
+                                {isFakultasOpen ? '▼' : '▶'}
+                              </span>
+                              <span>{fakultas.title}</span>
+                            </div>
                           </td>
                           {fakultas.months.map((val, idx) => (
                             <td key={idx} className="py-2.5 px-2 text-center border-l border-gray-200 text-gray-900 font-bold">

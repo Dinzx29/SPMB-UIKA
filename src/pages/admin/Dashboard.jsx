@@ -3,6 +3,12 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 import SearchableSelect from '../../components/ui/SearchableSelect';
+import {
+  useGelombangOptions,
+  useJalurOptions,
+  useSistemKuliahOptions,
+  useJenisPendaftaranOptions,
+} from '../../hooks/useReferensi';
 import StatCard from '../../components/ui/StatCard';
 import PendaftarChart from '../../components/ui/PendaftarChart';
 import TabelInfoGrafik from '../../components/ui/TabelInfoGrafik';
@@ -18,7 +24,7 @@ import TabelKuesioner from '../../components/ui/TabelKuesioner';
 import TabelOrangTua from '../../components/ui/TabelOrangTua';
 
 const Dashboard = () => {
-  const { user } = useAuth();
+  useAuth();
   const navigate = useNavigate();
 
   const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
@@ -125,41 +131,10 @@ const Dashboard = () => {
   };
 
   const periodeOptions = generatePeriodeOptions();
-  const gelombangOptions = [
-    '-- Semua --',
-    'Gelombang 1',
-    'Gelombang 2',
-    'Gelombang 3',
-    'KIP A',
-    'KIP B',
-    'KIP C',
-  ];
-  const jalurOptions = [
-    '-- Semua --',
-    'SELEKSI MANDIRI',
-    'PPG (Guru Tertentu)',
-    'BEASISWA KIP',
-    'Jalur Afirmasi 1',
-    'Jalur Prestasi',
-    'Jalur Tahfidz',
-    'Jalur Kerjasama',
-    'Beasiswa UIKA',
-    'Jalur RPL',
-    'Beasiswa BAZNAS',
-  ];
-  const jenisPendaftaranOptions = [
-    '-- Semua --',
-    'Peserta Didik Baru',
-    'PPG PGP/PLPG',
-    'RPL Perolehan SKS',
-    'RPL Transfer SKS',
-  ];
-  const sistemKuliahOptions = [
-    '-- Semua --',
-    'Reguler',
-    'Karyawan',
-    'Karyawan RPL YAPE',
-  ];
+  const gelombangOptions = useGelombangOptions('-- Semua --');
+  const jalurOptions = useJalurOptions('-- Semua --');
+  const jenisPendaftaranOptions = useJenisPendaftaranOptions('-- Semua --');
+  const sistemKuliahOptions = useSistemKuliahOptions('-- Semua --');
   const jenjangOptions = [
     '-- Semua --',
     'S1 - Sarjana',

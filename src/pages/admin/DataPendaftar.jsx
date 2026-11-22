@@ -16,6 +16,7 @@ const EMPTY_FORM_DATA = {
   tanggalAktivasi: '',
   aktif: false,
   finalisasiData: false,
+  daftarOnline: true,
   generateTagihan: false,
   kipKuliah: false,
   umumkanKelulusan: false,
@@ -71,10 +72,92 @@ const DetailInfoRow = ({ label, value, isBool = false, boolValue = false }) => (
   </div>
 );
 
+const PendaftarSummaryBanner = ({ formData, detailSnapshot }) => (
+  <div className="bg-[#edf5fc] border border-[#dceaf8] rounded-sm px-5 py-3.5 mb-5 text-[13px] grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2">
+    <div className="space-y-1.5">
+      <div className="flex items-start gap-4">
+        <span className="w-32 shrink-0 text-[#337ab7] font-medium">Kode</span>
+        <span className="flex-1 text-gray-800">{formData.kodePendaftar || '-'}</span>
+      </div>
+      <div className="flex items-start gap-4">
+        <span className="w-32 shrink-0 text-[#337ab7] font-medium">Periode</span>
+        <span className="flex-1 text-gray-800">{detailSnapshot?.periodeShort || formData.periode || '-'}</span>
+      </div>
+      <div className="flex items-start gap-4">
+        <span className="w-32 shrink-0 text-[#337ab7] font-medium">Jalur Pendaftaran</span>
+        <span className="flex-1 text-gray-800">{detailSnapshot?.jalurPendaftaran || '-'}</span>
+      </div>
+    </div>
+
+    <div className="space-y-1.5">
+      <div className="flex items-start gap-4">
+        <span className="w-32 shrink-0 text-[#337ab7] font-medium">Nama</span>
+        <span className="flex-1 text-gray-800 font-medium">{formData.nama || '-'}</span>
+      </div>
+      <div className="flex items-start gap-4">
+        <span className="w-32 shrink-0 text-[#337ab7] font-medium">Gelombang</span>
+        <span className="flex-1 text-gray-800">{detailSnapshot?.gelombang || '-'}</span>
+      </div>
+      <div className="flex items-start gap-4">
+        <span className="w-32 shrink-0 text-[#337ab7] font-medium">Sistem Kuliah</span>
+        <span className="flex-1 text-gray-800">{detailSnapshot?.sistemKuliah || '-'}</span>
+      </div>
+    </div>
+  </div>
+);
+
+const FragmentRows = ({ semester, courses }) => (
+  <>
+    <tr className="bg-white border-b border-gray-200">
+      <td colSpan={8} className="py-2.5 px-4 font-bold text-gray-800">
+        {semester}
+      </td>
+    </tr>
+    {courses.map((mk) => (
+      <tr key={mk.kode} className="hover:bg-gray-50/70">
+        <td className="py-3 px-4 text-gray-800">
+          {mk.kode} - {mk.nama} - {mk.sks} SKS
+        </td>
+        <td className="py-3 px-3 text-center">
+          <span className="inline-block bg-[#dbeafe] text-[#1d4ed8] text-[11px] font-semibold px-2.5 py-0.5 rounded-sm">
+            {mk.jenis}
+          </span>
+        </td>
+        <td className="py-3 px-3 text-center">
+          <span
+            className={`w-4 h-4 rounded-full border-2 inline-flex items-center justify-center align-middle ${
+              mk.diajukan ? 'border-[#004b87] bg-[#004b87]' : 'border-gray-300 bg-white'
+            }`}
+            title={mk.diajukan ? 'Diajukan Pendaftar' : 'Belum Diajukan'}
+          >
+            {mk.diajukan && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+          </span>
+        </td>
+        <td className="py-3 px-3 text-center">
+          <span
+            className={`w-4 h-4 rounded-full border-2 inline-flex items-center justify-center align-middle ${
+              mk.diakui ? 'border-emerald-600 bg-emerald-600' : 'border-gray-300 bg-white'
+            }`}
+            title={mk.diakui ? 'Diakui Asesor' : 'Belum Diakui'}
+          >
+            {mk.diakui && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+          </span>
+        </td>
+        <td className="py-3 px-3 text-center text-gray-700">{mk.nilai || '-'}</td>
+        <td className="py-3 px-3 text-center text-sky-700 text-[12px]">{mk.buktiPortofolio || ''}</td>
+        <td className="py-3 px-3 text-center text-gray-700">{mk.status || '-'}</td>
+        <td className="py-3 px-3 text-center text-gray-700">-</td>
+      </tr>
+    ))}
+  </>
+);
+
 const DataPendaftar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const routePendaftar = location.pathname.includes('tambah') ? null : location.state?.pendaftar || null;
+  const backTarget = location.state?.from || '/admin/pendaftar';
+  const isFromRpl = backTarget.includes('/admin/rpl');
   const initialDetail = routePendaftar ? buildPendaftarDetail(routePendaftar) : null;
 
   const [selectedItem, setSelectedItem] = useState(routePendaftar);
@@ -85,6 +168,7 @@ const DataPendaftar = () => {
 
   // Active Sidebar Menu Tab
   const [activeSidebarTab, setActiveSidebarTab] = useState('Data Pendaftar');
+  const [financeSubTab, setFinanceSubTab] = useState('Tagihan & VA');
 
   // Active Bottom Sub-Tab
   const [activeBottomTab, setActiveBottomTab] = useState(initialDetail ? 'Pelengkap' : 'Pekerjaan');
@@ -298,15 +382,31 @@ const DataPendaftar = () => {
 
   const isDetailReadOnly = Boolean(selectedItem && !isEditing);
   const activeProdiChoices = detailSnapshot?.prodiChoices || [];
+  const isRplPendaftar =
+    Boolean(selectedItem?.tipeRpl) ||
+    (detailSnapshot?.periodeFull || '').toUpperCase().includes('RPL') ||
+    formData.jenisProgram === 'RPL' ||
+    formData.jenisProgram === 'Rekognisi Pembelajaran Lampau';
 
-  const sidebarMenuItems = [
-    'Data Pendaftar',
-    'Pilihan Prodi',
-    'Keluarga',
-    'Pendidikan',
-    'Riwayat Keuangan',
-    'Seleksi Pendaftaran'
-  ];
+  const sidebarMenuItems = isRplPendaftar
+    ? [
+        'Data Pendaftar',
+        'Pilihan Prodi',
+        'Repository Pendaftar',
+        'Pilihan Mata Kuliah',
+        'Keluarga',
+        'Pendidikan',
+        'Riwayat Keuangan',
+        'Seleksi Pendaftaran',
+      ]
+    : [
+        'Data Pendaftar',
+        'Pilihan Prodi',
+        'Keluarga',
+        'Pendidikan',
+        'Riwayat Keuangan',
+        'Seleksi Pendaftaran',
+      ];
 
   const bottomTabs = ['Pelengkap', 'Domisili', 'Pesantren', 'Pekerjaan'];
 
@@ -404,7 +504,7 @@ const DataPendaftar = () => {
         <div>
           <div className="flex items-center gap-1.5 text-[13px] text-gray-500 mb-2 font-medium">
             <button
-              onClick={() => navigate('/admin/pendaftar')}
+              onClick={() => navigate(backTarget)}
               className="hover:text-gray-900 cursor-pointer flex items-center"
             >
               <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -413,18 +513,58 @@ const DataPendaftar = () => {
             </button>
             <span className="text-gray-400">›</span>
             <button
-              onClick={() => navigate('/admin/pendaftar')}
+              onClick={() => navigate(backTarget)}
               className="text-gray-500 hover:text-[#004b87] cursor-pointer"
             >
-              Pendaftar
+              {isFromRpl ? 'Seleksi RPL' : 'Pendaftar'}
             </button>
             <span className="text-gray-400">›</span>
-            <span className="text-gray-600">Detail Pendaftar</span>
+            <span className="text-gray-600">
+              {activeSidebarTab === 'Pilihan Prodi'
+                ? 'Prodi Pendaftar'
+                : activeSidebarTab === 'Pendidikan'
+                  ? 'Riwayat Pendidikan Pendaftar'
+                  : activeSidebarTab === 'Keluarga'
+                    ? 'Daftar Keluarga Pendaftar'
+                    : activeSidebarTab === 'Riwayat Keuangan'
+                      ? 'Riwayat Keuangan'
+                      : activeSidebarTab === 'Seleksi Pendaftaran'
+                        ? 'Daftar Seleksi Pendaftar'
+                        : activeSidebarTab === 'Pilihan Mata Kuliah'
+                          ? 'Pilihan Mata Kuliah'
+                          : activeSidebarTab === 'Repository Pendaftar'
+                            ? 'Repository Pendaftar'
+                            : 'Detail Pendaftar'}
+            </span>
           </div>
 
           <div className="flex items-baseline gap-3">
-            <h2 className="text-[26px] font-bold text-gray-900 tracking-tight">Pendaftaran</h2>
-            <span className="text-[16px] text-gray-400 font-light">Detail Pendaftar</span>
+            <h2 className="text-[26px] font-bold text-gray-900 tracking-tight">
+              {activeSidebarTab === 'Pendidikan'
+                ? 'Pendidikan Pendaftar'
+                : activeSidebarTab === 'Keluarga'
+                  ? 'Keluarga Pendaftar'
+                  : activeSidebarTab === 'Riwayat Keuangan'
+                    ? 'Keuangan'
+                    : 'Pendaftaran'}
+            </h2>
+            <span className="text-[16px] text-gray-400 font-light">
+              {activeSidebarTab === 'Pilihan Prodi'
+                ? 'Prodi Pendaftar'
+                : activeSidebarTab === 'Pendidikan'
+                  ? 'Riwayat Pendidikan Pendaftar'
+                  : activeSidebarTab === 'Keluarga'
+                    ? 'Daftar Keluarga Pendaftar'
+                    : activeSidebarTab === 'Riwayat Keuangan'
+                      ? 'Riwayat Keuangan'
+                      : activeSidebarTab === 'Seleksi Pendaftaran'
+                        ? 'Daftar Seleksi Pendaftar'
+                        : activeSidebarTab === 'Pilihan Mata Kuliah'
+                          ? 'Pilihan Mata Kuliah RPL'
+                          : activeSidebarTab === 'Repository Pendaftar'
+                            ? 'Repository Berkas Pendaftar'
+                            : 'Detail Pendaftar'}
+            </span>
           </div>
         </div>
 
@@ -453,7 +593,7 @@ const DataPendaftar = () => {
           <form onSubmit={handleQuickSearch} className="flex items-center h-[34px] rounded-sm overflow-hidden shadow-2xs">
             <button
               type="button"
-              onClick={() => navigate('/admin/pendaftar')}
+              onClick={() => navigate(backTarget)}
               title="Kembali ke Daftar"
               className="bg-[#f39c12] hover:bg-[#e08e0b] text-white px-2.5 h-full flex items-center justify-center transition-colors cursor-pointer"
             >
@@ -482,15 +622,52 @@ const DataPendaftar = () => {
           <div className="flex flex-wrap items-center gap-2 relative">
             <button
               type="button"
-              onClick={() => navigate('/admin/pendaftar')}
-              className="flex items-center gap-1.5 bg-[#00c0ef] hover:bg-[#00acd6] text-white px-3.5 h-[34px] rounded-sm text-[13px] font-medium transition-colors shadow-2xs cursor-pointer"
+              onClick={() => navigate(backTarget)}
+              className={`flex items-center gap-1.5 text-white px-3.5 h-[34px] rounded-sm text-[13px] font-medium transition-colors shadow-2xs cursor-pointer ${
+                isDetailReadOnly && (activeSidebarTab === 'Pilihan Prodi' || activeSidebarTab === 'Pilihan Mata Kuliah')
+                  ? 'bg-[#2c5fd5] hover:bg-[#1e4ec2]'
+                  : 'bg-[#00c0ef] hover:bg-[#00acd6]'
+              }`}
             >
               <span>&lt;</span>
               <span>Kembali ke Daftar</span>
             </button>
 
             {isDetailReadOnly ? (
-              <>
+              activeSidebarTab === 'Pilihan Prodi' || activeSidebarTab === 'Pilihan Mata Kuliah' ? (
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(true)}
+                  className="flex items-center gap-1.5 bg-[#f39c12] hover:bg-[#e08e0b] text-white px-3.5 h-[34px] rounded-sm text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                  <span>Edit</span>
+                </button>
+              ) : activeSidebarTab === 'Pendidikan' || activeSidebarTab === 'Keluarga' ? (
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(true)}
+                  className="flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 h-[34px] rounded-sm text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
+                >
+                  <span>+</span>
+                  <span>Tambah Baru</span>
+                </button>
+              ) : activeSidebarTab === 'Riwayat Keuangan' ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setToastMessage({ type: 'success', text: `Tagihan VA ${formData.nama} berhasil di-generate.` });
+                    setTimeout(() => setToastMessage(null), 1800);
+                  }}
+                  className="flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 h-[34px] rounded-sm text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
+                >
+                  <span>✓</span>
+                  <span>Generate</span>
+                </button>
+              ) : activeSidebarTab === 'Seleksi Pendaftaran' ? null : (
+                <>
                 <button
                   type="button"
                   onClick={handleResetToCreate}
@@ -510,57 +687,8 @@ const DataPendaftar = () => {
                   </svg>
                   <span>Edit</span>
                 </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setToastMessage({ type: 'success', text: `Pendaftar ${formData.nama} dihapus (simulasi)` });
-                    setTimeout(() => {
-                      setToastMessage(null);
-                      navigate('/admin/pendaftar');
-                    }, 1200);
-                  }}
-                  className="flex items-center gap-1.5 bg-[#dd4b39] hover:bg-[#c9302c] text-white px-3.5 h-[34px] rounded-sm text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                  <span>Hapus</span>
-                </button>
-
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setIsAksiMenuOpen((prev) => !prev)}
-                    className="flex items-center gap-1.5 bg-[#f39c12] hover:bg-[#e08e0b] text-white px-3.5 h-[34px] rounded-sm text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
-                  >
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    <span>Aksi</span>
-                    <span className="text-[10px] ml-0.5">▾</span>
-                  </button>
-                  {isAksiMenuOpen && (
-                    <div className="absolute right-0 mt-1 w-48 bg-white border border-gray-200 rounded-sm shadow-lg py-1 z-30 text-[12.5px]">
-                      {['Cetak Kartu Ujian', 'Cetak Formulir Biodata', 'Reset Kata Sandi', 'Setujui Finalisasi'].map((aksiLabel) => (
-                        <button
-                          key={aksiLabel}
-                          type="button"
-                          onClick={() => {
-                            setIsAksiMenuOpen(false);
-                            setToastMessage({ type: 'success', text: `${aksiLabel}: ${formData.nama}` });
-                            setTimeout(() => setToastMessage(null), 1800);
-                          }}
-                          className="w-full text-left px-3.5 py-2 hover:bg-sky-50 text-gray-700 cursor-pointer"
-                        >
-                          {aksiLabel}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </>
+                </>
+              )
             ) : (
               <>
                 <button
@@ -581,13 +709,78 @@ const DataPendaftar = () => {
                       setIsEditing(false);
                       setHasAttemptedSubmit(false);
                     }}
-                    className="flex items-center gap-1.5 bg-gray-500 hover:bg-gray-600 text-white px-3.5 h-[34px] rounded-sm text-[13px] font-medium transition-colors shadow-2xs cursor-pointer"
+                    className="flex items-center gap-1.5 bg-[#f39c12] hover:bg-[#e08e0b] text-white px-3.5 h-[34px] rounded-sm text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
                   >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
                     <span>Batal</span>
                   </button>
                 )}
               </>
             )}
+
+            {selectedItem &&
+              (!isDetailReadOnly ||
+                !['Pilihan Prodi', 'Pilihan Mata Kuliah', 'Pendidikan', 'Keluarga', 'Riwayat Keuangan', 'Seleksi Pendaftaran'].includes(activeSidebarTab)) && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setToastMessage({ type: 'success', text: `Pendaftar ${formData.nama} dihapus (simulasi)` });
+                      setTimeout(() => {
+                        setToastMessage(null);
+                        navigate(backTarget);
+                      }, 1200);
+                    }}
+                    className="flex items-center gap-1.5 bg-[#dd4b39] hover:bg-[#c9302c] text-white px-3.5 h-[34px] rounded-sm text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    <span>Hapus</span>
+                  </button>
+
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setIsAksiMenuOpen((prev) => !prev)}
+                      className="flex items-center gap-1.5 bg-[#f39c12] hover:bg-[#e08e0b] text-white px-3.5 h-[34px] rounded-sm text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                      <span>Aksi</span>
+                      <span className="text-[10px] ml-0.5">▾</span>
+                    </button>
+                    {isAksiMenuOpen && (
+                      <div className="absolute right-0 mt-1 w-56 bg-white border border-gray-200 rounded-sm shadow-lg py-1 z-30 text-[12.5px]">
+                        {[
+                          'Pindah Jalur Pendaftaran',
+                          'Salin Pendaftar',
+                          'Cetak LoA',
+                          'Cetak Surat Pernyataan',
+                          'Cetak Formulir Pendaftaran',
+                        ].map((aksiLabel) => (
+                          <button
+                            key={aksiLabel}
+                            type="button"
+                            onClick={() => {
+                              setIsAksiMenuOpen(false);
+                              setToastMessage({ type: 'success', text: `${aksiLabel}: ${formData.nama}` });
+                              setTimeout(() => setToastMessage(null), 1800);
+                            }}
+                            className="w-full text-left px-4 py-2 hover:bg-sky-50 text-gray-700 cursor-pointer"
+                          >
+                            {aksiLabel}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
           </div>
         </div>
 
@@ -700,7 +893,7 @@ const DataPendaftar = () => {
                       <div>
                         <DetailInfoRow label="Aktif?" isBool boolValue={formData.aktif} />
                         <DetailInfoRow label="Finalisasi Data?" isBool boolValue={formData.finalisasiData} />
-                        <DetailInfoRow label="Daftar Online?" isBool boolValue={formData.generateTagihan} />
+                        <DetailInfoRow label="Daftar Online?" isBool boolValue={formData.daftarOnline ?? formData.generateTagihan} />
                         <DetailInfoRow label="KIP Kuliah?" isBool boolValue={formData.kipKuliah} />
                         <DetailInfoRow label="Umumkan Kelulusan?" isBool boolValue={formData.umumkanKelulusan} />
                         <DetailInfoRow label="NIM" value={formData.nim} />
@@ -717,7 +910,9 @@ const DataPendaftar = () => {
                       {/* KOLOM KIRI */}
                       <div className="space-y-3">
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
-                          <label className="sm:w-36 text-[#337ab7] font-bold shrink-0">Kode Pendaftar</label>
+                          <label className="sm:w-36 text-[#337ab7] font-bold shrink-0">
+                            Kode Pendaftar{selectedItem && <span className="text-red-500">*</span>}
+                          </label>
                           <input
                             type="text"
                             placeholder="Jika tidak diisi akan digenerate"
@@ -729,19 +924,25 @@ const DataPendaftar = () => {
 
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
                           <label className="sm:w-36 text-[#337ab7] font-bold shrink-0">
-                            Periode<span className="text-red-500">*</span>
+                            Periode{!selectedItem && <span className="text-red-500">*</span>}
                           </label>
-                          <select
-                            value={formData.periode}
-                            onChange={(e) => handleChange('periode', e.target.value)}
-                            className={getFieldClass('periode')}
-                          >
-                            <option value="">-- Pilih Periode --</option>
-                            <option value="2026 Genap">2026 Genap</option>
-                            <option value="2026 Ganjil">2026 Ganjil</option>
-                            <option value="2025 Genap">2025 Genap</option>
-                            <option value="2025 Ganjil">2025 Ganjil</option>
-                          </select>
+                          {selectedItem ? (
+                            <div className="flex-1 text-gray-800 text-[13px] py-1.5 leading-snug">
+                              {detailSnapshot?.periodeFull || formData.periode}
+                            </div>
+                          ) : (
+                            <select
+                              value={formData.periode}
+                              onChange={(e) => handleChange('periode', e.target.value)}
+                              className={getFieldClass('periode')}
+                            >
+                              <option value="">-- Pilih Periode --</option>
+                              <option value="2026 Genap">2026 Genap</option>
+                              <option value="2026 Ganjil">2026 Ganjil</option>
+                              <option value="2025 Genap">2025 Genap</option>
+                              <option value="2025 Ganjil">2025 Ganjil</option>
+                            </select>
+                          )}
                         </div>
 
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
@@ -842,6 +1043,7 @@ const DataPendaftar = () => {
                             className={getFieldClass('jenisProgram')}
                           >
                             <option value="">-- Pilih Jenis Program --</option>
+                            <option value="Rekognisi Pembelajaran Lampau">Rekognisi Pembelajaran Lampau</option>
                             <option value="Reguler">Reguler</option>
                             <option value="Karyawan">Karyawan</option>
                             <option value="RPL">RPL</option>
@@ -851,21 +1053,27 @@ const DataPendaftar = () => {
 
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
                           <label className="sm:w-36 text-[#337ab7] font-bold shrink-0">Tanggal Daftar</label>
-                          <div className="flex-1 relative flex items-center">
-                            <span className="absolute left-3 text-gray-400">📅</span>
-                            <input
-                              type="date"
-                              value={formData.tanggalDaftar}
-                              onChange={(e) => handleChange('tanggalDaftar', e.target.value)}
-                              className="w-full border border-gray-300 rounded-sm pl-9 pr-3 py-1.5 text-[13px] outline-none focus:border-[#004b87] bg-white text-gray-900"
-                            />
-                          </div>
+                          {selectedItem ? (
+                            <div className="flex-1 text-gray-800 text-[13px] py-1.5">
+                              {detailSnapshot?.tanggalDaftarLabel || formData.tanggalDaftar}
+                            </div>
+                          ) : (
+                            <div className="flex-1 relative flex items-center">
+                              <span className="absolute left-3 text-gray-400">📅</span>
+                              <input
+                                type="date"
+                                value={formData.tanggalDaftar}
+                                onChange={(e) => handleChange('tanggalDaftar', e.target.value)}
+                                className="w-full border border-gray-300 rounded-sm pl-9 pr-3 py-1.5 text-[13px] outline-none focus:border-[#004b87] bg-white text-gray-900"
+                              />
+                            </div>
+                          )}
                         </div>
 
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
                           <label className="sm:w-36 text-[#337ab7] font-bold shrink-0">Tanggal Aktivasi Akun</label>
                           <div className="flex-1 text-gray-900 text-[13px] py-1.5">
-                            {formData.tanggalAktivasi || '-'}
+                            {formData.tanggalAktivasi || ''}
                           </div>
                         </div>
 
@@ -894,15 +1102,26 @@ const DataPendaftar = () => {
                             />
                           </div>
 
-                          <div className="flex items-center justify-between py-0.5">
-                            <span className="text-[#337ab7] font-bold">Generate Tagihan Formulir?</span>
-                            <input
-                              type="checkbox"
-                              checked={formData.generateTagihan}
-                              onChange={(e) => handleChange('generateTagihan', e.target.checked)}
-                              className="w-4 h-4 rounded border-gray-300 text-[#004b87] cursor-pointer"
-                            />
-                          </div>
+                          {selectedItem ? (
+                            <div className="flex items-center justify-between py-0.5">
+                              <span className="text-[#337ab7] font-bold">Daftar Online?</span>
+                              {formData.daftarOnline ?? true ? (
+                                <span className="text-emerald-600 font-bold text-[15px] leading-none" title="Ya">✓</span>
+                              ) : (
+                                <span className="text-rose-500 font-bold text-[14px] leading-none" title="Tidak">✕</span>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="flex items-center justify-between py-0.5">
+                              <span className="text-[#337ab7] font-bold">Generate Tagihan Formulir?</span>
+                              <input
+                                type="checkbox"
+                                checked={formData.generateTagihan}
+                                onChange={(e) => handleChange('generateTagihan', e.target.checked)}
+                                className="w-4 h-4 rounded border-gray-300 text-[#004b87] cursor-pointer"
+                              />
+                            </div>
+                          )}
 
                           <div className="flex items-center justify-between py-0.5">
                             <span className="text-[#337ab7] font-bold">KIP Kuliah?</span>
@@ -927,12 +1146,12 @@ const DataPendaftar = () => {
 
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
                           <label className="sm:w-40 text-[#337ab7] font-bold shrink-0">NIM</label>
-                          <div className="flex-1 text-gray-900 py-1.5">{formData.nim || '-'}</div>
+                          <div className="flex-1 text-gray-900 py-1.5">{formData.nim || ''}</div>
                         </div>
 
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
                           <label className="sm:w-40 text-[#337ab7] font-bold shrink-0">No. Ujian</label>
-                          <div className="flex-1 text-gray-900 py-1.5">{formData.noUjian || '-'}</div>
+                          <div className="flex-1 text-gray-900 py-1.5">{formData.noUjian || ''}</div>
                         </div>
 
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
@@ -953,7 +1172,7 @@ const DataPendaftar = () => {
 
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
                           <label className="sm:w-40 text-[#337ab7] font-bold shrink-0">Sumber Pendaftar</label>
-                          <div className="flex-1 text-gray-900 py-1.5">{formData.sumberPendaftar || '-'}</div>
+                          <div className="flex-1 text-gray-900 py-1.5">{formData.sumberPendaftar || ''}</div>
                         </div>
 
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
@@ -988,7 +1207,7 @@ const DataPendaftar = () => {
 
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
                           <label className="sm:w-40 text-[#337ab7] font-bold shrink-0">ID Data Sebelumnya</label>
-                          <div className="flex-1 text-gray-900 py-1.5">{formData.idDataSebelumnya || '-'}</div>
+                          <div className="flex-1 text-gray-900 py-1.5">{formData.idDataSebelumnya || ''}</div>
                         </div>
 
                       </div>
@@ -1461,44 +1680,73 @@ const DataPendaftar = () => {
 
               {/* TAB PILIHAN PRODI */}
               {activeSidebarTab === 'Pilihan Prodi' && (
-                <div className="p-6 border border-gray-200 rounded-sm bg-white space-y-4">
-                  <h3 className="text-[16px] font-bold text-gray-800 border-b border-gray-100 pb-2">
-                    Pilihan Program Studi
-                  </h3>
+                <div className="space-y-4">
+                  <PendaftarSummaryBanner formData={formData} detailSnapshot={detailSnapshot} />
+
                   {isDetailReadOnly ? (
-                    activeProdiChoices.length > 0 ? (
-                      <div className="space-y-3 max-w-2xl">
-                        {activeProdiChoices.map((prodiName, idx) => {
-                          const isAccepted = idx === 0 && selectedItem?.status?.includes('Lulus');
-                          return (
-                            <div key={`${prodiName}-${idx}`} className="flex items-center justify-between py-2.5 border-b border-gray-100 last:border-b-0 text-[13px]">
-                              <div className="flex items-center gap-3">
-                                <span
-                                  className={`w-5 h-5 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0 ${
-                                    isAccepted ? 'bg-emerald-600' : 'bg-gray-600'
-                                  }`}
-                                >
-                                  {idx + 1}
-                                </span>
-                                <div>
-                                  <div className="text-[11px] font-semibold text-gray-400 uppercase">Pilihan {idx + 1}</div>
-                                  <div className="font-semibold text-gray-800">{prodiName}</div>
-                                </div>
-                              </div>
-                              {isAccepted && (
-                                <span className="px-2.5 py-0.5 rounded-xs text-[11px] font-semibold bg-emerald-100 text-emerald-700">
-                                  Diterima
-                                </span>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <p className="text-[13px] text-gray-500">Pendaftar belum memilih program studi.</p>
-                    )
+                    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+                      <table className="w-full text-left border-collapse text-[13px] min-w-[760px]">
+                        <thead>
+                          <tr className="bg-[#004b87] text-white font-semibold">
+                            <th className="py-2.5 px-3 text-center w-[70px] border-r border-white">Pilihan</th>
+                            <th className="py-2.5 px-4 border-r border-white">Program Studi</th>
+                            <th className="py-2.5 px-3 text-center border-r border-white">Nilai</th>
+                            <th className="py-2.5 px-3 text-center border-r border-white">Rekomendasi?</th>
+                            <th className="py-2.5 px-3 text-center border-r border-white">Cadangan?</th>
+                            <th className="py-2.5 px-3 text-center border-r border-white">PJ Cadangan</th>
+                            <th className="py-2.5 px-3 text-center border-r border-white">Cadangan Disetujui?</th>
+                            <th className="py-2.5 px-3 text-center">Status Lulusan</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-200 bg-white">
+                          {activeProdiChoices.length > 0 ? (
+                            activeProdiChoices.map((prodiName, idx) => {
+                              const isAccepted = idx === 0 && selectedItem?.status?.includes('Lulus');
+                              const isRekom = idx === 0 && selectedItem?.status?.includes('Rekomendasi');
+                              const isCadangan = idx === 0 && selectedItem?.status?.includes('Cadangan');
+                              return (
+                                <tr key={`${prodiName}-${idx}`} className="bg-[#f9fafb] hover:bg-gray-50">
+                                  <td className="py-2.5 px-3 text-center text-gray-800 border-r border-gray-200">{idx + 1}</td>
+                                  <td className="py-2.5 px-4 text-gray-800 border-r border-gray-200">{prodiName}</td>
+                                  <td className="py-2.5 px-3 text-center text-gray-700 border-r border-gray-200">
+                                    {isAccepted ? '86.75' : ''}
+                                  </td>
+                                  <td className="py-2.5 px-3 text-center border-r border-gray-200">
+                                    {isRekom ? (
+                                      <span className="text-emerald-600 font-bold">✓</span>
+                                    ) : (
+                                      <span className="text-rose-500 font-bold text-[12px]">✕</span>
+                                    )}
+                                  </td>
+                                  <td className="py-2.5 px-3 text-center border-r border-gray-200">
+                                    {isCadangan ? (
+                                      <span className="text-emerald-600 font-bold">✓</span>
+                                    ) : (
+                                      <span className="text-rose-500 font-bold text-[12px]">✕</span>
+                                    )}
+                                  </td>
+                                  <td className="py-2.5 px-3 text-center text-gray-700 border-r border-gray-200"></td>
+                                  <td className="py-2.5 px-3 text-center border-r border-gray-200">
+                                    <span className="text-rose-500 font-bold text-[12px]">✕</span>
+                                  </td>
+                                  <td className="py-2.5 px-3 text-center text-gray-800 font-medium">
+                                    {isAccepted ? 'Lulus' : ''}
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          ) : (
+                            <tr>
+                              <td colSpan={8} className="py-4 text-center text-gray-500">
+                                Data kosong
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
                   ) : (
-                    <div key={selectedItem?.kode || 'new-prodi'} className="space-y-3 max-w-xl text-[13px]">
+                    <div key={selectedItem?.kode || 'new-prodi'} className="p-5 border border-gray-200 rounded-sm bg-white space-y-3 max-w-xl text-[13px]">
                       {[0, 1, 2].map((idx) => {
                         const baseOptions =
                           idx === 0
@@ -1530,29 +1778,183 @@ const DataPendaftar = () => {
                 </div>
               )}
 
-              {/* TAB KELUARGA */}
-              {activeSidebarTab === 'Keluarga' && (
-                <div className="p-6 border border-gray-200 rounded-sm bg-white space-y-4">
-                  <h3 className="text-[16px] font-bold text-gray-800 border-b border-gray-100 pb-2">
-                    Data Keluarga & Orang Tua / Wali
-                  </h3>
-                  {isDetailReadOnly ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-[13px]">
-                      <div>
-                        <h4 className="font-bold text-gray-800 mb-2">Data Ayah</h4>
-                        <DetailInfoRow label="Nama Ayah" value={detailSnapshot?.keluarga?.ayahNama} />
-                        <DetailInfoRow label="NIK Ayah" value={detailSnapshot?.keluarga?.ayahNik} />
-                        <DetailInfoRow label="Pekerjaan Ayah" value={detailSnapshot?.keluarga?.ayahPekerjaan} />
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-gray-800 mb-2">Data Ibu</h4>
-                        <DetailInfoRow label="Nama Ibu" value={detailSnapshot?.keluarga?.ibuNama} />
-                        <DetailInfoRow label="NIK Ibu" value={detailSnapshot?.keluarga?.ibuNik} />
-                        <DetailInfoRow label="Pekerjaan Ibu" value={detailSnapshot?.keluarga?.ibuPekerjaan} />
+              {/* TAB REPOSITORY PENDAFTAR (RPL) */}
+              {activeSidebarTab === 'Repository Pendaftar' && (
+                <div className="space-y-4">
+                  <PendaftarSummaryBanner formData={formData} detailSnapshot={detailSnapshot} />
+                  <div className="overflow-x-auto border-b-2 border-[#004b87]">
+                    <table className="w-full text-left border-collapse text-[13px]">
+                      <thead>
+                        <tr className="bg-[#004b87] text-white font-semibold">
+                          <th className="px-3 py-2.5 w-12 border-r border-white">No.</th>
+                          <th className="px-3 py-2.5 border-r border-white">Nama Syarat / Dokumen</th>
+                          <th className="px-3 py-2.5 border-r border-white">Nama File</th>
+                          <th className="px-3 py-2.5">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white divide-y divide-gray-200">
+                        {formData.aktif || formData.finalisasiData ? (
+                          [
+                            { doc: 'KTP / Kartu Identitas', file: `KTP_${formData.kodePendaftar}.pdf`, status: 'Terverifikasi' },
+                            { doc: 'Ijazah / Surat Keterangan Lulus', file: `Ijazah_${formData.kodePendaftar}.pdf`, status: 'Terverifikasi' },
+                            { doc: 'Transkrip Nilai / Daftar Nilai', file: `Transkrip_${formData.kodePendaftar}.pdf`, status: 'Terverifikasi' },
+                            { doc: 'Portofolio & Daftar Riwayat Hidup RPL', file: `Portofolio_RPL_${formData.kodePendaftar}.pdf`, status: 'Menunggu Validasi Asesor' },
+                          ].map((row, idx) => (
+                            <tr key={row.doc} className="hover:bg-gray-50">
+                              <td className="px-3 py-2.5 text-gray-600 border-r border-gray-200">{idx + 1}</td>
+                              <td className="px-3 py-2.5 font-medium text-gray-800 border-r border-gray-200">{row.doc}</td>
+                              <td className="px-3 py-2.5 text-sky-700 border-r border-gray-200">{row.file}</td>
+                              <td className="px-3 py-2.5">
+                                <span
+                                  className={`px-2 py-0.5 rounded-xs text-[11px] font-semibold ${
+                                    row.status === 'Terverifikasi'
+                                      ? 'bg-emerald-100 text-emerald-700'
+                                      : 'bg-amber-100 text-amber-700'
+                                  }`}
+                                >
+                                  {row.status}
+                                </span>
+                              </td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td colSpan={4} className="py-4 text-center text-gray-600 bg-[#f9fafb]">
+                              Data kosong
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB PILIHAN MATA KULIAH (RPL) */}
+              {activeSidebarTab === 'Pilihan Mata Kuliah' && (
+                <div className="space-y-4">
+                  <PendaftarSummaryBanner formData={formData} detailSnapshot={detailSnapshot} />
+
+                  {/* RINGKASAN SKS & ASESOR (SESUAI GAMBAR 3) */}
+                  <div className="border border-gray-200 rounded-sm bg-white grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-gray-200 text-[13px]">
+                    <div className="px-4 py-3">
+                      <div className="text-[12px] text-gray-500">SKS Diajukan</div>
+                      <div className="font-bold text-gray-900 mt-0.5 text-[14px]">
+                        {detailSnapshot?.rplMataKuliah?.sksDiajukan ?? 0} SKS
                       </div>
                     </div>
+                    <div className="px-4 py-3">
+                      <div className="text-[12px] text-gray-500">SKS Diakui</div>
+                      <div className="font-bold text-gray-900 mt-0.5 text-[14px]">
+                        {detailSnapshot?.rplMataKuliah?.sksDiakui ?? 0} SKS
+                      </div>
+                    </div>
+                    <div className="px-4 py-3">
+                      <div className="text-[12px] text-gray-500">SKS Harus Ditempuh</div>
+                      <div className="font-bold text-gray-900 mt-0.5 text-[14px]">
+                        {detailSnapshot?.rplMataKuliah?.sksHarusDitempuh ?? 144} SKS
+                      </div>
+                    </div>
+                    <div className="px-4 py-3">
+                      <div className="text-[12px] text-gray-500">Asesor</div>
+                      <div className="font-semibold text-gray-800 mt-0.5 text-[13px]">
+                        {detailSnapshot?.rplMataKuliah?.asesor || '1. Belum ada asesor ditugaskan.'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* TABEL MATA KULIAH PRODI PER SEMESTER */}
+                  <div className="overflow-x-auto border border-gray-200 rounded-sm bg-white">
+                    <table className="w-full text-left border-collapse text-[13px] min-w-[820px]">
+                      <thead>
+                        <tr className="bg-[#004b87] text-white font-semibold">
+                          <th className="py-3 px-4 w-[280px] border-r border-white">Mata Kuliah Prodi</th>
+                          <th className="py-3 px-3 text-center border-r border-white">Jenis MK</th>
+                          <th className="py-3 px-3 text-center border-r border-white">Diajukan Pendaftar</th>
+                          <th className="py-3 px-3 text-center border-r border-white">Diakui Asesor</th>
+                          <th className="py-3 px-3 text-center border-r border-white">Nilai</th>
+                          <th className="py-3 px-3 text-center border-r border-white">Bukti Portofolio</th>
+                          <th className="py-3 px-3 text-center border-r border-white">Status</th>
+                          <th className="py-3 px-3 text-center">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {(detailSnapshot?.rplMataKuliah?.semesters || []).map((sem) => (
+                          <FragmentRows key={sem.semester} semester={sem.semester} courses={sem.courses} />
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB KELUARGA */}
+              {activeSidebarTab === 'Keluarga' && (
+                <div className="space-y-4">
+                  <PendaftarSummaryBanner formData={formData} detailSnapshot={detailSnapshot} />
+                  {isDetailReadOnly ? (
+                    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+                      <table className="w-full text-left border-collapse text-[13px] min-w-[680px]">
+                        <thead>
+                          <tr className="bg-[#004b87] text-white font-semibold">
+                            <th className="py-2.5 px-3 w-[44px] text-center border-r border-white">
+                              <input type="checkbox" disabled className="w-4 h-4 rounded-xs accent-blue-600 align-middle" />
+                            </th>
+                            <th className="py-2.5 px-4 border-r border-white text-center">Status Keluarga</th>
+                            <th className="py-2.5 px-4 border-r border-white text-center">Nama</th>
+                            <th className="py-2.5 px-4 border-r border-white text-center">Jenjang Pendidikan</th>
+                            <th className="py-2.5 px-4 border-r border-white text-center">Pekerjaan</th>
+                            <th className="py-2.5 px-3 text-center w-[70px]">Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-200 bg-white">
+                          {formData.aktif || formData.finalisasiData ? (
+                            [
+                              {
+                                status: 'Ayah',
+                                nama: detailSnapshot?.keluarga?.ayahNama || '-',
+                                jenjang: 'S1 / Sederajat',
+                                pekerjaan: detailSnapshot?.keluarga?.ayahPekerjaan || '-',
+                              },
+                              {
+                                status: 'Ibu',
+                                nama: detailSnapshot?.keluarga?.ibuNama || '-',
+                                jenjang: 'SMA / Sederajat',
+                                pekerjaan: detailSnapshot?.keluarga?.ibuPekerjaan || '-',
+                              },
+                            ].map((kel) => (
+                              <tr key={kel.status} className="bg-[#f9fafb] hover:bg-gray-50">
+                                <td className="py-2.5 px-3 text-center border-r border-gray-200">
+                                  <input type="checkbox" className="w-4 h-4 rounded-xs accent-blue-600 align-middle" />
+                                </td>
+                                <td className="py-2.5 px-4 text-gray-800 border-r border-gray-200">{kel.status}</td>
+                                <td className="py-2.5 px-4 text-gray-800 font-medium border-r border-gray-200">{kel.nama}</td>
+                                <td className="py-2.5 px-4 text-gray-700 border-r border-gray-200">{kel.jenjang}</td>
+                                <td className="py-2.5 px-4 text-gray-700 border-r border-gray-200">{kel.pekerjaan}</td>
+                                <td className="py-2.5 px-3 text-center">
+                                  <button
+                                    type="button"
+                                    onClick={() => setIsEditing(true)}
+                                    className="w-7 h-7 rounded-[3px] bg-[#00c0ef] hover:bg-[#00acd6] text-white inline-flex items-center justify-center cursor-pointer"
+                                    title="Edit Keluarga"
+                                  >
+                                    ✎
+                                  </button>
+                                </td>
+                              </tr>
+                            ))
+                          ) : (
+                            <tr>
+                              <td colSpan={6} className="py-4 text-center text-gray-600 bg-[#f9fafb]">
+                                Data kosong
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
                   ) : (
-                    <div key={selectedItem?.kode || 'new-keluarga'} className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[13px]">
+                    <div key={selectedItem?.kode || 'new-keluarga'} className="p-6 border border-gray-200 rounded-sm bg-white grid grid-cols-1 md:grid-cols-2 gap-4 text-[13px]">
                       <div className="space-y-3">
                         <h4 className="font-semibold text-gray-800">Data Ayah</h4>
                         <input type="text" defaultValue={detailSnapshot?.keluarga?.ayahNama || ''} placeholder="Nama Ayah" className="w-full border border-gray-300 rounded-sm px-3 py-2 text-gray-800" />
@@ -1572,19 +1974,68 @@ const DataPendaftar = () => {
 
               {/* TAB PENDIDIKAN */}
               {activeSidebarTab === 'Pendidikan' && (
-                <div className="p-6 border border-gray-200 rounded-sm bg-white space-y-4">
-                  <h3 className="text-[16px] font-bold text-gray-800 border-b border-gray-100 pb-2">
-                    Riwayat Pendidikan Terakhir
-                  </h3>
+                <div className="space-y-4">
+                  <PendaftarSummaryBanner formData={formData} detailSnapshot={detailSnapshot} />
                   {isDetailReadOnly ? (
-                    <div className="max-w-xl">
-                      <DetailInfoRow label="Sekolah / Kampus Asal" value={detailSnapshot?.pendidikan?.asalInstitusi} />
-                      <DetailInfoRow label="Jurusan" value={detailSnapshot?.pendidikan?.jurusan} />
-                      <DetailInfoRow label="Tahun Lulus" value={detailSnapshot?.pendidikan?.tahunLulus} />
-                      <DetailInfoRow label="Nilai Rata-rata / IPK" value={detailSnapshot?.pendidikan?.nilai} />
+                    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+                      <table className="w-full text-left border-collapse text-[13px] min-w-[700px]">
+                        <thead>
+                          <tr className="bg-[#004b87] text-white font-semibold">
+                            <th className="py-2.5 px-3 w-[44px] text-center border-r border-white">
+                              <input type="checkbox" disabled className="w-4 h-4 rounded-xs accent-blue-600 align-middle" />
+                            </th>
+                            <th className="py-2.5 px-4 border-r border-white">Jenjang Pendidikan</th>
+                            <th className="py-2.5 px-4 border-r border-white">Nama Institusi</th>
+                            <th className="py-2.5 px-4 border-r border-white">Jurusan</th>
+                            <th className="py-2.5 px-4 border-r border-white">Tahun Lulus</th>
+                            <th className="py-2.5 px-4 border-r border-white">NISN</th>
+                            <th className="py-2.5 px-3 text-center w-[80px]">Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-200 bg-white">
+                          {formData.aktif || formData.finalisasiData ? (
+                            <tr className="bg-[#f9fafb] hover:bg-gray-50">
+                              <td className="py-2.5 px-3 text-center border-r border-gray-200">
+                                <input type="checkbox" className="w-4 h-4 rounded-xs accent-blue-600 align-middle" />
+                              </td>
+                              <td className="py-2.5 px-4 text-gray-800 border-r border-gray-200">
+                                {detailSnapshot?.pendidikan?.jenjang || 'SMA / Sederajat'}
+                              </td>
+                              <td className="py-2.5 px-4 text-gray-800 border-r border-gray-200">
+                                {detailSnapshot?.pendidikan?.asalInstitusi}
+                              </td>
+                              <td className="py-2.5 px-4 text-gray-800 border-r border-gray-200">
+                                {detailSnapshot?.pendidikan?.jurusan}
+                              </td>
+                              <td className="py-2.5 px-4 text-gray-800 border-r border-gray-200">
+                                {detailSnapshot?.pendidikan?.tahunLulus}
+                              </td>
+                              <td className="py-2.5 px-4 text-gray-800 border-r border-gray-200">
+                                {formData.nisn || '-'}
+                              </td>
+                              <td className="py-2.5 px-3 text-center">
+                                <button
+                                  type="button"
+                                  onClick={() => setIsEditing(true)}
+                                  className="w-7 h-7 rounded-[3px] bg-[#00c0ef] hover:bg-[#00acd6] text-white inline-flex items-center justify-center cursor-pointer"
+                                  title="Edit Pendidikan"
+                                >
+                                  ✎
+                                </button>
+                              </td>
+                            </tr>
+                          ) : (
+                            <tr>
+                              <td colSpan={7} className="py-4 text-center text-gray-600 bg-[#f9fafb]">
+                                Data kosong
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
                     </div>
                   ) : (
-                    <div key={selectedItem?.kode || 'new-pendidikan'} className="space-y-3 max-w-xl text-[13px]">
+                    <div key={selectedItem?.kode || 'new-pendidikan'} className="p-6 border border-gray-200 rounded-sm bg-white space-y-3 max-w-xl text-[13px]">
                       <input type="text" defaultValue={detailSnapshot?.pendidikan?.asalInstitusi || ''} placeholder="Nama Sekolah / Kampus Asal" className="w-full border border-gray-300 rounded-sm px-3 py-2 text-gray-800" />
                       <input type="text" defaultValue={detailSnapshot?.pendidikan?.jurusan || ''} placeholder="Jurusan" className="w-full border border-gray-300 rounded-sm px-3 py-2 text-gray-800" />
                       <input type="text" defaultValue={detailSnapshot?.pendidikan?.tahunLulus || ''} placeholder="Tahun Lulus" className="w-full border border-gray-300 rounded-sm px-3 py-2 text-gray-800" />
@@ -1595,98 +2046,343 @@ const DataPendaftar = () => {
               )}
 
               {/* TAB RIWAYAT KEUANGAN */}
-              {activeSidebarTab === 'Riwayat Keuangan' && (
-                <div className="p-6 border border-gray-200 rounded-sm bg-white space-y-4">
-                  <h3 className="text-[16px] font-bold text-gray-800 border-b border-gray-100 pb-2">
-                    Riwayat Tagihan & Pembayaran
-                  </h3>
-                  {detailSnapshot?.keuangan?.length > 0 ? (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse text-[13px]">
-                        <thead>
-                          <tr className="bg-[#004b87] text-white">
-                            <th className="px-3 py-2 font-semibold">No.</th>
-                            <th className="px-3 py-2 font-semibold">Kode Tagihan</th>
-                            <th className="px-3 py-2 font-semibold">Jenis Tagihan</th>
-                            <th className="px-3 py-2 font-semibold">Nominal</th>
-                            <th className="px-3 py-2 font-semibold">Status</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {detailSnapshot.keuangan.map((inv, idx) => (
-                            <tr key={inv.kodeTagihan} className="border-b border-gray-100 hover:bg-gray-50">
-                              <td className="px-3 py-2.5 text-gray-600">{idx + 1}</td>
-                              <td className="px-3 py-2.5 font-medium text-gray-800">{inv.kodeTagihan}</td>
-                              <td className="px-3 py-2.5 text-gray-700">{inv.jenis}</td>
-                              <td className="px-3 py-2.5 font-semibold text-gray-800">{inv.nominal}</td>
-                              <td className="px-3 py-2.5">
-                                <span
-                                  className={`px-2 py-0.5 rounded-xs text-[11px] font-semibold ${
-                                    inv.status === 'Lunas'
-                                      ? 'bg-emerald-100 text-emerald-700'
-                                      : 'bg-amber-100 text-amber-700'
-                                  }`}
-                                >
-                                  {inv.status}
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+              {activeSidebarTab === 'Riwayat Keuangan' && (() => {
+                const periodeText = detailSnapshot?.periodeShort || formData.periode || '2026 Genap';
+                const yearPart = (periodeText.match(/\d{4}/) || ['2026'])[0];
+                const semCode = periodeText.toLowerCase().includes('genap') ? '2' : '1';
+                const periodeCode = `${yearPart}${semCode}`;
+                const nominalStr = detailSnapshot?.keuangan?.[0]?.nominal || 'Rp 500.000';
+                const numericNominal = Number(nominalStr.replace(/\D/g, '')) || 500000;
+                const formattedNominal = numericNominal.toLocaleString('id-ID');
+                const formattedTotalVa = (numericNominal + 4000).toLocaleString('id-ID');
+                const invCode = `INV/${periodeCode}/0000${String(formData.kodePendaftar || '022').slice(-3)}`;
+
+                return (
+                  <div className="space-y-4">
+                    <PendaftarSummaryBanner formData={formData} detailSnapshot={detailSnapshot} />
+
+                    {/* SUB-TABS TAGIHAN & VA / PEMBAYARAN */}
+                    <div>
+                      <div className="flex items-center gap-1">
+                        {['Tagihan & VA', 'Pembayaran'].map((tabName) => {
+                          const isTabActive = financeSubTab === tabName;
+                          return (
+                            <button
+                              key={tabName}
+                              type="button"
+                              onClick={() => setFinanceSubTab(tabName)}
+                              className={`px-4 py-2 rounded-t-sm text-[13px] font-semibold transition-colors cursor-pointer ${
+                                isTabActive
+                                  ? 'bg-[#0073b7] text-white'
+                                  : 'bg-[#e5e7eb] hover:bg-gray-300 text-gray-600'
+                              }`}
+                            >
+                              {tabName}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="border border-gray-200 rounded-b-sm rounded-tr-sm bg-white p-4 space-y-5">
+                        {financeSubTab === 'Tagihan & VA' ? (
+                          <>
+                            {/* VIRTUAL ACCOUNT */}
+                            <div className="space-y-2">
+                              <h4 className="text-[14px] font-bold text-gray-800 flex items-center gap-2">
+                                <span className="text-gray-700">💳</span>
+                                <span>Virtual Account</span>
+                              </h4>
+                              <div className="overflow-x-auto border-b-2 border-[#004b87]">
+                                <table className="w-full text-left border-collapse text-[13px] min-w-[820px]">
+                                  <thead>
+                                    <tr className="bg-[#004b87] text-white font-semibold">
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Kode VA / Payment Link</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Metode Pembayaran</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Tanggal VA</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Tanggal Jatuh Tempo</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Nominal VA</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Biaya Admin</th>
+                                      <th className="py-2.5 px-3 text-center">Total Pembayaran</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody className="bg-white divide-y divide-gray-200">
+                                    {!formData.aktif ? (
+                                      <tr className="bg-[#f9fafb]">
+                                        <td className="py-3 px-3 text-center text-gray-800 border-r border-gray-200">
+                                          {formData.kodePendaftar || '-'}
+                                        </td>
+                                        <td className="py-3 px-3 text-gray-800 border-r border-gray-200">
+                                          <div>EduFin - Tokopedia</div>
+                                          <div className="font-bold text-[12px] text-gray-800 mt-1">Bayar melalui:</div>
+                                          <div className="flex items-center gap-1.5 mt-1">
+                                            <span className="bg-[#00c0ef] text-white text-[11px] font-semibold px-2 py-0.5 rounded-xs">
+                                              🖥 Web
+                                            </span>
+                                            <span className="bg-[#00c0ef] text-white text-[11px] font-semibold px-2 py-0.5 rounded-xs">
+                                              📱 App
+                                            </span>
+                                          </div>
+                                        </td>
+                                        <td className="py-3 px-3 text-gray-700 border-r border-gray-200">
+                                          {detailSnapshot?.tanggalDaftarLabel || '14 November 2026, 15:23:22'}
+                                        </td>
+                                        <td className="py-3 px-3 text-gray-700 border-r border-gray-200">
+                                          31 Desember {yearPart}, 23:59:59
+                                        </td>
+                                        <td className="py-3 px-3 text-right text-gray-800 border-r border-gray-200">
+                                          {formattedNominal}
+                                        </td>
+                                        <td className="py-3 px-3 text-right text-gray-800 border-r border-gray-200">
+                                          4.000
+                                        </td>
+                                        <td className="py-3 px-3 text-right font-semibold text-gray-800">
+                                          {formattedTotalVa}
+                                        </td>
+                                      </tr>
+                                    ) : (
+                                      <tr>
+                                        <td colSpan={7} className="py-4 text-center text-gray-500 bg-[#f9fafb]">
+                                          Tidak ada Virtual Account aktif
+                                        </td>
+                                      </tr>
+                                    )}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+
+                            {/* TAGIHAN BELUM LUNAS */}
+                            <div className="space-y-2">
+                              <h4 className="text-[14px] font-bold text-gray-800 flex items-center gap-2">
+                                <span className="text-gray-700">💵</span>
+                                <span>Tagihan Belum Lunas</span>
+                              </h4>
+                              <div className="overflow-x-auto border-b-2 border-[#004b87]">
+                                <table className="w-full text-left border-collapse text-[13px] min-w-[920px]">
+                                  <thead>
+                                    <tr className="bg-[#004b87] text-white font-semibold">
+                                      <th className="py-2.5 px-3 w-[40px] text-center border-r border-white">
+                                        <input type="checkbox" disabled className="w-4 h-4 rounded-xs" />
+                                      </th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Kode Tagihan</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Periode</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Bulan</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Jenis Tagihan</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Kelompok Tagihan</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Tanggal Akhir</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Cicilan Ke-</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Nominal</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Denda</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Potongan</th>
+                                      <th className="py-2.5 px-3 text-center">Pembayaran</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody className="bg-white divide-y divide-gray-200">
+                                    {!formData.aktif ? (
+                                      <>
+                                        <tr className="bg-[#f9fafb]">
+                                          <td className="py-3 px-3 text-center border-r border-gray-200">
+                                            <input type="checkbox" className="w-4 h-4 rounded-xs accent-blue-600" />
+                                          </td>
+                                          <td className="py-3 px-3 text-gray-800 border-r border-gray-200">{invCode}</td>
+                                          <td className="py-3 px-3 text-center text-gray-700 border-r border-gray-200">{periodeCode}</td>
+                                          <td className="py-3 px-3 text-center text-gray-700 border-r border-gray-200">-</td>
+                                          <td className="py-3 px-3 text-center text-gray-800 border-r border-gray-200">FRM</td>
+                                          <td className="py-3 px-3 text-center text-gray-800 border-r border-gray-200">Formulir</td>
+                                          <td className="py-3 px-3 text-center text-gray-700 border-r border-gray-200">
+                                            31 Desember {yearPart}, 23:59:59
+                                          </td>
+                                          <td className="py-3 px-3 text-center text-gray-700 border-r border-gray-200">1</td>
+                                          <td className="py-3 px-3 text-right text-gray-800 border-r border-gray-200">{formattedNominal}</td>
+                                          <td className="py-3 px-3 text-right text-gray-700 border-r border-gray-200">0</td>
+                                          <td className="py-3 px-3 text-right text-gray-700 border-r border-gray-200">0</td>
+                                          <td className="py-3 px-3 text-right text-gray-700">0</td>
+                                        </tr>
+                                        <tr className="bg-white font-bold">
+                                          <td className="py-2.5 px-3 border-r border-gray-200"></td>
+                                          <td colSpan={7} className="py-2.5 px-3 text-gray-900 border-r border-gray-200">
+                                            Total
+                                          </td>
+                                          <td className="py-2.5 px-3 text-right text-gray-900 border-r border-gray-200">{formattedNominal}</td>
+                                          <td className="py-2.5 px-3 text-right text-gray-900 border-r border-gray-200">0</td>
+                                          <td className="py-2.5 px-3 text-right text-gray-900 border-r border-gray-200">0</td>
+                                          <td className="py-2.5 px-3 text-right text-gray-900">0</td>
+                                        </tr>
+                                      </>
+                                    ) : (
+                                      <tr>
+                                        <td colSpan={12} className="py-4 text-center text-gray-500 bg-[#f9fafb]">
+                                          Pendaftar tidak memiliki data tagihan belum lunas
+                                        </td>
+                                      </tr>
+                                    )}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            {/* TAB PEMBAYARAN */}
+                            <div className="space-y-2">
+                              <h4 className="text-[14px] font-bold text-gray-800 flex items-center gap-2">
+                                <span className="text-gray-700">💳</span>
+                                <span>Pembayaran</span>
+                              </h4>
+                              <div className="overflow-x-auto border-b-2 border-[#004b87]">
+                                <table className="w-full text-left border-collapse text-[13px] min-w-[760px]">
+                                  <thead>
+                                    <tr className="bg-[#004b87] text-white font-semibold">
+                                      <th className="py-2.5 px-3 text-center w-[50px] border-r border-white">No.</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Kode Pembayaran</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Tanggal</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Periode</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Metode Pembayaran</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Channel</th>
+                                      <th className="py-2.5 px-3 text-center">Nominal</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody className="bg-white divide-y divide-gray-200">
+                                    {formData.aktif && detailSnapshot?.keuangan?.length > 0 ? (
+                                      detailSnapshot.keuangan.map((inv, idx) => (
+                                        <tr key={inv.kodeTagihan} className="bg-[#f9fafb] hover:bg-gray-50">
+                                          <td className="py-2.5 px-3 text-center text-gray-700 border-r border-gray-200">{idx + 1}</td>
+                                          <td className="py-2.5 px-3 font-medium text-gray-800 border-r border-gray-200">PAY-{inv.kodeTagihan}</td>
+                                          <td className="py-2.5 px-3 text-gray-700 border-r border-gray-200">{detailSnapshot?.tanggalAktivasi || detailSnapshot?.tanggalDaftarLabel}</td>
+                                          <td className="py-2.5 px-3 text-center text-gray-700 border-r border-gray-200">{periodeCode}</td>
+                                          <td className="py-2.5 px-3 text-gray-700 border-r border-gray-200">EduFin - Bank Mandiri</td>
+                                          <td className="py-2.5 px-3 text-center text-gray-700 border-r border-gray-200">VA</td>
+                                          <td className="py-2.5 px-3 text-right font-semibold text-gray-800">{inv.nominal}</td>
+                                        </tr>
+                                      ))
+                                    ) : (
+                                      <tr>
+                                        <td colSpan={7} className="py-4 text-center text-gray-600 bg-[#f9fafb]">
+                                          Belum Memiliki Pembayaran
+                                        </td>
+                                      </tr>
+                                    )}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+
+                            {/* TAGIHAN LUNAS */}
+                            <div className="space-y-2">
+                              <h4 className="text-[14px] font-bold text-gray-800 flex items-center gap-2">
+                                <span className="text-gray-700">💵</span>
+                                <span>Tagihan Lunas</span>
+                              </h4>
+                              <div className="overflow-x-auto border-b-2 border-[#004b87]">
+                                <table className="w-full text-left border-collapse text-[13px] min-w-[820px]">
+                                  <thead>
+                                    <tr className="bg-[#004b87] text-white font-semibold">
+                                      <th className="py-2.5 px-3 text-center w-[45px] border-r border-white">No</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Kode Tagihan</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Periode</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Bulan</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Jenis Tagihan</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Cicilan Ke-</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Nominal</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Denda</th>
+                                      <th className="py-2.5 px-3 text-center border-r border-white">Potongan</th>
+                                      <th className="py-2.5 px-3 text-center">Total</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody className="bg-white divide-y divide-gray-200">
+                                    {formData.aktif && detailSnapshot?.keuangan?.length > 0 ? (
+                                      detailSnapshot.keuangan.map((inv, idx) => (
+                                        <tr key={inv.kodeTagihan} className="bg-[#f9fafb] hover:bg-gray-50">
+                                          <td className="py-2.5 px-3 text-center text-gray-700 border-r border-gray-200">{idx + 1}</td>
+                                          <td className="py-2.5 px-3 font-medium text-gray-800 border-r border-gray-200">{inv.kodeTagihan}</td>
+                                          <td className="py-2.5 px-3 text-center text-gray-700 border-r border-gray-200">{periodeCode}</td>
+                                          <td className="py-2.5 px-3 text-center text-gray-700 border-r border-gray-200">-</td>
+                                          <td className="py-2.5 px-3 text-gray-700 border-r border-gray-200">{inv.jenis}</td>
+                                          <td className="py-2.5 px-3 text-center text-gray-700 border-r border-gray-200">1</td>
+                                          <td className="py-2.5 px-3 text-right text-gray-800 border-r border-gray-200">{inv.nominal}</td>
+                                          <td className="py-2.5 px-3 text-right text-gray-700 border-r border-gray-200">0</td>
+                                          <td className="py-2.5 px-3 text-right text-gray-700 border-r border-gray-200">0</td>
+                                          <td className="py-2.5 px-3 text-right font-semibold text-gray-800">{inv.nominal}</td>
+                                        </tr>
+                                      ))
+                                    ) : (
+                                      <tr>
+                                        <td colSpan={10} className="py-4 text-center text-gray-600 bg-[#f9fafb]">
+                                          Pendaftar tidak memiliki data tagihan lunas
+                                        </td>
+                                      </tr>
+                                    )}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          </>
+                        )}
+                      </div>
                     </div>
-                  ) : (
-                    <p className="text-[13px] text-gray-500">Belum ada transaksi pembayaran yang tercatat untuk pendaftar ini.</p>
-                  )}
-                </div>
-              )}
+                  </div>
+                );
+              })()}
 
               {/* TAB SELEKSI PENDAFTARAN */}
               {activeSidebarTab === 'Seleksi Pendaftaran' && (
-                <div className="p-6 border border-gray-200 rounded-sm bg-white space-y-4">
-                  <h3 className="text-[16px] font-bold text-gray-800 border-b border-gray-100 pb-2">
-                    Nilai & Hasil Seleksi Pendaftaran
-                  </h3>
-                  {detailSnapshot?.seleksi?.length > 0 ? (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse text-[13px]">
+                <div className="space-y-4">
+                  <PendaftarSummaryBanner formData={formData} detailSnapshot={detailSnapshot} />
+                  <div className="space-y-3">
+                    <h3 className="text-[16px] font-bold text-[#00a65a] border-b-2 border-[#00a65a] pb-1.5">
+                      Seleksi Pendaftaran
+                    </h3>
+                    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+                      <table className="w-full text-left border-collapse text-[13px] min-w-[780px]">
                         <thead>
-                          <tr className="bg-[#004b87] text-white">
-                            <th className="px-3 py-2 font-semibold">No.</th>
-                            <th className="px-3 py-2 font-semibold">Tahap Seleksi</th>
-                            <th className="px-3 py-2 font-semibold">Jadwal</th>
-                            <th className="px-3 py-2 font-semibold">Nilai</th>
-                            <th className="px-3 py-2 font-semibold">Status</th>
+                          <tr className="bg-[#004b87] text-white font-semibold">
+                            <th className="py-2.5 px-3 text-center border-r border-white">Nama Seleksi</th>
+                            <th className="py-2.5 px-3 text-center border-r border-white">Komposisi</th>
+                            <th className="py-2.5 px-3 text-center border-r border-white">Nilai</th>
+                            <th className="py-2.5 px-3 text-center border-r border-white">Nilai Akhir</th>
+                            <th className="py-2.5 px-3 text-center border-r border-white">Status Kelulusan</th>
+                            <th className="py-2.5 px-3 text-center border-r border-white">Keterangan</th>
+                            <th className="py-2.5 px-3 text-center border-r border-white">Dokumen</th>
+                            <th className="py-2.5 px-3 text-center w-[70px]">Aksi</th>
                           </tr>
                         </thead>
-                        <tbody>
-                          {detailSnapshot.seleksi.map((row, idx) => (
-                            <tr key={row.tahap} className="border-b border-gray-100 hover:bg-gray-50">
-                              <td className="px-3 py-2.5 text-gray-600">{idx + 1}</td>
-                              <td className="px-3 py-2.5 font-medium text-gray-800">{row.tahap}</td>
-                              <td className="px-3 py-2.5 text-gray-700">{row.jadwal}</td>
-                              <td className="px-3 py-2.5 font-semibold text-gray-800">{row.nilai}</td>
-                              <td className="px-3 py-2.5">
-                                <span
-                                  className={`px-2 py-0.5 rounded-xs text-[11px] font-semibold ${
-                                    row.status === 'Lulus'
-                                      ? 'bg-emerald-100 text-emerald-700'
-                                      : row.status === 'Proses'
-                                        ? 'bg-sky-100 text-sky-700'
-                                        : 'bg-gray-100 text-gray-600'
-                                  }`}
-                                >
-                                  {row.status}
-                                </span>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                          {formData.finalisasiData && detailSnapshot?.seleksi?.length > 0 ? (
+                            detailSnapshot.seleksi.map((row) => (
+                              <tr key={row.tahap} className="bg-[#f9fafb] hover:bg-gray-50">
+                                <td className="py-2.5 px-3 font-medium text-gray-800 border-r border-gray-200">{row.tahap}</td>
+                                <td className="py-2.5 px-3 text-center text-gray-700 border-r border-gray-200">50%</td>
+                                <td className="py-2.5 px-3 text-center text-gray-800 border-r border-gray-200">{row.nilai}</td>
+                                <td className="py-2.5 px-3 text-center font-semibold text-gray-800 border-r border-gray-200">{row.nilai}</td>
+                                <td className="py-2.5 px-3 text-center border-r border-gray-200">
+                                  <span
+                                    className={`px-2 py-0.5 rounded-xs text-[11px] font-semibold ${
+                                      row.status === 'Lulus'
+                                        ? 'bg-emerald-100 text-emerald-700'
+                                        : row.status === 'Proses'
+                                          ? 'bg-sky-100 text-sky-700'
+                                          : 'bg-gray-100 text-gray-600'
+                                    }`}
+                                  >
+                                    {row.status}
+                                  </span>
+                                </td>
+                                <td className="py-2.5 px-3 text-center text-gray-600 border-r border-gray-200">{row.jadwal}</td>
+                                <td className="py-2.5 px-3 text-center text-gray-600 border-r border-gray-200">-</td>
+                                <td className="py-2.5 px-3 text-center text-gray-600">-</td>
+                              </tr>
+                            ))
+                          ) : (
+                            <tr>
+                              <td colSpan={8} className="py-4 text-center text-gray-600 bg-[#f9fafb]">
+                                Data kosong
                               </td>
                             </tr>
-                          ))}
+                          )}
                         </tbody>
                       </table>
                     </div>
-                  ) : (
-                    <p className="text-[13px] text-gray-500">Hasil tes seleksi atau verifikasi berkas belum dimasukkan.</p>
-                  )}
+                  </div>
                 </div>
               )}
 

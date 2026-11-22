@@ -263,13 +263,13 @@ const LeadsMaukuliah = () => {
             <table className="w-full text-left text-[13px] text-gray-700 border-collapse min-w-[1000px]">
               <thead>
                 <tr className="bg-[#004b87] text-white">
-                  <th className="px-3 py-3 font-semibold border-r border-[#005a9c] text-center w-[15%]">Tanggal Masuk</th>
-                  <th className="px-3 py-3 font-semibold border-r border-[#005a9c] text-center w-[18%]">Nama Leads</th>
-                  <th className="px-3 py-3 font-semibold border-r border-[#005a9c] text-center w-[22%]">Kontak</th>
-                  <th className="px-3 py-3 font-semibold border-r border-[#005a9c] text-center w-[10%]">Tanggal Lahir</th>
-                  <th className="px-3 py-3 font-semibold border-r border-[#005a9c] text-center w-[10%]">Sumber Data</th>
-                  <th className="px-3 py-3 font-semibold border-r border-[#005a9c] text-center w-[12%]">Status</th>
-                  <th className="px-3 py-3 font-semibold border-r border-[#005a9c] text-center w-[10%]">Tanggal dihubungi</th>
+                  <th className="px-3 py-3 font-semibold border-r border-white text-center w-[15%]">Tanggal Masuk</th>
+                  <th className="px-3 py-3 font-semibold border-r border-white text-center w-[18%]">Nama Leads</th>
+                  <th className="px-3 py-3 font-semibold border-r border-white text-center w-[22%]">Kontak</th>
+                  <th className="px-3 py-3 font-semibold border-r border-white text-center w-[10%]">Tanggal Lahir</th>
+                  <th className="px-3 py-3 font-semibold border-r border-white text-center w-[10%]">Sumber Data</th>
+                  <th className="px-3 py-3 font-semibold border-r border-white text-center w-[12%]">Status</th>
+                  <th className="px-3 py-3 font-semibold border-r border-white text-center w-[10%]">Tanggal dihubungi</th>
                   <th className="px-3 py-3 font-semibold text-center w-[8%]">Aksi</th>
                 </tr>
               </thead>

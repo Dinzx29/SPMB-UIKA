@@ -388,16 +388,16 @@ const TabelFunnelPendaftaran = ({ periode = '2027 Genap' }) => {
       <div className="overflow-x-auto border border-gray-200 rounded-sm">
         <table className="w-full text-left text-[13px] text-gray-700 border-collapse min-w-[1000px]">
           <thead>
-            <tr className="bg-[#0f3b66] text-white">
-              <th className="px-4 py-4 font-semibold border-r border-[#1e4f80] w-[22%]">Unit Kerja / Program Studi</th>
-              <th className="px-2 py-4 font-semibold text-center border-r border-[#1e4f80] w-[8%]">Peminat</th>
-              <th className="px-2 py-4 font-semibold text-center border-r border-[#1e4f80] w-[8%]">Pendaftar</th>
-              <th className="px-2 py-4 font-semibold text-center border-r border-[#1e4f80] w-[8%]">Lulus</th>
-              <th className="px-2 py-4 font-semibold text-center border-r border-[#1e4f80] w-[9%]">Daftar Ulang</th>
-              <th className="px-2 py-4 font-semibold text-center border-r border-[#1e4f80] w-[9%]">Mahasiswa</th>
-              <th className="px-2 py-4 font-semibold text-center border-r border-[#1e4f80] w-[9%]">Mahasiswa<br/>Periode<br/>{prevPeriodCode}</th>
-              <th className="px-2 py-4 font-semibold text-center border-r border-[#1e4f80] w-[10%]">Perbandingan<br/>({currPeriodCode} / {prevPeriodCode} x 100%)</th>
-              <th className="px-4 py-4 font-semibold text-center w-[17%]">3 Kota / Kabupaten<br/>Peminat Terbanyak</th>
+            <tr className="bg-[#004b87] text-white">
+              <th className="px-4 py-3.5 font-semibold text-center border-r border-white w-[22%]">Unit Kerja / Program Studi</th>
+              <th className="px-2 py-3.5 font-semibold text-center border-r border-white w-[8%]">Peminat</th>
+              <th className="px-2 py-3.5 font-semibold text-center border-r border-white w-[8%]">Pendaftar</th>
+              <th className="px-2 py-3.5 font-semibold text-center border-r border-white w-[8%]">Lulus</th>
+              <th className="px-2 py-3.5 font-semibold text-center border-r border-white w-[9%]">Daftar Ulang</th>
+              <th className="px-2 py-3.5 font-semibold text-center border-r border-white w-[9%]">Mahasiswa</th>
+              <th className="px-2 py-3.5 font-semibold text-center border-r border-white w-[9%]">Mahasiswa<br/>Periode<br/>{prevPeriodCode}</th>
+              <th className="px-2 py-3.5 font-semibold text-center border-r border-white w-[10%]">Perbandingan<br/>({currPeriodCode} / {prevPeriodCode} x 100%)</th>
+              <th className="px-4 py-3.5 font-semibold text-center w-[17%]">3 Kota / Kabupaten<br/>Peminat Terbanyak</th>
             </tr>
           </thead>
           <tbody>

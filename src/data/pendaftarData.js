@@ -640,29 +640,36 @@ export const buildPendaftarDetail = (item) => {
   const isKip = (item.ketJalur || '').toLowerCase().includes('kip');
 
   const firstProdi = item.prodi?.[0] || '';
+  const isRplProgram =
+    Boolean(item.tipeRpl) ||
+    (item.ketJalur || '').toUpperCase().includes('RPL') ||
+    (item.jalur || '').toUpperCase().includes('RPL');
+
   const jenisProgramDisplay =
     override.jenisProgramDisplay ||
-    (firstProdi.startsWith('S3')
-      ? 'Doktoral'
-      : firstProdi.startsWith('S2')
-        ? 'Magister'
-        : firstProdi.startsWith('Prof')
-          ? 'Profesi'
-          : 'Sarjana');
+    (isRplProgram
+      ? 'Rekognisi Pembelajaran Lampau'
+      : firstProdi.startsWith('S3')
+        ? 'Doktoral'
+        : firstProdi.startsWith('S2')
+          ? 'Magister'
+          : firstProdi.startsWith('Prof')
+            ? 'Profesi'
+            : 'Sarjana');
 
   const jenisProgram =
     override.jenisProgram ||
-    (firstProdi.startsWith('S3') || firstProdi.startsWith('S2')
-      ? 'Pascasarjana'
-      : (item.ketJalur || '').includes('RPL')
-        ? 'RPL'
+    (isRplProgram
+      ? 'Rekognisi Pembelajaran Lampau'
+      : firstProdi.startsWith('S3') || firstProdi.startsWith('S2')
+        ? 'Pascasarjana'
         : (item.ketJalur || '').includes('Karyawan')
           ? 'Karyawan'
           : 'Reguler');
 
   const femaleHints = ['SUCI', 'SITI', 'NURUL', 'PUTRI', 'DEWI', 'NADIA', 'INTAN', 'RINA', 'YULIA', 'RAHMA', 'ANNISA', 'FITRIA', 'SHINTA', 'AULIA', 'KARTIKA', 'SALMA', 'CITRA', 'NABILA', 'WULAN', 'SALSA', 'ZAHRA', 'MELATI', 'SYIFA', 'DIVIA', 'DIA', 'AISYAH', 'RICKA'];
   const firstWord = (item.nama || '').trim().split(/\s+/)[0].toUpperCase();
-  const inferredGender = override.jenisKelamin || (femaleHints.includes(firstWord) ? 'P' : h % 2 === 0 ? 'L' : 'P');
+  const inferredGender = item.jenisKelamin || override.jenisKelamin || (femaleHints.includes(firstWord) ? 'P' : h % 2 === 0 ? 'L' : 'P');
 
   const birthYear = firstProdi.startsWith('S3') || firstProdi.startsWith('S2')
     ? 1984 + (h % 14)
@@ -686,12 +693,203 @@ export const buildPendaftarDetail = (item) => {
   const dom = DOMISILI_CITIES[h % DOMISILI_CITIES.length];
   const periodeMatch = (item.jalur || '').match(/^\d{4}\s+(?:Ganjil|Genap)/i);
   const periodeShort = periodeMatch ? periodeMatch[0] : '2026 Ganjil';
+  const jalurParts = (item.jalur || '').split(' - ').map((s) => s.trim()).filter(Boolean);
+  const gelombang = item.gelombang || jalurParts[1] || 'Gelombang 1';
+  const ketParts = (item.ketJalur || '').split(' - ').map((s) => s.trim()).filter(Boolean);
+  const jalurPendaftaran = item.jalurPendaftaran || ketParts[0] || 'SELEKSI MANDIRI';
+  const sistemKuliah = item.sistemKuliah || ketParts[1] || 'Reguler';
   const periodeFull = `${item.jalur}${item.ketJalur ? ` - ${item.ketJalur}` : ''}`;
+
+  const PRODI_RPL_COURSES = {
+    'S1 - Ilmu Hukum': {
+      totalSks: 144,
+      semesters: [
+        {
+          semester: 'Semester 1',
+          courses: [
+            { kode: 'HKM101', nama: 'Pengantar Ilmu Hukum', sks: 3, jenis: 'Wajib' },
+            { kode: 'HKM102', nama: 'Pengantar Hukum Indonesia', sks: 3, jenis: 'Wajib' },
+            { kode: 'HKM103', nama: 'Ilmu Negara', sks: 2, jenis: 'Wajib' },
+            { kode: 'UIK101', nama: 'Pendidikan Agama Islam', sks: 2, jenis: 'Wajib' },
+            { kode: 'UIK107', nama: 'Bahasa Indonesia', sks: 2, jenis: 'Wajib' },
+          ],
+        },
+        {
+          semester: 'Semester 2',
+          courses: [
+            { kode: 'HKM104', nama: 'Hukum Perdata', sks: 3, jenis: 'Wajib' },
+            { kode: 'HKM105', nama: 'Hukum Pidana', sks: 3, jenis: 'Wajib' },
+            { kode: 'HKM106', nama: 'Hukum Tata Negara', sks: 3, jenis: 'Wajib' },
+            { kode: 'UIK106', nama: 'Pendidikan Kewarganegaraan', sks: 2, jenis: 'Wajib' },
+          ],
+        },
+      ],
+    },
+    'S1 - Ekonomi Syariah': {
+      totalSks: 144,
+      semesters: [
+        {
+          semester: 'Semester 1',
+          courses: [
+            { kode: 'EKS101', nama: 'Pengantar Ekonomi Mikro Islam', sks: 3, jenis: 'Wajib' },
+            { kode: 'EKS102', nama: 'Pengantar Akuntansi Syariah', sks: 3, jenis: 'Wajib' },
+            { kode: 'EKS103', nama: 'Fiqh Muamalah I', sks: 2, jenis: 'Wajib' },
+            { kode: 'UIK101', nama: 'Pendidikan Agama Islam', sks: 2, jenis: 'Wajib' },
+            { kode: 'UIK107', nama: 'Bahasa Indonesia', sks: 2, jenis: 'Wajib' },
+          ],
+        },
+        {
+          semester: 'Semester 2',
+          courses: [
+            { kode: 'EKS104', nama: 'Pengantar Ekonomi Makro Islam', sks: 3, jenis: 'Wajib' },
+            { kode: 'EKS105', nama: 'Matematika Ekonomi', sks: 3, jenis: 'Wajib' },
+            { kode: 'EKS106', nama: 'Ushul Fiqh Ekonomi', sks: 2, jenis: 'Wajib' },
+            { kode: 'UIK106', nama: 'Pendidikan Kewarganegaraan', sks: 2, jenis: 'Wajib' },
+          ],
+        },
+      ],
+    },
+    'S1 - Manajemen': {
+      totalSks: 144,
+      semesters: [
+        {
+          semester: 'Semester 1',
+          courses: [
+            { kode: 'MNJ101', nama: 'Pengantar Manajemen', sks: 3, jenis: 'Wajib' },
+            { kode: 'MNJ102', nama: 'Pengantar Bisnis', sks: 3, jenis: 'Wajib' },
+            { kode: 'MNJ103', nama: 'Pengantar Akuntansi I', sks: 3, jenis: 'Wajib' },
+            { kode: 'UIK107', nama: 'Bahasa Indonesia', sks: 2, jenis: 'Wajib' },
+          ],
+        },
+        {
+          semester: 'Semester 2',
+          courses: [
+            { kode: 'MNJ104', nama: 'Manajemen Sumber Daya Manusia', sks: 3, jenis: 'Wajib' },
+            { kode: 'MNJ105', nama: 'Manajemen Pemasaran', sks: 3, jenis: 'Wajib' },
+            { kode: 'UIK106', nama: 'Pendidikan Kewarganegaraan', sks: 2, jenis: 'Wajib' },
+          ],
+        },
+      ],
+    },
+    'S1 - Teknik Informatika': {
+      totalSks: 144,
+      semesters: [
+        {
+          semester: 'Semester 1',
+          courses: [
+            { kode: 'TIF101', nama: 'Algoritma dan Pemrograman Dasar', sks: 3, jenis: 'Wajib' },
+            { kode: 'TIF102', nama: 'Praktikum Algoritma dan Pemrograman', sks: 1, jenis: 'Wajib' },
+            { kode: 'TIF103', nama: 'Matematika Diskrit', sks: 3, jenis: 'Wajib' },
+            { kode: 'TIF104', nama: 'Sistem Digital', sks: 2, jenis: 'Wajib' },
+            { kode: 'UIK107', nama: 'Bahasa Indonesia', sks: 2, jenis: 'Wajib' },
+          ],
+        },
+        {
+          semester: 'Semester 2',
+          courses: [
+            { kode: 'TIF105', nama: 'Struktur Data dan Algoritma', sks: 3, jenis: 'Wajib' },
+            { kode: 'TIF106', nama: 'Basis Data Dasar', sks: 3, jenis: 'Wajib' },
+            { kode: 'UIK106', nama: 'Pendidikan Kewarganegaraan', sks: 2, jenis: 'Wajib' },
+          ],
+        },
+      ],
+    },
+    'S1 - Pendidikan Agama Islam': {
+      totalSks: 144,
+      semesters: [
+        {
+          semester: 'Semester 1',
+          courses: [
+            { kode: 'PAI101', nama: 'Ilmu Pendidikan Islam', sks: 3, jenis: 'Wajib' },
+            { kode: 'PAI102', nama: 'Ulumul Qur\'an', sks: 2, jenis: 'Wajib' },
+            { kode: 'PAI103', nama: 'Ulumul Hadits', sks: 2, jenis: 'Wajib' },
+            { kode: 'UIK107', nama: 'Bahasa Indonesia', sks: 2, jenis: 'Wajib' },
+          ],
+        },
+        {
+          semester: 'Semester 2',
+          courses: [
+            { kode: 'PAI104', nama: 'Fiqh Ibadah dan Muamalah', sks: 3, jenis: 'Wajib' },
+            { kode: 'PAI105', nama: 'Psikologi Pendidikan Islam', sks: 2, jenis: 'Wajib' },
+            { kode: 'UIK106', nama: 'Pendidikan Kewarganegaraan', sks: 2, jenis: 'Wajib' },
+          ],
+        },
+      ],
+    },
+    'S1 - Teknik Mesin': {
+      totalSks: 144,
+      semesters: [
+        {
+          semester: 'Semester 1',
+          courses: [
+            { kode: 'TMS101', nama: 'Fisika Dasar', sks: 2, jenis: 'Wajib' },
+            { kode: 'TMS102', nama: 'Praktikum Fisika Dasar', sks: 1, jenis: 'Wajib' },
+            { kode: 'TMS103', nama: 'Kalkulus I', sks: 3, jenis: 'Wajib' },
+            { kode: 'TMS104', nama: 'Gambar Teknik', sks: 2, jenis: 'Wajib' },
+            { kode: 'TMS105', nama: 'Material Teknik', sks: 2, jenis: 'Wajib' },
+          ],
+        },
+        {
+          semester: 'Semester 2',
+          courses: [
+            { kode: 'TMS106', nama: 'Kalkulus II', sks: 3, jenis: 'Wajib' },
+            { kode: 'TMS107', nama: 'Statika Struktur', sks: 3, jenis: 'Wajib' },
+            { kode: 'UIK106', nama: 'Pendidikan Kewarganegaraan', sks: 2, jenis: 'Wajib' },
+          ],
+        },
+      ],
+    },
+  };
+
+  const defaultProdiRpl = {
+    totalSks: firstProdi.startsWith('S3') ? 42 : firstProdi.startsWith('S2') ? 36 : 144,
+    semesters: [
+      {
+        semester: 'Semester 1',
+        courses: [
+          { kode: 'UIK101', nama: 'Pendidikan Agama Islam', sks: 2, jenis: 'Wajib' },
+          { kode: 'UIK107', nama: 'Bahasa Indonesia', sks: 2, jenis: 'Wajib' },
+          { kode: 'UIK108', nama: 'Bahasa Inggris Akademik', sks: 2, jenis: 'Wajib' },
+        ],
+      },
+      {
+        semester: 'Semester 2',
+        courses: [
+          { kode: 'UIK106', nama: 'Pendidikan Kewarganegaraan', sks: 2, jenis: 'Wajib' },
+          { kode: 'UIK109', nama: 'Pendidikan Pancasila', sks: 2, jenis: 'Wajib' },
+        ],
+      },
+    ],
+  };
+
+  const prodiRplTemplate = PRODI_RPL_COURSES[firstProdi] || defaultProdiRpl;
+  const rplSemesters = prodiRplTemplate.semesters.map((sem, semIdx) => ({
+    semester: sem.semester,
+    courses: sem.courses.map((mk, mkIdx) => {
+      const diajukan = isFinal && semIdx === 0 && mkIdx < 2;
+      return {
+        ...mk,
+        diajukan,
+        diakui: false,
+        nilai: '-',
+        buktiPortofolio: diajukan ? `Portofolio_${mk.kode}_${item.kode}.pdf` : '',
+        status: diajukan ? 'Menunggu Verifikasi' : '-',
+      };
+    }),
+  }));
+  const sksDiajukan = rplSemesters.reduce(
+    (sum, s) => sum + s.courses.filter((c) => c.diajukan).reduce((cSum, c) => cSum + c.sks, 0),
+    0
+  );
+  const sksDiakui = 0;
 
   return {
     sourceItem: item,
     periodeShort,
     periodeFull,
+    gelombang,
+    jalurPendaftaran,
+    sistemKuliah,
     tanggalDaftarLabel,
     tanggalLahirLabel: formatDateIndo(tanggalLahir),
     jenisProgramDisplay,
@@ -702,13 +900,14 @@ export const buildPendaftarDetail = (item) => {
       tempatLahir: override.tempatLahir || PLACE_BIRTH_LIST[h % PLACE_BIRTH_LIST.length],
       tanggalLahir,
       jenisKelamin: inferredGender,
-      agama: override.agama || 'Islam',
-      suku: override.suku || SUKU_LIST[h % SUKU_LIST.length],
+      agama: item.agama !== undefined ? item.agama : (override.agama || 'Islam'),
+      suku: item.suku !== undefined ? item.suku : (override.suku || SUKU_LIST[h % SUKU_LIST.length]),
       jenisProgram,
       tanggalDaftar: tanggalDaftarRaw,
       tanggalAktivasi,
       aktif: isAktif,
       finalisasiData: isFinal,
+      daftarOnline: item.daftarOnline !== undefined ? item.daftarOnline : true,
       generateTagihan: isAktif,
       kipKuliah: isKip,
       umumkanKelulusan: isLulus,
@@ -756,10 +955,20 @@ export const buildPendaftarDetail = (item) => {
       ibuPekerjaan: h % 2 === 0 ? 'Ibu Rumah Tangga' : 'Guru',
     },
     pendidikan: {
+      jenjang: firstProdi.startsWith('S3') ? 'S2 / Magister' : firstProdi.startsWith('S2') ? 'S1 / Sarjana' : 'SMA / Sederajat',
       asalInstitusi: override.pendidikanKampus || (firstProdi.startsWith('S3') || firstProdi.startsWith('S2') ? 'Universitas Ibn Khaldun Bogor' : 'SMAN 1 CIBINONG'),
       jurusan: override.jurusanAsal || (firstProdi.startsWith('S3') || firstProdi.startsWith('S2') ? 'Pendidikan Islam' : 'IPA / IPS'),
       tahunLulus: override.tahunLulusAsal || String(Number(birthYear) + 18),
       nilai: override.nilaiAsal || (firstProdi.startsWith('S3') || firstProdi.startsWith('S2') ? '3.65' : '86.50'),
+    },
+    rplMataKuliah: {
+      sksDiajukan,
+      sksDiakui,
+      sksHarusDitempuh: Math.max(0, prodiRplTemplate.totalSks - sksDiakui),
+      asesor: statuses.includes('Menunggu Asesor')
+        ? '1. Dr. H. Ahmad Fauzi, M.Kom.'
+        : '1. Belum ada asesor ditugaskan.',
+      semesters: rplSemesters,
     },
     keuangan: [
       {

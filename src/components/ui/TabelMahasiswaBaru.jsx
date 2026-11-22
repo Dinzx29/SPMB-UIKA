@@ -268,17 +268,17 @@ const TabelMahasiswaBaru = ({ periode = '2027 Genap' }) => {
 
                     {/* HEADER TABEL 2 TINGKAT */}
                     <thead>
-                        <tr className="bg-[#004b87] text-white text-center font-bold border-b border-white/20">
-                            <th rowSpan="2" className="py-4 px-4 text-center font-bold tracking-wide w-[40%] align-middle border-r border-white/30">
+                        <tr className="bg-[#004b87] text-white text-center font-bold border-b border-white">
+                            <th rowSpan="2" className="py-4 px-4 text-center font-bold tracking-wide w-[40%] align-middle border-r border-white">
                                 Unit Kerja / Program Studi
                             </th>
                             <th colSpan="5" className="py-2.5 px-2 text-center text-[13px] font-bold tracking-wide">
                                 Jumlah Mahasiswa Baru Periode {isGenap ? 'Genap' : 'Ganjil'}
                             </th>
                         </tr>
-                        <tr className="bg-[#004b87] text-white text-center text-[13px] font-semibold divide-x divide-white/20">
+                        <tr className="bg-[#004b87] text-white text-center text-[13px] font-semibold divide-x divide-white">
                             {tahunList.map((tahun) => (
-                                <th key={tahun} className="py-2 px-2 w-[12%] border-t border-white/30">
+                                <th key={tahun} className="py-2 px-2 w-[12%] border-t border-white">
                                     {tahun}
                                 </th>
                             ))}
@@ -293,9 +293,11 @@ const TabelMahasiswaBaru = ({ periode = '2027 Genap' }) => {
                                 <React.Fragment key={univ.id}>
                                     {/* BARIS UNIVERSITAS */}
                                     <tr className="bg-white hover:bg-gray-50 transition-colors font-bold text-gray-900">
-                                        <td className="py-3 px-4 flex items-center gap-2 cursor-pointer select-none" onClick={() => toggleExpand(univ.id)}>
-                                            <span className="text-[10px] text-gray-600">{isUnivOpen ? '▼' : '▶'}</span>
-                                            <span>{univ.title}</span>
+                                        <td className="py-3 px-4 cursor-pointer select-none" onClick={() => toggleExpand(univ.id)}>
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-[10px] text-gray-600">{isUnivOpen ? '▼' : '▶'}</span>
+                                                <span>{univ.title}</span>
+                                            </div>
                                         </td>
                                         {renderYearCells(univ, 'text-[15px]')}
                                     </tr>
@@ -305,10 +307,12 @@ const TabelMahasiswaBaru = ({ periode = '2027 Genap' }) => {
                                         const isFakOpen = expanded.includes(fakultas.id);
                                         return (
                                             <React.Fragment key={fakultas.id}>
-                                                <tr className="bg-[#f8f9fa] hover:bg-gray-100 transition-colors font-bold text-gray-800">
-                                                    <td className="py-3 px-4 pl-10 flex items-center gap-2 cursor-pointer select-none" onClick={() => toggleExpand(fakultas.id)}>
-                                                        <span className="text-[10px] text-gray-600">{isFakOpen ? '▼' : '▶'}</span>
-                                                        <span>{fakultas.title}</span>
+                                                <tr className="bg-white hover:bg-gray-50 transition-colors font-bold text-gray-800">
+                                                    <td className="py-3 px-4 pl-10 cursor-pointer select-none" onClick={() => toggleExpand(fakultas.id)}>
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="text-[10px] text-gray-600">{isFakOpen ? '▼' : '▶'}</span>
+                                                            <span>{fakultas.title}</span>
+                                                        </div>
                                                     </td>
                                                     {renderYearCells(fakultas, 'text-[14px]')}
                                                 </tr>

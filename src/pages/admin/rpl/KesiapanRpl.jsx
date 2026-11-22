@@ -1,11 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import FilterSection from '../../../components/kesiapan-rpl/FilterSection';
 import TableKesiapan from '../../../components/kesiapan-rpl/TableKesiapan';
-import ModalTambah from '../../../components/kesiapan-rpl/ModalTambah';
-import ModalDetail from '../../../components/kesiapan-rpl/ModalDetail';
 import { INITIAL_KESIAPAN_DATA } from '../../../data/kesiapanData';
 
 const KesiapanRpl = () => {
+  const navigate = useNavigate();
   // State Filter
   const [periode, setPeriode] = useState('2026 Genap');
   const [tahunKurikulum, setTahunKurikulum] = useState('-- Semua Tahun Kurikulum --');
@@ -17,9 +17,7 @@ const KesiapanRpl = () => {
   const [data, setData] = useState(INITIAL_KESIAPAN_DATA);
   const [selectedIds, setSelectedIds] = useState([]);
 
-  // State Modal & Notifikasi
-  const [isModalTambahOpen, setIsModalTambahOpen] = useState(false);
-  const [detailProdi, setDetailProdi] = useState(null);
+  // State Notifikasi
   const [notification, setNotification] = useState(null);
 
   // State Custom Popup Alert (Pengganti alert browser "localhost says")
@@ -146,7 +144,7 @@ const KesiapanRpl = () => {
     }
   };
 
-  // Handler Hapus Single / Bulk dengan Custom Modal Konfirmasi
+  // Handler Konfirmasi Hapus Single / Bulk dengan Custom Modal Konfirmasi
   const handleDeleteSingle = (prodiId) => {
     showConfirm(
       'Konfirmasi Hapus Data',
@@ -184,25 +182,6 @@ const KesiapanRpl = () => {
         showNotification(`${selectedIds.length} data berhasil dihapus.`, 'info');
       }
     );
-  };
-
-  // Handler Tambah / Update Prodi
-  const handleSaveTambah = (newConfig) => {
-    setData(prev =>
-      prev.map(f => ({
-        ...f,
-        prodiList: f.prodiList.map(p => {
-          if (p.id === newConfig.prodiId) {
-            return {
-              ...p,
-              ...newConfig
-            };
-          }
-          return p;
-        })
-      }))
-    );
-    showNotification('Konfigurasi kesiapan RPL prodi berhasil disimpan!');
   };
 
   return (
@@ -262,7 +241,7 @@ const KesiapanRpl = () => {
         {/* TOMBOL AKSI ATAS TABEL: + Tambah & Hapus */}
         <div className="flex justify-end items-center gap-2.5 pt-1">
           <button
-            onClick={() => setIsModalTambahOpen(true)}
+            onClick={() => navigate('/admin/rpl/data_kesiapan_rpl')}
             className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-4 h-[36px] rounded-md text-[13px] font-semibold transition-all shadow-2xs hover:shadow-xs active:scale-[0.98] cursor-pointer"
           >
             <span className="text-[17px] leading-none">+</span>
@@ -288,26 +267,11 @@ const KesiapanRpl = () => {
           onToggleSelect={handleToggleSelect}
           onToggleSelectFaculty={handleToggleSelectFaculty}
           onToggleSelectAll={handleToggleSelectAll}
-          onViewDetail={(p) => setDetailProdi(p)}
+          onViewDetail={(p) => navigate('/admin/rpl/data_kesiapan_rpl', { state: { prodi: p } })}
           onDeleteProdi={handleDeleteSingle}
         />
 
       </div>
-
-      {/* MODAL TAMBAH KONFIGURASI */}
-      <ModalTambah
-        isOpen={isModalTambahOpen}
-        onClose={() => setIsModalTambahOpen(false)}
-        onSave={handleSaveTambah}
-        faculties={data}
-      />
-
-      {/* MODAL DETAIL CPMK & KONVERSI */}
-      <ModalDetail
-        isOpen={Boolean(detailProdi)}
-        onClose={() => setDetailProdi(null)}
-        prodi={detailProdi}
-      />
 
       {/* ===== POP UP ALERT RAPI & FORMAL (PENGGANTI BROWSER ALERT "localhost:xxxx says") ===== */}
       {alertModal.isOpen && (

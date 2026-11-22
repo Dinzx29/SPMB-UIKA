@@ -1,110 +1,347 @@
-import React, { useState } from 'react';
+import { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { PERIODE_PENDAFTARAN_DATA } from '../../../data/pengaturanData';
+import { PeriodeFilterSection } from '../../../components/pengaturan/FilterPengaturan';
+import { PeriodeTableSection } from '../../../components/pengaturan/TabelPengaturan';
+import { ModalKonfirmasiHapus } from '../../../components/pengaturan/ModalPengaturan';
+import {
+  useGelombangOptions,
+  useJalurOptions,
+  useSistemKuliahOptions,
+} from '../../../hooks/useReferensi';
+
+/** Alamat: /admin/pengaturan/periode | Komponen UI: src/components/pengaturan/ */
+
+const STATUS_OPTIONS = ['-- Semua Status --', 'Aktif', 'Belum Aktif', 'Kadaluarsa'];
+
+const SEARCH_CATEGORY_OPTIONS = [
+  '-- Semua --',
+  'Nama Periode Pendaftaran',
+  'Jalur Pendaftaran',
+  'Waktu Pelaksanaan',
+  'Bayar',
+  'Status',
+  'Funnel Pendaftaran',
+];
 
 const PeriodePendaftaran = () => {
-  const [dataList] = useState(PERIODE_PENDAFTARAN_DATA);
-  const [searchQuery, setSearchQuery] = useState('');
+  const navigate = useNavigate();
+  const location = useLocation();
+  const incomingNewPeriode = location.state?.newPeriode || null;
 
-  const filteredData = dataList.filter(item => 
-    item.nama.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.kode.includes(searchQuery)
+  const [dataList, setDataList] = useState(() =>
+    incomingNewPeriode ? [incomingNewPeriode, ...PERIODE_PENDAFTARAN_DATA] : PERIODE_PENDAFTARAN_DATA
   );
 
+  // Filter States (default 2026 Genap persis seperti tampilan SIAKAD)
+  const gelombangOptions = useGelombangOptions('-- Semua Gelombang --');
+  const jalurOptions = useJalurOptions('-- Semua Jalur Pendaftaran --');
+  const sistemKuliahOptions = useSistemKuliahOptions('-- Semua Sistem Kuliah --');
+  const [periodeFilter, setPeriodeFilter] = useState('2026 Genap');
+  const [gelombangFilter, setGelombangFilter] = useState('-- Semua Gelombang --');
+  const [jalurFilter, setJalurFilter] = useState('-- Semua Jalur Pendaftaran --');
+  const [sistemKuliahFilter, setSistemKuliahFilter] = useState('-- Semua Sistem Kuliah --');
+  const [statusFilter, setStatusFilter] = useState('-- Semua Status --');
+
+  // Search Toolbar & Pagination
+  const [searchCategory, setSearchCategory] = useState('-- Semua --');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [toast, setToast] = useState(null);
+
+  // Modal Konfirmasi Hapus
+  const [confirmModal, setConfirmModal] = useState({
+    isOpen: false,
+    isAnimating: false,
+    title: '',
+    message: '',
+    onConfirm: null,
+  });
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2600);
+  };
+
+  const periodeOptions = useMemo(() => {
+    const startYear = Math.max(2027, new Date().getFullYear());
+    const opts = ['-- Semua Periode --'];
+    for (let y = startYear; y >= 2020; y -= 1) {
+      opts.push(`${y} Genap`);
+      opts.push(`${y} Ganjil`);
+    }
+    return opts;
+  }, []);
+
+  const filteredData = useMemo(() => {
+    return dataList.filter((item) => {
+      if (periodeFilter !== '-- Semua Periode --' && item.periode !== periodeFilter) return false;
+
+      if (gelombangFilter !== '-- Semua Gelombang --') {
+        if (gelombangFilter.startsWith('KIP ')) {
+          const matchKip =
+            item.gelombang === gelombangFilter ||
+            (item.jalur || '').toLowerCase().includes('kip');
+          if (!matchKip) return false;
+        } else if (item.gelombang !== gelombangFilter) {
+          return false;
+        }
+      }
+
+      if (jalurFilter !== '-- Semua Jalur Pendaftaran --' && item.jalur !== jalurFilter) return false;
+
+      if (sistemKuliahFilter !== '-- Semua Sistem Kuliah --') {
+        if (sistemKuliahFilter === 'Karyawan RPL YAPE') {
+          const isRplKaryawan =
+            item.sistemKuliah === 'Karyawan RPL YAPE' ||
+            (item.sistemKuliah === 'Karyawan' && (item.jalur || '').toLowerCase().includes('rpl'));
+          if (!isRplKaryawan) return false;
+        } else if (sistemKuliahFilter === 'Reguler Sore') {
+          if (item.sistemKuliah !== 'Reguler Sore' && item.sistemKuliah !== 'Reguler') return false;
+        } else if (item.sistemKuliah !== sistemKuliahFilter) {
+          return false;
+        }
+      }
+
+      if (statusFilter !== '-- Semua Status --' && item.status !== statusFilter) return false;
+
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) return true;
+
+      const jalurFull = `${item.periode} - ${item.gelombang} ${item.jalur} - ${item.sistemKuliah}`.toLowerCase();
+      const waktuFull = `${item.waktuPelaksanaan} ${item.pendaftaranDibuka ? 'pendaftaran dibuka' : 'pendaftaran ditutup'}`.toLowerCase();
+      const bayarText = item.bayar ? 'ya bayar berbayar aktif ✓' : 'tidak gratis x';
+      const funnelText = `peminat ${item.funnel.peminat} pendaftar ${item.funnel.pendaftar} lulus ${item.funnel.lulus} daftar ulang ${item.funnel.daftarUlang} mahasiswa ${item.funnel.mahasiswa}`;
+
+      if (searchCategory === 'Nama Periode Pendaftaran') return item.namaPeriode.toLowerCase().includes(q);
+      if (searchCategory === 'Jalur Pendaftaran') return jalurFull.includes(q);
+      if (searchCategory === 'Waktu Pelaksanaan') return waktuFull.includes(q);
+      if (searchCategory === 'Bayar') return bayarText.includes(q);
+      if (searchCategory === 'Status') return item.status.toLowerCase().includes(q);
+      if (searchCategory === 'Funnel Pendaftaran') return funnelText.includes(q);
+
+      return (
+        item.namaPeriode.toLowerCase().includes(q) ||
+        jalurFull.includes(q) ||
+        waktuFull.includes(q) ||
+        item.status.toLowerCase().includes(q) ||
+        funnelText.includes(q)
+      );
+    });
+  }, [
+    dataList,
+    periodeFilter,
+    gelombangFilter,
+    jalurFilter,
+    sistemKuliahFilter,
+    statusFilter,
+    searchCategory,
+    searchQuery,
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * pageSize;
+  const paginatedData = filteredData.slice(startIndex, startIndex + pageSize);
+
+  const paginationPages = useMemo(() => {
+    if (totalPages <= 5) return Array.from({ length: totalPages }, (_, i) => i + 1);
+    if (safePage <= 3) return [1, 2, 3, 4, '...', totalPages];
+    if (safePage >= totalPages - 2) {
+      return [1, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+    }
+    return [1, '...', safePage - 1, safePage, safePage + 1, '...', totalPages];
+  }, [safePage, totalPages]);
+
+  const pageIds = paginatedData.map((r) => r.id);
+  const isAllPageSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.includes(id));
+
+  const toggleSelectAllPage = () => {
+    if (isAllPageSelected) {
+      setSelectedIds((prev) => prev.filter((id) => !pageIds.includes(id)));
+    } else {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...pageIds])));
+    }
+  };
+
+  const toggleSelectRow = (id) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const handleToggleActiveStatus = (item) => {
+    const nextStatus = item.status === 'Aktif' ? 'Belum Aktif' : 'Aktif';
+    setDataList((prev) =>
+      prev.map((row) =>
+        row.id === item.id
+          ? { ...row, status: nextStatus, pendaftaranDibuka: nextStatus === 'Aktif' }
+          : row
+      )
+    );
+    showToast(`Status "${item.namaPeriode}" diubah menjadi ${nextStatus}.`);
+  };
+
+  const openConfirmDelete = (title, message, onConfirm) => {
+    setConfirmModal({ isOpen: true, isAnimating: false, title, message, onConfirm });
+    setTimeout(() => setConfirmModal((prev) => ({ ...prev, isAnimating: true })), 20);
+  };
+
+  const closeConfirmModal = () => {
+    setConfirmModal((prev) => ({ ...prev, isAnimating: false }));
+    setTimeout(() => {
+      setConfirmModal({ isOpen: false, isAnimating: false, title: '', message: '', onConfirm: null });
+    }, 200);
+  };
+
+  const handleDeleteSingle = (item) => {
+    openConfirmDelete(
+      'Konfirmasi Hapus Periode',
+      `Apakah Anda yakin ingin menghapus "${item.namaPeriode}" (${item.periode} - ${item.gelombang})?`,
+      () => {
+        setDataList((prev) => prev.filter((row) => row.id !== item.id));
+        setSelectedIds((prev) => prev.filter((id) => id !== item.id));
+        closeConfirmModal();
+        showToast(`Periode "${item.namaPeriode}" berhasil dihapus.`);
+      }
+    );
+  };
+
+  const handleDeleteBulk = () => {
+    if (selectedIds.length === 0) {
+      showToast('Pilih minimal satu data periode terlebih dahulu.');
+      return;
+    }
+    openConfirmDelete(
+      'Konfirmasi Hapus Terpilih',
+      `Apakah Anda yakin ingin menghapus ${selectedIds.length} periode pendaftaran yang dipilih?`,
+      () => {
+        const count = selectedIds.length;
+        setDataList((prev) => prev.filter((row) => !selectedIds.includes(row.id)));
+        setSelectedIds([]);
+        closeConfirmModal();
+        showToast(`${count} periode pendaftaran berhasil dihapus.`);
+      }
+    );
+  };
+
   return (
-    <div className="w-full bg-[#f4f6f9] min-h-screen pb-16 font-sans">
-      <div className="max-w-[1550px] mx-auto px-4 sm:px-6 pt-4">
-        
-        {/* BREADCRUMB */}
-        <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-2">
-          <svg className="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-          <span className="text-slate-400">›</span>
-          <span className="hover:text-slate-700 cursor-pointer">Pengaturan</span>
-          <span className="text-slate-400">›</span>
-          <span className="text-slate-700 font-semibold">Periode Pendaftaran</span>
-        </div>
-
-        {/* HEADER */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
-          <h1 className="text-[22px] font-bold text-slate-900 tracking-tight">
-            Periode Pendaftaran
-          </h1>
-          <button
-            type="button"
-            onClick={() => alert('Fitur tambah periode siap digunakan')}
-            className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-3.5 py-2 rounded text-[13px] font-semibold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
+    <div className="w-full bg-[#f4f6f9] min-h-screen pb-16 font-sans text-slate-800 animate-fadeIn">
+      {toast &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="fixed top-5 right-5 z-[9998] bg-[#00a65a] text-white px-4 py-2.5 rounded shadow-lg text-[13.5px] flex items-center gap-2 animate-fadeIn">
+            <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
             </svg>
-            <span>Tambah Periode</span>
-          </button>
-        </div>
+            <span>{toast}</span>
+          </div>,
+          document.body
+        )}
 
-        {/* CARD TABEL */}
-        <div className="bg-white rounded-sm shadow-2xs border border-slate-200 border-t-4 border-t-[#0073b7] overflow-hidden">
-          <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-            <span className="text-xs text-slate-500 font-medium">
-              Total Periode: <strong className="text-slate-800">{filteredData.length}</strong>
-            </span>
-            <input
-              type="text"
-              placeholder="Cari Periode..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-[34px] px-3 border border-slate-300 rounded text-xs text-slate-700 outline-none focus:border-sky-500 w-64"
-            />
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 pt-4 space-y-4">
+        {/* BREADCRUMB & HEADER */}
+        <div>
+          <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-2">
+            <svg className="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span className="text-slate-400">›</span>
+            <span className="hover:text-slate-700 cursor-pointer">Pengaturan</span>
+            <span className="text-slate-400">›</span>
+            <span className="text-slate-700 font-semibold">Periode Pendaftaran</span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[13px] border-collapse">
-              <thead>
-                <tr className="bg-white border-b border-slate-200 text-slate-800 font-bold">
-                  <th className="py-3 px-4 w-[60px] text-center">No</th>
-                  <th className="py-3 px-4 w-[120px]">Kode</th>
-                  <th className="py-3 px-4">Nama Periode</th>
-                  <th className="py-3 px-4 w-[160px]">Tgl Buka</th>
-                  <th className="py-3 px-4 w-[160px]">Tgl Tutup</th>
-                  <th className="py-3 px-4 w-[120px] text-center">Pendaftar</th>
-                  <th className="py-3 px-4 w-[100px] text-center">Status</th>
-                  <th className="py-3 px-4 w-[100px] text-center">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
-                {filteredData.map((item, idx) => (
-                  <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3 px-4 text-center text-slate-500">{idx + 1}</td>
-                    <td className="py-3 px-4 font-mono font-bold text-slate-800">{item.kode}</td>
-                    <td className="py-3 px-4 font-semibold text-slate-900">{item.nama}</td>
-                    <td className="py-3 px-4 text-slate-600">{item.tglBuka}</td>
-                    <td className="py-3 px-4 text-slate-600">{item.tglTutup}</td>
-                    <td className="py-3 px-4 text-center font-bold text-sky-700">{item.jumlahPendaftar}</td>
-                    <td className="py-3 px-4 text-center">
-                      <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
-                        item.status === 'Aktif' 
-                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' 
-                          : 'bg-slate-100 text-slate-600 border border-slate-200'
-                      }`}>
-                        {item.status}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      <button className="text-sky-700 hover:text-sky-900 text-xs font-semibold hover:underline">
-                        Edit
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="flex items-baseline gap-2.5">
+            <h1 className="text-[24px] font-bold text-slate-900 tracking-tight">Pengaturan</h1>
+            <span className="text-[15px] text-slate-400 font-light">Daftar Periode Pendaftaran</span>
           </div>
         </div>
 
+        <PeriodeFilterSection
+          periodeOptions={periodeOptions}
+          gelombangOptions={gelombangOptions}
+          jalurOptions={jalurOptions}
+          sistemKuliahOptions={sistemKuliahOptions}
+          statusOptions={STATUS_OPTIONS}
+          periodeFilter={periodeFilter}
+          onPeriodeChange={(val) => {
+            setPeriodeFilter(val);
+            setCurrentPage(1);
+          }}
+          gelombangFilter={gelombangFilter}
+          onGelombangChange={(val) => {
+            setGelombangFilter(val);
+            setCurrentPage(1);
+          }}
+          jalurFilter={jalurFilter}
+          onJalurChange={(val) => {
+            setJalurFilter(val);
+            setCurrentPage(1);
+          }}
+          sistemKuliahFilter={sistemKuliahFilter}
+          onSistemKuliahChange={(val) => {
+            setSistemKuliahFilter(val);
+            setCurrentPage(1);
+          }}
+          statusFilter={statusFilter}
+          onStatusChange={(val) => {
+            setStatusFilter(val);
+            setCurrentPage(1);
+          }}
+        />
+
+        <PeriodeTableSection
+          searchCategory={searchCategory}
+          searchCategoryOptions={SEARCH_CATEGORY_OPTIONS}
+          onSearchCategoryChange={(val) => {
+            setSearchCategory(val);
+            setCurrentPage(1);
+          }}
+          searchQuery={searchQuery}
+          onSearchQueryChange={(val) => {
+            setSearchQuery(val);
+            setCurrentPage(1);
+          }}
+          onSearchSubmit={(e) => {
+            e.preventDefault();
+            setCurrentPage(1);
+          }}
+          onResetSearch={() => {
+            setSearchQuery('');
+            setSearchCategory('-- Semua --');
+            setCurrentPage(1);
+          }}
+          onAddClick={() => navigate('/admin/pengaturan/periode/tambah')}
+          onBulkDeleteClick={handleDeleteBulk}
+          paginatedData={paginatedData}
+          filteredTotal={filteredData.length}
+          selectedIds={selectedIds}
+          isAllPageSelected={isAllPageSelected}
+          onToggleSelectAllPage={toggleSelectAllPage}
+          onToggleSelectRow={toggleSelectRow}
+          onToggleActiveStatus={handleToggleActiveStatus}
+          onOpenDetail={(item) =>
+            navigate('/admin/pengaturan/periode/detail', { state: { periodeItem: item } })
+          }
+          onDeleteSingle={handleDeleteSingle}
+          startIndex={startIndex}
+          pageSize={pageSize}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+          safePage={safePage}
+          totalPages={totalPages}
+          paginationPages={paginationPages}
+          onPageChange={setCurrentPage}
+        />
       </div>
+
+      <ModalKonfirmasiHapus confirmModal={confirmModal} onClose={closeConfirmModal} />
     </div>
   );
 };
 
 export default PeriodePendaftaran;
-

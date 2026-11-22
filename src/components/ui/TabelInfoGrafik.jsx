@@ -639,17 +639,17 @@ const TabelInfoGrafik = ({
         <div className="overflow-x-auto border border-gray-200 rounded-sm relative z-10 mt-2">
           <table className="w-full text-left text-[13px] text-gray-700 border-collapse">
             <thead>
-              <tr className="bg-[#004488] text-white">
-                <th className="px-4 py-3 font-semibold border-r border-[#0f579f] w-1/2">
+              <tr className="bg-[#004b87] text-white">
+                <th className="px-4 py-3 font-semibold text-center border-r border-white w-1/2">
                   Unit Kerja / Program Studi
                 </th>
-                <th className="px-4 py-3 font-semibold text-center border-r border-[#0f579f] w-[12%]">
+                <th className="px-4 py-3 font-semibold text-center border-r border-white w-[12%]">
                   Pilihan 1
                 </th>
-                <th className="px-4 py-3 font-semibold text-center border-r border-[#0f579f] w-[12%]">
+                <th className="px-4 py-3 font-semibold text-center border-r border-white w-[12%]">
                   Pilihan 2
                 </th>
-                <th className="px-4 py-3 font-semibold text-center border-r border-[#0f579f] w-[12%]">
+                <th className="px-4 py-3 font-semibold text-center border-r border-white w-[12%]">
                   Pilihan 3
                 </th>
                 <th className="px-4 py-3 font-semibold text-center w-[12%]">Total</th>
@@ -658,26 +658,28 @@ const TabelInfoGrafik = ({
             <tbody>
               {!isEmptyPeriode && (
                 <>
-                  <tr className="bg-gray-100 font-bold text-gray-800 border-b border-gray-200">
+                  <tr className="bg-white font-bold text-gray-800 hover:bg-gray-50/70">
                     <td
-                      className="px-4 py-3 flex items-center gap-2 cursor-pointer"
+                      className="px-4 py-3 cursor-pointer"
                       onClick={() => toggleExpand(dataAktif.id)}
                     >
-                      <span className="text-gray-500 text-[10px] w-4">
-                        {expanded.includes(dataAktif.id) ? '▼' : '▶'}
-                      </span>
-                      {dataAktif.title}
+                      <div className="flex items-center gap-2">
+                        <span className="text-gray-500 text-[10px] w-4">
+                          {expanded.includes(dataAktif.id) ? '▼' : '▶'}
+                        </span>
+                        <span>{dataAktif.title}</span>
+                      </div>
                     </td>
-                    <td className="px-4 py-3 text-center border-l border-gray-200 tabular-nums">
+                    <td className="px-4 py-3 text-center tabular-nums">
                       {dataAktif.p1.toLocaleString('id-ID')}
                     </td>
-                    <td className="px-4 py-3 text-center border-l border-gray-200 tabular-nums">
+                    <td className="px-4 py-3 text-center tabular-nums">
                       {dataAktif.p2.toLocaleString('id-ID')}
                     </td>
-                    <td className="px-4 py-3 text-center border-l border-gray-200 tabular-nums">
+                    <td className="px-4 py-3 text-center tabular-nums">
                       {dataAktif.p3.toLocaleString('id-ID')}
                     </td>
-                    <td className="px-4 py-3 text-center border-l border-gray-200 tabular-nums">
+                    <td className="px-4 py-3 text-center tabular-nums">
                       {dataAktif.total.toLocaleString('id-ID')}
                     </td>
                   </tr>
@@ -685,26 +687,28 @@ const TabelInfoGrafik = ({
                   {expanded.includes(dataAktif.id) &&
                     dataAktif.children.map((fakultas) => (
                   <React.Fragment key={fakultas.id}>
-                    <tr className="bg-gray-50 font-bold text-gray-800 border-b border-gray-200">
+                    <tr className="bg-white font-bold text-gray-800 hover:bg-gray-50/70">
                       <td
-                        className="px-4 py-3 pl-10 flex items-center gap-2 cursor-pointer"
+                        className="px-4 py-3 pl-10 cursor-pointer"
                         onClick={() => toggleExpand(fakultas.id)}
                       >
-                        <span className="text-gray-500 text-[10px] w-4">
-                          {expanded.includes(fakultas.id) ? '▼' : '▶'}
-                        </span>
-                        {fakultas.title}
+                        <div className="flex items-center gap-2">
+                          <span className="text-gray-500 text-[10px] w-4">
+                            {expanded.includes(fakultas.id) ? '▼' : '▶'}
+                          </span>
+                          <span>{fakultas.title}</span>
+                        </div>
                       </td>
-                      <td className="px-4 py-3 text-center border-l border-gray-200 tabular-nums">
+                      <td className="px-4 py-3 text-center tabular-nums">
                         {fakultas.p1.toLocaleString('id-ID')}
                       </td>
-                      <td className="px-4 py-3 text-center border-l border-gray-200 tabular-nums">
+                      <td className="px-4 py-3 text-center tabular-nums">
                         {fakultas.p2.toLocaleString('id-ID')}
                       </td>
-                      <td className="px-4 py-3 text-center border-l border-gray-200 tabular-nums">
+                      <td className="px-4 py-3 text-center tabular-nums">
                         {fakultas.p3.toLocaleString('id-ID')}
                       </td>
-                      <td className="px-4 py-3 text-center border-l border-gray-200 tabular-nums">
+                      <td className="px-4 py-3 text-center tabular-nums">
                         {fakultas.total.toLocaleString('id-ID')}
                       </td>
                     </tr>

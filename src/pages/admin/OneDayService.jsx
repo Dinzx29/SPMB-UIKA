@@ -2,6 +2,11 @@ import { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import { basePendaftarList, buildPendaftarDetail } from '../../data/pendaftarData';
+import {
+  useGelombangOptions,
+  useJalurOptions,
+  useSistemKuliahOptions,
+} from '../../hooks/useReferensi';
 
 const SHORT_MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
@@ -536,22 +541,9 @@ const OneDayService = () => {
     return options;
   }, []);
 
-  const gelombangOptions = ['-- Semua Gelombang --', 'Gelombang 1', 'Gelombang 2', 'Gelombang 3'];
-  const jalurOptions = [
-    '-- Semua Jalur Pendaftaran --',
-    'PASCASARJANA (S2)',
-    'PASCASARJANA (S3)',
-    'SELEKSI MANDIRI',
-    'BEASISWA KIP',
-    'Jalur Prestasi',
-    'PPG (Guru Tertentu)',
-    'RPL PEROLEHAN SKS',
-    'RPL Transfer SKS',
-    'DISABILITAS',
-    'Jalur Afirmasi 1',
-    'Beasiswa Orang Tua Asuh',
-  ];
-  const sistemKuliahOptions = ['-- Semua Sistem Kuliah --', 'Reguler', 'Karyawan'];
+  const gelombangOptions = useGelombangOptions('-- Semua Gelombang --');
+  const jalurOptions = useJalurOptions('-- Semua Jalur Pendaftaran --');
+  const sistemKuliahOptions = useSistemKuliahOptions('-- Semua Sistem Kuliah --');
 
   const matchesTopFilters = useCallback((item) => {
     if (periode && periode !== '-- Semua Periode --') {
@@ -773,29 +765,84 @@ const OneDayService = () => {
   };
 
   const handleExportKontak = () => {
-    const rowsToExport = peminatByFilter.filter((item) =>
-      subTabPeminat === 'belum' ? !item.contacted : item.contacted
-    );
-    const csvHeader = ['Kode', 'Nama', 'JK', 'Periode', 'Jalur & Gelombang', 'Email', 'Telepon', 'Tanggal Dihubungi'];
-    const csvRows = rowsToExport.map((r) => [
-      r.id,
-      `"${r.nama}"`,
-      r.jk,
-      `"${r.periode}"`,
-      `"${r.jalurGelombang}"`,
-      r.email,
-      r.telepon,
-      `"${r.tanggalDihubungi || '-'}"`,
-    ]);
-    const csvString = [csvHeader.join(','), ...csvRows.map((e) => e.join(','))].join('\n');
-    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const rowsToExport = peminatByFilter
+      .filter((item) => (subTabPeminat === 'belum' ? !item.contacted : item.contacted))
+      .filter(matchesSearch);
+
+    const escapeHtml = (val) =>
+      String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const statusLabel = subTabPeminat === 'belum' ? 'Belum Dihubungi' : 'Sudah Dihubungi';
+    const excelContent = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+        <meta charset="utf-8" />
+        <style>
+          table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 12px; }
+          th { background-color: #004b87; color: #ffffff; font-weight: bold; padding: 8px 10px; border: 1px solid #cbd5e1; text-align: left; }
+          td { padding: 6px 10px; border: 1px solid #cbd5e1; vertical-align: top; }
+          .text-cell { mso-number-format: '\\@'; }
+        </style>
+      </head>
+      <body>
+        <h3>DATA KONTAK PEMINAT ONE DAY SERVICE - SPMB UIKA</h3>
+        <p>Periode: ${escapeHtml(periode)} | Status: ${escapeHtml(statusLabel)} | Total: ${rowsToExport.length} data</p>
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Kode Peminat</th>
+              <th>Nama Peminat</th>
+              <th>JK</th>
+              <th>Periode &amp; Sistem Kuliah</th>
+              <th>Jalur &amp; Gelombang</th>
+              <th>Pilihan Program Studi</th>
+              <th>Email</th>
+              <th>No. HP / Telepon</th>
+              <th>Status Kontak</th>
+              <th>Tanggal Dihubungi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsToExport
+              .map(
+                (r, idx) => `
+              <tr>
+                <td>${idx + 1}</td>
+                <td class="text-cell">${escapeHtml(r.id)}</td>
+                <td>${escapeHtml(r.nama)}</td>
+                <td>${escapeHtml(r.jk)}</td>
+                <td>${escapeHtml(r.periode)}</td>
+                <td>${escapeHtml(r.jalurGelombang)}</td>
+                <td>${escapeHtml((r.pilihanProdi || []).join('; '))}</td>
+                <td>${escapeHtml(r.email)}</td>
+                <td class="text-cell">${escapeHtml(r.telepon)}</td>
+                <td>${r.contacted ? 'Sudah Dihubungi' : 'Belum Dihubungi'}</td>
+                <td>${escapeHtml(r.tanggalDihubungi || '-')}</td>
+              </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob(['\ufeff', excelContent], { type: 'application/vnd.ms-excel;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `kontak-peminat-ods-${periode.replace(/\s+/g, '-').toLowerCase()}.csv`;
+    const subSlug = subTabPeminat === 'belum' ? 'belum-dihubungi' : 'sudah-dihubungi';
+    link.download = `Kontak_Peminat_ODS_${periode.replace(/\s+/g, '_')}_${subSlug}.xls`;
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    showToast(`Berhasil mengexport ${rowsToExport.length} kontak peminat.`);
+    showToast(`Berhasil mengexport ${rowsToExport.length} kontak peminat ke Excel (.xls).`);
   };
 
   // Helper Pagination Component Sesuai Foto
@@ -1486,7 +1533,7 @@ const OneDayService = () => {
                 <div className="w-full overflow-x-auto">
                   <table className="w-full text-left border-collapse min-w-[950px]">
                     <thead>
-                      <tr className="border-b border-gray-200 text-gray-800 text-[13.5px] font-bold">
+                      <tr className="bg-[#004b87] text-white text-[13.5px] font-semibold">
                         <th className="py-3 px-4 w-[230px]">Peminat</th>
                         <th className="py-3 px-4 w-[240px]">Periode</th>
                         <th className="py-3 px-4 w-[250px]">Pilihan Prodi</th>
@@ -1659,7 +1706,7 @@ const OneDayService = () => {
                 <div className="w-full overflow-x-auto">
                   <table className="w-full text-left border-collapse min-w-[950px]">
                     <thead>
-                      <tr className="border-b border-gray-200 text-gray-800 text-[13.5px] font-bold">
+                      <tr className="bg-[#004b87] text-white text-[13.5px] font-semibold">
                         <th className="py-3 px-4 w-[230px]">Pendaftar</th>
                         <th className="py-3 px-4 w-[240px]">Periode</th>
                         <th className="py-3 px-4 w-[260px]">Pilihan Prodi</th>
@@ -1784,7 +1831,7 @@ const OneDayService = () => {
                 <div className="w-full overflow-x-auto">
                   <table className="w-full text-left border-collapse min-w-[950px]">
                     <thead>
-                      <tr className="border-b border-gray-200 text-gray-800 text-[13.5px] font-bold">
+                      <tr className="bg-[#004b87] text-white text-[13.5px] font-semibold">
                         <th className="py-3 px-4 w-[230px]">Pendaftar</th>
                         <th className="py-3 px-4 w-[240px]">Periode</th>
                         <th className="py-3 px-4 w-[270px]">Pilihan Prodi</th>
@@ -1959,7 +2006,7 @@ const OneDayService = () => {
                 <div className="w-full overflow-x-auto">
                   <table className="w-full text-left border-collapse min-w-[950px]">
                     <thead>
-                      <tr className="border-b border-gray-200 text-gray-800 text-[13.5px] font-bold">
+                      <tr className="bg-[#004b87] text-white text-[13.5px] font-semibold">
                         <th className="py-3 px-4 w-[230px]">Pendaftar</th>
                         <th className="py-3 px-4 w-[240px]">Periode</th>
                         <th className="py-3 px-4 w-[250px]">Prodi Diterima</th>
