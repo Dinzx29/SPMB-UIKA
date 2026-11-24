@@ -4,11 +4,13 @@ import { useNavigate, useParams, Link } from 'react-router-dom';
 import {
   getSekolahList,
   saveSekolahList,
-  WILAYAH_PROVINSI_LIST,
-  getKotaByProvinsi,
   SEKOLAH_AKREDITASI_OPTIONS,
 } from '../../../data/referensiData';
-import { useJenisInstitusiOptions } from '../../../hooks/useReferensi';
+import {
+  useJenisInstitusiOptions,
+  useProvinsiOptions,
+  useKotaByProvinsiOptions,
+} from '../../../hooks/useReferensi';
 import { ModalKonfirmasiReferensi } from '../../../components/referensi/ModalReferensi';
 
 /** Alamat: /admin/referensi/pendidikan/sekolah/tambah & /admin/referensi/pendidikan/sekolah/detail/:id | Komponen UI: Detail Sekolah */
@@ -35,6 +37,7 @@ const DetailSekolah = () => {
   const isAddMode = !id;
 
   const [allList, setAllList] = useState(() => getSekolahList());
+  const provinsiOptions = useProvinsiOptions(null);
   const smaJenisOptions = useJenisInstitusiOptions(null, 'SMA / Sederajat');
   const smpJenisOptions = useJenisInstitusiOptions(null, 'SMP / Sederajat');
   const jenisSekolahOptions = useMemo(
@@ -64,10 +67,7 @@ const DetailSekolah = () => {
 
   const isFormMode = isAddMode || isEditing;
 
-  const kotaFormOptions = useMemo(
-    () => getKotaByProvinsi(draft.provinsi, null),
-    [draft.provinsi]
-  );
+  const kotaFormOptions = useKotaByProvinsiOptions(draft.provinsi, null);
 
   const searchSuggestions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -404,7 +404,7 @@ const DetailSekolah = () => {
                         className="w-full h-[34px] border border-slate-300 rounded-xs px-2.5 bg-white outline-none focus:border-[#00a65a]"
                       >
                         <option value="">-- Pilih Provinsi --</option>
-                        {WILAYAH_PROVINSI_LIST.map((prov) => (
+                        {provinsiOptions.map((prov) => (
                           <option key={prov} value={prov}>
                             {prov}
                           </option>

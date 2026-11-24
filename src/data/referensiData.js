@@ -69,6 +69,7 @@ export const REFERENSI_MENU_GROUPS = [
       { label: 'Agama', to: '/admin/referensi/biodata/agama' },
       { label: 'Pekerjaan', to: '/admin/referensi/biodata/pekerjaan' },
       { label: 'Penghasilan', to: '/admin/referensi/biodata/penghasilan' },
+      { label: 'Jas Almamater', to: '/admin/referensi/biodata/jas-almamater' },
     ],
   },
   {
@@ -76,8 +77,11 @@ export const REFERENSI_MENU_GROUPS = [
     label: 'Pelengkap',
     heading: 'PELENGKAP',
     items: [
-      { label: 'Sumber Informasi', to: '/admin/referensi/pelengkap/sumber-informasi' },
-      { label: 'Pemberi Rekomendasi', to: '/admin/referensi/pelengkap/pemberi-rekomendasi' },
+      { label: 'Ruang', to: '/admin/referensi/pelengkap/ruang' },
+      { label: 'Rekomendasi', to: '/admin/referensi/pelengkap/rekomendasi' },
+      { label: 'Pertanyaan Kuesioner', to: '/admin/referensi/pelengkap/pertanyaan-kuesioner' },
+      { label: 'Referensi Website', to: '/admin/referensi/pelengkap/referensi-website' },
+      { label: 'Setting Aplikasi', to: '/admin/referensi/pelengkap/setting-aplikasi' },
     ],
   },
 ];
@@ -1564,16 +1568,18 @@ export const WILAYAH_PROVINSI_LIST = Array.from(PROVINCE_TO_CITIES.keys()).sort(
   a.localeCompare(b)
 );
 
-export const getProvinsiOptions = (prefix = '-- Semua Provinsi --') =>
-  prefix ? [prefix, ...WILAYAH_PROVINSI_LIST] : WILAYAH_PROVINSI_LIST;
+const normalizeProvinsiKey = (provinsi = '') => {
+  const up = provinsi.trim().toUpperCase();
+  if (up === 'KEP. BANGKA BELITUNG') return 'KEPULAUAN BANGKA BELITUNG';
+  if (up === 'KEP. RIAU') return 'KEPULAUAN RIAU';
+  return up;
+};
 
-export const getKotaByProvinsi = (provinsi, prefix = '-- Semua Kota / Kabupaten --') => {
-  if (!provinsi || provinsi === '-- Semua Provinsi --') {
-    return prefix ? [prefix] : [];
-  }
-  const set = PROVINCE_TO_CITIES.get(provinsi.toUpperCase());
-  const list = set ? Array.from(set).sort((a, b) => a.localeCompare(b)) : [];
-  return prefix ? [prefix, ...list] : list;
+const toDisplayProvinsi = (provinsi = '') => {
+  const up = provinsi.trim().toUpperCase();
+  if (up === 'KEPULAUAN BANGKA BELITUNG') return 'KEP. BANGKA BELITUNG';
+  if (up === 'KEPULAUAN RIAU') return 'KEP. RIAU';
+  return up;
 };
 
 export const SEKOLAH_AKREDITASI_OPTIONS = ['A', 'B', 'C', 'Belum Terakreditasi'];
@@ -1988,6 +1994,1484 @@ export const getProdiPtOptions = (prefix = null, ptId = null) => {
   const list = getProdiPtList();
   const filtered = ptId ? list.filter((item) => item?.ptId === ptId) : list;
   const names = Array.from(new Set(filtered.map((item) => item?.nama).filter(Boolean)));
+  return prefix ? [prefix, ...names] : names;
+};
+
+const RAW_NEGARA_PAIRS = [
+  ['AFG', 'Afganistan'],
+  ['ZAF', 'Afrika Selatan'],
+  ['CAF', 'Afrika Tengah, Republik'],
+  ['ALA', 'Åland, Kepulauan'],
+  ['ALB', 'Albania'],
+  ['DZA', 'Aljazair'],
+  ['USA', 'Amerika Serikat'],
+  ['AND', 'Andorra'],
+  ['AGO', 'Angola'],
+  ['AIA', 'Anguilla'],
+  ['ATA', 'Antarktika'],
+  ['ATG', 'Antigua dan Barbuda'],
+  ['ANT', 'Antillen Belanda'],
+  ['SAU', 'Arab Saudi'],
+  ['ARG', 'Argentina'],
+  ['ARM', 'Armenia'],
+  ['ABW', 'Aruba'],
+  ['AUS', 'Australia'],
+  ['AUT', 'Austria'],
+  ['AZE', 'Azerbaijan'],
+  ['BHS', 'Bahama'],
+  ['BHR', 'Bahrain'],
+  ['BGD', 'Bangladesh'],
+  ['BRB', 'Barbados'],
+  ['NLD', 'Belanda'],
+  ['BLR', 'Belarus'],
+  ['BEL', 'Belgia'],
+  ['BLZ', 'Belize'],
+  ['BEN', 'Benin'],
+  ['BMU', 'Bermuda'],
+  ['BTN', 'Bhutan'],
+  ['BOL', 'Bolivia'],
+  ['BIH', 'Bosnia dan Herzegovina'],
+  ['BWA', 'Botswana'],
+  ['BRA', 'Brasil'],
+  ['BRN', 'Brunei Darussalam'],
+  ['BGR', 'Bulgaria'],
+  ['BFA', 'Burkina Faso'],
+  ['BDI', 'Burundi'],
+  ['CZE', 'Ceko'],
+  ['CHL', 'Chili'],
+  ['CHN', 'China'],
+  ['DNK', 'Denmark'],
+  ['DJI', 'Djibouti'],
+  ['DMA', 'Dominika'],
+  ['ECU', 'Ekuador'],
+  ['SLV', 'El Salvador'],
+  ['ERI', 'Eritrea'],
+  ['EST', 'Estonia'],
+  ['ETH', 'Etiopia'],
+  ['FJI', 'Fiji'],
+  ['PHL', 'Filipina'],
+  ['FIN', 'Finlandia'],
+  ['GAB', 'Gabon'],
+  ['GMB', 'Gambia'],
+  ['GEO', 'Georgia'],
+  ['GHA', 'Ghana'],
+  ['GIB', 'Gibraltar'],
+  ['GRD', 'Grenada'],
+  ['GRL', 'Greenland'],
+  ['GLP', 'Guadeloupe'],
+  ['GUM', 'Guam'],
+  ['GTM', 'Guatemala'],
+  ['GGY', 'Guernsey'],
+  ['GIN', 'Guinea'],
+  ['GNB', 'Guinea-Bissau'],
+  ['GUY', 'Guyana'],
+  ['HTI', 'Haiti'],
+  ['HND', 'Honduras'],
+  ['HKG', 'Hong Kong'],
+  ['HUN', 'Hongaria'],
+  ['IND', 'India'],
+  ['IDN', 'Indonesia'],
+  ['GBR', 'Inggris'],
+  ['IRQ', 'Irak'],
+  ['IRN', 'Iran'],
+  ['IRL', 'Irlandia'],
+  ['ISL', 'Islandia'],
+  ['ISR', 'Israel'],
+  ['ITA', 'Italia'],
+  ['JAM', 'Jamaika'],
+  ['JPN', 'Jepang'],
+  ['DEU', 'Jerman'],
+  ['KHM', 'Kamboja'],
+  ['CMR', 'Kamerun'],
+  ['CAN', 'Kanada'],
+  ['KAZ', 'Kazakhstan'],
+  ['KEN', 'Kenya'],
+  ['KGZ', 'Kirgizstan'],
+  ['COL', 'Kolombia'],
+  ['COM', 'Komoro'],
+  ['KOR', 'Korsel'],
+  ['ATF', 'Kutub Selatan'],
+  ['KWT', 'Kuwait'],
+  ['LAO', 'Laos'],
+  ['LVA', 'Latvia'],
+  ['LBN', 'Lebanon'],
+  ['LSO', 'Lesotho'],
+  ['LBR', 'Liberia'],
+  ['LBY', 'Libya'],
+  ['LIE', 'Liechtenstein'],
+  ['LTU', 'Lituania'],
+  ['LUX', 'Luksemburg'],
+  ['MDG', 'Madagaskar'],
+  ['MAC', 'Makau'],
+  ['MKD', 'Makedonia'],
+  ['MDV', 'Maladewa'],
+  ['MWI', 'Malawi'],
+  ['MYS', 'Malaysia'],
+  ['MLI', 'Mali'],
+  ['MLT', 'Malta'],
+  ['MAR', 'Maroko'],
+  ['MEX', 'Meksiko'],
+  ['EGY', 'Mesir'],
+  ['FSM', 'Mikronesia'],
+  ['MDA', 'Moldova'],
+  ['MCO', 'Monako'],
+  ['MNG', 'Mongolia'],
+  ['MNE', 'Montenegro'],
+  ['MOZ', 'Mozambik'],
+  ['MMR', 'Myanmar'],
+  ['NAM', 'Namibia'],
+  ['NRU', 'Nauru'],
+  ['NPL', 'Nepal'],
+  ['NER', 'Niger'],
+  ['NGA', 'Nigeria'],
+  ['NIC', 'Nikaragua'],
+  ['NOR', 'Norwegia'],
+  ['OMN', 'Oman'],
+  ['PAK', 'Pakistan'],
+  ['PLW', 'Palau'],
+  ['PSE', 'Palestina'],
+  ['PAN', 'Panama'],
+  ['PNG', 'Papua Nugini'],
+  ['PRY', 'Paraguay'],
+  ['FRA', 'Perancis'],
+  ['PER', 'Peru'],
+  ['POL', 'Polandia'],
+  ['PRT', 'Portugal'],
+  ['PRI', 'Puerto Riko'],
+  ['QAT', 'Qatar'],
+  ['ROU', 'Rumania'],
+  ['RUS', 'Rusia'],
+  ['RWA', 'Rwanda'],
+  ['NZL', 'Selandia Baru'],
+  ['SEN', 'Senegal'],
+  ['SRB', 'Serbia'],
+  ['SGP', 'Singapura'],
+  ['CYP', 'Siprus'],
+  ['SVN', 'Slovenia'],
+  ['SVK', 'Slowakia'],
+  ['SOM', 'Somalia'],
+  ['ESP', 'Spanyol'],
+  ['LKA', 'Sri Lanka'],
+  ['SDN', 'Sudan'],
+  ['SYR', 'Suriah'],
+  ['SUR', 'Suriname'],
+  ['SWE', 'Swedia'],
+  ['CHE', 'Swiss'],
+  ['TWN', 'Taiwan'],
+  ['TJK', 'Tajikistan'],
+  ['CPV', 'Tanjung Verde'],
+  ['TZA', 'Tanzania'],
+  ['THA', 'Thailand'],
+  ['TLS', 'Timor Leste'],
+  ['TGO', 'Togo'],
+  ['TON', 'Tonga'],
+  ['TTO', 'Trinidad dan Tobago'],
+  ['TUN', 'Tunisia'],
+  ['TUR', 'Turki'],
+  ['TKM', 'Turkmenistan'],
+  ['UGA', 'Uganda'],
+  ['UKR', 'Ukraina'],
+  ['ARE', 'Uni Emirat Arab'],
+  ['URY', 'Uruguay'],
+  ['UZB', 'Uzbekistan'],
+  ['VUT', 'Vanuatu'],
+  ['VAT', 'Vatikan'],
+  ['VEN', 'Venezuela'],
+  ['VNM', 'Vietnam'],
+  ['YEM', 'Yaman'],
+  ['JOR', 'Yordania'],
+  ['GRC', 'Yunani'],
+  ['ZMB', 'Zambia'],
+  ['ZWE', 'Zimbabwe'],
+];
+
+export const INITIAL_NEGARA_LIST = RAW_NEGARA_PAIRS.map(([kode, nama]) => ({
+  id: `neg-${kode.toLowerCase()}`,
+  kode,
+  nama,
+}));
+
+export const NEGARA_STORAGE_KEY = 'spmb_uika_referensi_negara_v1';
+export const NEGARA_UPDATED_EVENT = 'spmb-referensi-negara-updated';
+
+export const getNegaraList = () => {
+  if (typeof window === 'undefined') return INITIAL_NEGARA_LIST;
+  try {
+    const raw = window.localStorage.getItem(NEGARA_STORAGE_KEY);
+    if (!raw) return INITIAL_NEGARA_LIST;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {
+    // Abaikan error parse dan gunakan data default
+  }
+  return INITIAL_NEGARA_LIST;
+};
+
+export const saveNegaraList = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(NEGARA_STORAGE_KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event(NEGARA_UPDATED_EVENT));
+  } catch {
+    // Abaikan error storage penuh/private mode
+  }
+};
+
+export const getNegaraOptions = (prefix = null, prioritizeIndonesia = false) => {
+  const names = getNegaraList()
+    .map((item) => item?.nama)
+    .filter(Boolean);
+  const ordered = prioritizeIndonesia && names.includes('Indonesia')
+    ? ['Indonesia', ...names.filter((n) => n !== 'Indonesia')]
+    : names;
+  return prefix ? [prefix, ...ordered] : ordered;
+};
+
+const RAW_PROVINSI_PAIRS = [
+  ['11', 'ACEH'],
+  ['12', 'SUMATERA UTARA'],
+  ['13', 'SUMATERA BARAT'],
+  ['14', 'RIAU'],
+  ['15', 'JAMBI'],
+  ['16', 'SUMATERA SELATAN'],
+  ['17', 'BENGKULU'],
+  ['18', 'LAMPUNG'],
+  ['19', 'KEP. BANGKA BELITUNG'],
+  ['21', 'KEP. RIAU'],
+  ['31', 'DKI JAKARTA'],
+  ['32', 'JAWA BARAT'],
+  ['33', 'JAWA TENGAH'],
+  ['34', 'DI YOGYAKARTA'],
+  ['35', 'JAWA TIMUR'],
+  ['36', 'BANTEN'],
+  ['51', 'BALI'],
+  ['52', 'NUSA TENGGARA BARAT'],
+  ['53', 'NUSA TENGGARA TIMUR'],
+  ['61', 'KALIMANTAN BARAT'],
+  ['62', 'KALIMANTAN TENGAH'],
+  ['63', 'KALIMANTAN SELATAN'],
+  ['64', 'KALIMANTAN TIMUR'],
+  ['65', 'KALIMANTAN UTARA'],
+  ['71', 'SULAWESI UTARA'],
+  ['72', 'SULAWESI TENGAH'],
+  ['73', 'SULAWESI SELATAN'],
+  ['74', 'SULAWESI TENGGARA'],
+  ['75', 'GORONTALO'],
+  ['76', 'SULAWESI BARAT'],
+  ['81', 'MALUKU'],
+  ['82', 'MALUKU UTARA'],
+  ['91', 'PAPUA BARAT'],
+  ['92', 'PAPUA BARAT DAYA'],
+  ['94', 'PAPUA'],
+];
+
+export const INITIAL_PROVINSI_LIST = RAW_PROVINSI_PAIRS.map(([kode, nama]) => ({
+  id: `prov-${kode}`,
+  kode,
+  nama,
+}));
+
+export const PROVINSI_STORAGE_KEY = 'spmb_uika_referensi_provinsi_v1';
+export const PROVINSI_UPDATED_EVENT = 'spmb-referensi-provinsi-updated';
+
+export const getProvinsiList = () => {
+  if (typeof window === 'undefined') return INITIAL_PROVINSI_LIST;
+  try {
+    const raw = window.localStorage.getItem(PROVINSI_STORAGE_KEY);
+    if (!raw) return INITIAL_PROVINSI_LIST;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {
+    // Abaikan error parse dan gunakan data default
+  }
+  return INITIAL_PROVINSI_LIST;
+};
+
+export const saveProvinsiList = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(PROVINSI_STORAGE_KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event(PROVINSI_UPDATED_EVENT));
+  } catch {
+    // Abaikan error storage penuh/private mode
+  }
+};
+
+export const getProvinsiOptions = (prefix = '-- Semua Provinsi --') => {
+  const names = getProvinsiList()
+    .map((item) => item?.nama)
+    .filter(Boolean);
+  return prefix ? [prefix, ...names] : names;
+};
+
+const PROVINSI_TO_BPS_CODE = new Map(
+  RAW_PROVINSI_PAIRS.map(([kode, nama]) => [normalizeProvinsiKey(nama), kode])
+);
+
+const FEATURED_ACEH_KOTA = [
+  {
+    id: 'kota-1107',
+    kode: '1107',
+    provinsi: 'ACEH',
+    nama: 'KABUPATEN ACEH BARAT',
+    latitude: '4.4422520500000005',
+    longitude: '96.19298304718677',
+    dtpk: false,
+  },
+  {
+    id: 'kota-1112',
+    kode: '1112',
+    provinsi: 'ACEH',
+    nama: 'KABUPATEN ACEH BARAT DAYA',
+    latitude: '3.8335897',
+    longitude: '96.85161542787151',
+    dtpk: false,
+  },
+  {
+    id: 'kota-1108',
+    kode: '1108',
+    provinsi: 'ACEH',
+    nama: 'KABUPATEN ACEH BESAR',
+    latitude: '5.3542491000000005',
+    longitude: '95.49615075465553',
+    dtpk: false,
+  },
+  {
+    id: 'kota-1116',
+    kode: '1116',
+    provinsi: 'ACEH',
+    nama: 'KABUPATEN ACEH JAYA',
+    latitude: '4.811484399999999',
+    longitude: '95.70019149086998',
+    dtpk: false,
+  },
+  {
+    id: 'kota-1103',
+    kode: '1103',
+    provinsi: 'ACEH',
+    nama: 'KABUPATEN ACEH SELATAN',
+    latitude: '3.0679790000000002',
+    longitude: '97.4687714679478',
+    dtpk: false,
+  },
+  {
+    id: 'kota-1102',
+    kode: '1102',
+    provinsi: 'ACEH',
+    nama: 'KABUPATEN ACEH SINGKIL',
+    latitude: '2.37587935',
+    longitude: '97.92442948748499',
+    dtpk: false,
+  },
+  {
+    id: 'kota-1114',
+    kode: '1114',
+    provinsi: 'ACEH',
+    nama: 'KABUPATEN ACEH TAMIANG',
+    latitude: '4.2122624500000001',
+    longitude: '97.91471113604223',
+    dtpk: false,
+  },
+];
+
+const buildInitialKotaList = () => {
+  const result = [...FEATURED_ACEH_KOTA];
+  const seen = new Set(
+    FEATURED_ACEH_KOTA.map((k) => `${normalizeProvinsiKey(k.provinsi)}|${k.nama.toUpperCase()}`)
+  );
+  const perProvSeq = new Map();
+
+  baseWilayahData.forEach((w) => {
+    const nama = (w?.name || '').trim().toUpperCase();
+    const rawProv = (w?.province || '').trim().toUpperCase();
+    if (!nama || !rawProv) return;
+    const normProv = normalizeProvinsiKey(rawProv);
+    const key = `${normProv}|${nama}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+
+    const provCode = PROVINSI_TO_BPS_CODE.get(normProv) || '32';
+    const isKota = nama.startsWith('KOTA ');
+    const seqKey = `${provCode}-${isKota ? 'K' : 'B'}`;
+    const nextNum = (perProvSeq.get(seqKey) || (isKota ? 71 : 1)) + 1;
+    perProvSeq.set(seqKey, nextNum);
+
+    const kode = `${provCode}${String(nextNum).padStart(2, '0')}`;
+    result.push({
+      id: `kota-${kode}-${result.length}`,
+      kode,
+      provinsi: toDisplayProvinsi(rawProv),
+      nama,
+      latitude: w.lat !== undefined && w.lat !== null ? String(w.lat) : '',
+      longitude: w.lon !== undefined && w.lon !== null ? String(w.lon) : '',
+      dtpk: false,
+    });
+  });
+
+  return result.sort((a, b) => {
+    const provCmp = a.provinsi.localeCompare(b.provinsi);
+    if (provCmp !== 0) return provCmp;
+    return a.nama.localeCompare(b.nama);
+  });
+};
+
+export const INITIAL_KOTA_LIST = buildInitialKotaList();
+export const KOTA_STORAGE_KEY = 'spmb_uika_referensi_kota_v1';
+export const KOTA_UPDATED_EVENT = 'spmb-referensi-kota-updated';
+
+export const getKotaList = () => {
+  if (typeof window === 'undefined') return INITIAL_KOTA_LIST;
+  try {
+    const raw = window.localStorage.getItem(KOTA_STORAGE_KEY);
+    if (!raw) return INITIAL_KOTA_LIST;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {
+    // Abaikan error parse dan gunakan data default
+  }
+  return INITIAL_KOTA_LIST;
+};
+
+export const saveKotaList = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(KOTA_STORAGE_KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event(KOTA_UPDATED_EVENT));
+  } catch {
+    // Abaikan error storage penuh/private mode
+  }
+};
+
+export const getKotaByProvinsi = (provinsi, prefix = '-- Semua Kota / Kabupaten --') => {
+  if (!provinsi || provinsi === '-- Semua Provinsi --') {
+    return prefix ? [prefix] : [];
+  }
+  const targetKey = normalizeProvinsiKey(provinsi);
+  const names = Array.from(
+    new Set(
+      getKotaList()
+        .filter((item) => normalizeProvinsiKey(item?.provinsi || '') === targetKey)
+        .map((item) => item?.nama)
+        .filter(Boolean)
+    )
+  ).sort((a, b) => a.localeCompare(b));
+  return prefix ? [prefix, ...names] : names;
+};
+
+const FEATURED_ACEH_BARAT_KECAMATAN = [
+  { id: 'kec-1107050', kode: '1107050', provinsi: 'ACEH', kota: 'KABUPATEN ACEH BARAT', nama: 'JOHAN PAHLAWAN' },
+  { id: 'kec-1107060', kode: '1107060', provinsi: 'ACEH', kota: 'KABUPATEN ACEH BARAT', nama: 'SAMATIGA' },
+  { id: 'kec-1107061', kode: '1107061', provinsi: 'ACEH', kota: 'KABUPATEN ACEH BARAT', nama: 'BUBON' },
+  { id: 'kec-1107062', kode: '1107062', provinsi: 'ACEH', kota: 'KABUPATEN ACEH BARAT', nama: 'ARONGAN LAMBALEK' },
+  { id: 'kec-1107070', kode: '1107070', provinsi: 'ACEH', kota: 'KABUPATEN ACEH BARAT', nama: 'WOYLA' },
+  { id: 'kec-1107071', kode: '1107071', provinsi: 'ACEH', kota: 'KABUPATEN ACEH BARAT', nama: 'WOYLA BARAT' },
+  { id: 'kec-1107072', kode: '1107072', provinsi: 'ACEH', kota: 'KABUPATEN ACEH BARAT', nama: 'WOYLA TIMUR' },
+  { id: 'kec-1107080', kode: '1107080', provinsi: 'ACEH', kota: 'KABUPATEN ACEH BARAT', nama: 'KAWAY XVI' },
+  { id: 'kec-1107081', kode: '1107081', provinsi: 'ACEH', kota: 'KABUPATEN ACEH BARAT', nama: 'MEUREUBO' },
+  { id: 'kec-1107082', kode: '1107082', provinsi: 'ACEH', kota: 'KABUPATEN ACEH BARAT', nama: 'PANTE CEUREUMEN' },
+  { id: 'kec-1107083', kode: '1107083', provinsi: 'ACEH', kota: 'KABUPATEN ACEH BARAT', nama: 'PANTON REU' },
+  { id: 'kec-1107090', kode: '1107090', provinsi: 'ACEH', kota: 'KABUPATEN ACEH BARAT', nama: 'SUNGAI MAS' },
+];
+
+const SEEDED_KECAMATAN_GROUPS = [
+  {
+    provinsi: 'ACEH',
+    kota: 'KOTA BANDA ACEH',
+    baseCode: '1171',
+    items: ['BAITURRAHMAN', 'KUTA ALAM', 'MEURAXA', 'SYIAH KUALA', 'ULEE KARENG'],
+  },
+  {
+    provinsi: 'ACEH',
+    kota: 'KABUPATEN ACEH BESAR',
+    baseCode: '1108',
+    items: ['DARUL IMARAH', 'INGIN JAYA', 'KUTA MALAKA', 'MONTASIK', 'BAITUSSALAM'],
+  },
+  {
+    provinsi: 'JAWA BARAT',
+    kota: 'KOTA BOGOR',
+    baseCode: '3271',
+    items: ['BOGOR SELATAN', 'BOGOR TIMUR', 'BOGOR UTARA', 'BOGOR TENGAH', 'BOGOR BARAT', 'TANAH SAREAL'],
+  },
+  {
+    provinsi: 'JAWA BARAT',
+    kota: 'KABUPATEN BOGOR',
+    baseCode: '3201',
+    items: [
+      'CIBINONG', 'BOJONGGEDE', 'TAJURHALANG', 'KEMANG', 'PARUNG', 'DRAMAGA', 'CIAMPEA',
+      'CIBUNGBULANG', 'LEUWILIANG', 'CIOMAS', 'SUKARAJA', 'CITEUREUP', 'GUNUNG PUTRI',
+      'CILEUNGSI', 'CIAWI', 'MEGAMENDUNG', 'CISARUA', 'JONGGOL', 'CISAAT', 'CIMANGGIS', 'SITU GEDE',
+    ],
+  },
+  {
+    provinsi: 'JAWA BARAT',
+    kota: 'KOTA DEPOK',
+    baseCode: '3276',
+    items: ['BEJI', 'CIMANGGIS', 'PANCORAN MAS', 'SUKMAJAYA', 'SAWANGAN', 'LIMO', 'TAPOS', 'CINERE', 'CILODONG', 'BOJONGSARI', 'CIPAYUNG'],
+  },
+  {
+    provinsi: 'JAWA BARAT',
+    kota: 'KOTA BANDUNG',
+    baseCode: '3273',
+    items: ['BANDUNG WETAN', 'COBLONG', 'SUMUR BANDUNG', 'CICENDO', 'ANTAPANI', 'BUAHBATU'],
+  },
+  {
+    provinsi: 'JAWA BARAT',
+    kota: 'KABUPATEN SUKABUMI',
+    baseCode: '3202',
+    items: ['CICURUG', 'CIBADAK', 'PARUNGKUDA', 'CISAAT', 'PELABUHANRATU'],
+  },
+  {
+    provinsi: 'JAWA BARAT',
+    kota: 'KABUPATEN CIANJUR',
+    baseCode: '3203',
+    items: ['CIANJUR', 'CIPANAS', 'PACET', 'CIRANJANG', 'KARANGTENGAH'],
+  },
+  {
+    provinsi: 'JAWA BARAT',
+    kota: 'KOTA BEKASI',
+    baseCode: '3275',
+    items: ['BEKASI BARAT', 'BEKASI TIMUR', 'BEKASI SELATAN', 'BEKASI UTARA', 'JATIASIH'],
+  },
+  {
+    provinsi: 'DKI JAKARTA',
+    kota: 'KOTA JAKARTA SELATAN',
+    baseCode: '3171',
+    items: ['CILANDAK', 'KEBAYORAN BARU', 'KEBAYORAN LAMA', 'MAMPANG PRAPATAN', 'SETIABUDI'],
+  },
+  {
+    provinsi: 'DKI JAKARTA',
+    kota: 'KOTA JAKARTA BARAT',
+    baseCode: '3174',
+    items: ['GROGOL PETAMBURAN', 'KEBON JERUK', 'PALMERAH', 'TAMAN SARI'],
+  },
+  {
+    provinsi: 'DKI JAKARTA',
+    kota: 'KOTA JAKARTA PUSAT',
+    baseCode: '3173',
+    items: ['CEMPAKA PUTIH', 'GAMBIR', 'MENTENG', 'TANAH ABANG'],
+  },
+  {
+    provinsi: 'DKI JAKARTA',
+    kota: 'KOTA JAKARTA TIMUR',
+    baseCode: '3172',
+    items: ['CAKUNG', 'DUREN SAWIT', 'JATINEGARA', 'KRAMAT JATI', 'MATRAMAN'],
+  },
+  {
+    provinsi: 'BANTEN',
+    kota: 'KOTA TANGERANG SELATAN',
+    baseCode: '3674',
+    items: ['CIPUTAT', 'CIPUTAT TIMUR', 'PAMULANG', 'PONDOK AREN', 'SERPONG', 'SETU'],
+  },
+  {
+    provinsi: 'BANTEN',
+    kota: 'KOTA TANGERANG',
+    baseCode: '3671',
+    items: ['CILEDUG', 'KARAWACI', 'CIPONDOH', 'PINANG'],
+  },
+  {
+    provinsi: 'JAWA TENGAH',
+    kota: 'KOTA SEMARANG',
+    baseCode: '3374',
+    items: ['BANYUMANIK', 'CANDISARI', 'GAJAHMUNGKUR', 'PEDURUNGAN'],
+  },
+  {
+    provinsi: 'JAWA TENGAH',
+    kota: 'KOTA SURAKARTA',
+    baseCode: '3372',
+    items: ['BANJARSARI', 'JEBRES', 'LAWYAN', 'PASAR KLIWON'],
+  },
+  {
+    provinsi: 'JAWA TIMUR',
+    kota: 'KOTA SURABAYA',
+    baseCode: '3578',
+    items: ['GUBENG', 'WONOKROMO', 'TEGALSARI', 'GENTENG'],
+  },
+  {
+    provinsi: 'JAWA TIMUR',
+    kota: 'KOTA MALANG',
+    baseCode: '3573',
+    items: ['KLOJEN', 'LOWOKWARU', 'SUKUN', 'BLIMBING'],
+  },
+  {
+    provinsi: 'SUMATERA UTARA',
+    kota: 'KOTA MEDAN',
+    baseCode: '1275',
+    items: ['MEDAN KOTA', 'MEDAN BARAT', 'MEDAN JOHOR', 'MEDAN TIMUR', 'MEDAN HELVETIA'],
+  },
+];
+
+export const INITIAL_KECAMATAN_LIST = [
+  ...FEATURED_ACEH_BARAT_KECAMATAN,
+  ...SEEDED_KECAMATAN_GROUPS.flatMap((group) =>
+    group.items.map((nama, idx) => {
+      const kode = `${group.baseCode}${String((idx + 1) * 10).padStart(3, '0')}`;
+      return {
+        id: `kec-${kode}`,
+        kode,
+        provinsi: group.provinsi,
+        kota: group.kota,
+        nama,
+      };
+    })
+  ),
+];
+
+export const KECAMATAN_STORAGE_KEY = 'spmb_uika_referensi_kecamatan_v1';
+export const KECAMATAN_UPDATED_EVENT = 'spmb-referensi-kecamatan-updated';
+
+export const getKecamatanList = () => {
+  if (typeof window === 'undefined') return INITIAL_KECAMATAN_LIST;
+  try {
+    const raw = window.localStorage.getItem(KECAMATAN_STORAGE_KEY);
+    if (!raw) return INITIAL_KECAMATAN_LIST;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {
+    // Abaikan error parse dan gunakan data default
+  }
+  return INITIAL_KECAMATAN_LIST;
+};
+
+export const saveKecamatanList = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(KECAMATAN_STORAGE_KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event(KECAMATAN_UPDATED_EVENT));
+  } catch {
+    // Abaikan error storage penuh/private mode
+  }
+};
+
+export const getKecamatanByKota = (provinsi, kota, prefix = null) => {
+  if (!provinsi || !kota) return prefix ? [prefix] : [];
+  const provKey = normalizeProvinsiKey(provinsi);
+  const kotaKey = kota.trim().toUpperCase();
+  const names = Array.from(
+    new Set(
+      getKecamatanList()
+        .filter(
+          (item) =>
+            normalizeProvinsiKey(item?.provinsi || '') === provKey &&
+            (item?.kota || '').trim().toUpperCase() === kotaKey
+        )
+        .map((item) => item?.nama)
+        .filter(Boolean)
+    )
+  );
+  return prefix ? [prefix, ...names] : names;
+};
+
+export const INITIAL_AGAMA_LIST = [
+  { id: 'agm-1', kode: '1', nama: 'Islam' },
+  { id: 'agm-2', kode: '2', nama: 'Kristen Protestan' },
+  { id: 'agm-3', kode: '3', nama: 'Kristen Katolik' },
+  { id: 'agm-4', kode: '4', nama: 'Hindu' },
+  { id: 'agm-5', kode: '5', nama: 'Budha' },
+  { id: 'agm-6', kode: '6', nama: 'Konghucu' },
+  { id: 'agm-7', kode: '7', nama: 'Lain-lain' },
+];
+
+export const AGAMA_STORAGE_KEY = 'spmb_uika_referensi_agama_v1';
+export const AGAMA_UPDATED_EVENT = 'spmb-referensi-agama-updated';
+
+export const getAgamaList = () => {
+  if (typeof window === 'undefined') return INITIAL_AGAMA_LIST;
+  try {
+    const raw = window.localStorage.getItem(AGAMA_STORAGE_KEY);
+    if (!raw) return INITIAL_AGAMA_LIST;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {
+    // Abaikan error parse dan gunakan data default
+  }
+  return INITIAL_AGAMA_LIST;
+};
+
+export const saveAgamaList = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(AGAMA_STORAGE_KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event(AGAMA_UPDATED_EVENT));
+  } catch {
+    // Abaikan error storage penuh/private mode
+  }
+};
+
+export const getAgamaOptions = (prefix = null) => {
+  const names = getAgamaList()
+    .map((item) => item?.nama)
+    .filter(Boolean);
+  return prefix ? [prefix, ...names] : names;
+};
+
+export const INITIAL_PEKERJAAN_LIST = [
+  { id: 'pek-0', kode: '0', nama: 'Tidak Bekerja' },
+  { id: 'pek-1', kode: '1', nama: 'Bekerja' },
+  { id: 'pek-2', kode: '2', nama: 'Ibu Rumah Tangga' },
+  { id: 'pek-3', kode: '3', nama: 'Belum Bekerja' },
+  { id: 'pek-4', kode: '4', nama: 'PNS' },
+  { id: 'pek-5', kode: '5', nama: 'BUMN' },
+  { id: 'pek-6', kode: '6', nama: 'Pelajar' },
+  { id: 'pek-7', kode: '7', nama: 'Wiraswasta' },
+  { id: 'pek-8', kode: '8', nama: 'Guru' },
+  { id: 'pek-9', kode: '9', nama: 'Dosen' },
+  { id: 'pek-10', kode: '10', nama: 'Petani' },
+  { id: 'pek-11', kode: '11', nama: 'Nelayan' },
+  { id: 'pek-12', kode: '12', nama: 'Pedagang' },
+  { id: 'pek-13', kode: '13', nama: 'TNI' },
+  { id: 'pek-14', kode: '14', nama: 'POLRI' },
+  { id: 'pek-15', kode: '15', nama: 'Buruh Harian Lepas' },
+  { id: 'pek-16', kode: '16', nama: 'Supir' },
+  { id: 'pek-17', kode: '17', nama: 'Pensiunan' },
+  { id: 'pek-18', kode: '18', nama: 'PNS (Tugas Belajar)' },
+  { id: 'pek-19', kode: '19', nama: 'Peneliti' },
+  { id: 'pek-20', kode: '20', nama: 'Magang' },
+  { id: 'pek-21', kode: '21', nama: 'Tenaga Pengajar / Instruktur / Fasilitator' },
+  { id: 'pek-22', kode: '22', nama: 'Pimpinan / Manajerial' },
+  { id: 'pek-23', kode: '23', nama: 'Karyawan' },
+];
+
+export const PEKERJAAN_STORAGE_KEY = 'spmb_uika_referensi_pekerjaan_v1';
+export const PEKERJAAN_UPDATED_EVENT = 'spmb-referensi-pekerjaan-updated';
+
+export const getPekerjaanList = () => {
+  if (typeof window === 'undefined') return INITIAL_PEKERJAAN_LIST;
+  try {
+    const raw = window.localStorage.getItem(PEKERJAAN_STORAGE_KEY);
+    if (!raw) return INITIAL_PEKERJAAN_LIST;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {
+    // Abaikan error parse dan gunakan data default
+  }
+  return INITIAL_PEKERJAAN_LIST;
+};
+
+export const savePekerjaanList = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(PEKERJAAN_STORAGE_KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event(PEKERJAAN_UPDATED_EVENT));
+  } catch {
+    // Abaikan error storage penuh/private mode
+  }
+};
+
+export const getPekerjaanOptions = (prefix = null) => {
+  const names = getPekerjaanList()
+    .map((item) => item?.nama)
+    .filter(Boolean);
+  return prefix ? [prefix, ...names] : names;
+};
+
+export const INITIAL_PENGHASILAN_LIST = [
+  { id: 'png-1', kode: '1', nama: 'Kurang dari/ Sama dengan 1.000.000', poinKip: 0 },
+  { id: 'png-2', kode: '2', nama: '1.000.001 - 2.000.000', poinKip: 1 },
+  { id: 'png-3', kode: '3', nama: '2.000.001 - 4.000.000', poinKip: 2 },
+  { id: 'png-4', kode: '4', nama: '4.000.001 - 6.000.000', poinKip: 3 },
+  { id: 'png-5', kode: '5', nama: 'Lebih dari 6.000.000', poinKip: 4 },
+];
+
+export const PENGHASILAN_STORAGE_KEY = 'spmb_uika_referensi_penghasilan_v1';
+export const PENGHASILAN_UPDATED_EVENT = 'spmb-referensi-penghasilan-updated';
+
+export const getPenghasilanList = () => {
+  if (typeof window === 'undefined') return INITIAL_PENGHASILAN_LIST;
+  try {
+    const raw = window.localStorage.getItem(PENGHASILAN_STORAGE_KEY);
+    if (!raw) return INITIAL_PENGHASILAN_LIST;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {
+    // Abaikan error parse dan gunakan data default
+  }
+  return INITIAL_PENGHASILAN_LIST;
+};
+
+export const savePenghasilanList = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(PENGHASILAN_STORAGE_KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event(PENGHASILAN_UPDATED_EVENT));
+  } catch {
+    // Abaikan error storage penuh/private mode
+  }
+};
+
+export const getPenghasilanOptions = (prefix = null) => {
+  const names = getPenghasilanList()
+    .map((item) => item?.nama)
+    .filter(Boolean);
+  return prefix ? [prefix, ...names] : names;
+};
+
+export const INITIAL_JAS_ALMAMATER_LIST = [
+  { id: 'jas-s', kode: 'S', nama: 'S' },
+  { id: 'jas-m', kode: 'M', nama: 'M' },
+  { id: 'jas-l', kode: 'L', nama: 'L' },
+  { id: 'jas-xl', kode: 'XL', nama: 'XL' },
+  { id: 'jas-xxl', kode: 'XXL', nama: 'XXL' },
+  { id: 'jas-l3', kode: 'L3', nama: 'L3' },
+  { id: 'jas-l4', kode: 'L4', nama: 'L4' },
+  { id: 'jas-l5', kode: 'L5', nama: 'L5' },
+  { id: 'jas-l6', kode: 'L6', nama: 'L6' },
+];
+
+export const JAS_ALMAMATER_STORAGE_KEY = 'spmb_uika_referensi_jas_almamater_v1';
+export const JAS_ALMAMATER_UPDATED_EVENT = 'spmb-referensi-jas-almamater-updated';
+
+export const getJasAlmamaterList = () => {
+  if (typeof window === 'undefined') return INITIAL_JAS_ALMAMATER_LIST;
+  try {
+    const raw = window.localStorage.getItem(JAS_ALMAMATER_STORAGE_KEY);
+    if (!raw) return INITIAL_JAS_ALMAMATER_LIST;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {
+    // Abaikan error parse dan gunakan data default
+  }
+  return INITIAL_JAS_ALMAMATER_LIST;
+};
+
+export const saveJasAlmamaterList = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(JAS_ALMAMATER_STORAGE_KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event(JAS_ALMAMATER_UPDATED_EVENT));
+  } catch {
+    // Abaikan error storage penuh/private mode
+  }
+};
+
+export const getJasAlmamaterOptions = (prefix = null) => {
+  const names = getJasAlmamaterList()
+    .map((item) => item?.nama)
+    .filter(Boolean);
+  return prefix ? [prefix, ...names] : names;
+};
+
+export const INITIAL_RUANG_LIST = Array.from({ length: 15 }, (_, idx) => {
+  const num = String(idx + 1).padStart(2, '0');
+  return {
+    id: `ruang-${num}`,
+    kode: num,
+    nama: `Ruang ${num}`,
+    dayaTampung: 20,
+  };
+});
+
+export const RUANG_STORAGE_KEY = 'spmb_uika_referensi_ruang_v1';
+export const RUANG_UPDATED_EVENT = 'spmb-referensi-ruang-updated';
+
+export const getRuangList = () => {
+  if (typeof window === 'undefined') return INITIAL_RUANG_LIST;
+  try {
+    const raw = window.localStorage.getItem(RUANG_STORAGE_KEY);
+    if (!raw) return INITIAL_RUANG_LIST;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {
+    // Abaikan error parse dan gunakan data default
+  }
+  return INITIAL_RUANG_LIST;
+};
+
+export const saveRuangList = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(RUANG_STORAGE_KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event(RUANG_UPDATED_EVENT));
+  } catch {
+    // Abaikan error storage penuh/private mode
+  }
+};
+
+export const getRuangOptions = (prefix = null) => {
+  const names = getRuangList()
+    .map((item) => item?.nama)
+    .filter(Boolean);
+  return prefix ? [prefix, ...names] : names;
+};
+
+export const INITIAL_REKOMENDASI_LIST = [
+  {
+    id: '4',
+    nama: 'Neneng Amaliah',
+    kodeReferral: 'UR002',
+    nik: '3211075408880005',
+    nimNip: '',
+    nomorHp: '087711330014',
+    sekolah: 'SMKN 3 BOGOR',
+    sekolahLabel: '20220275 - SMKN 3 BOGOR',
+    namaBank: 'BRI',
+    atasNamaRekening: 'Neneng Amaliah',
+    nomorRekening: '80101051667532',
+    ktp: 'KTP - neneng amaliah.jpg',
+    keterangan: 'Guru BK SMKN 3 Bogor',
+  },
+  {
+    id: '5',
+    nama: 'Akmal Rahmattullah Nugraha',
+    kodeReferral: 'UR003',
+    nik: '3271051204990001',
+    nimNip: '',
+    nomorHp: '0883835572912',
+    sekolah: '',
+    sekolahLabel: '',
+    namaBank: 'BSI',
+    atasNamaRekening: 'Akmal Rahmattullah Nugraha',
+    nomorRekening: '7129045122',
+    ktp: '',
+    keterangan: 'Alumni UIKA Bogor',
+  },
+  {
+    id: '6',
+    nama: 'BADRU JADID',
+    kodeReferral: 'UR004',
+    nik: '3201021807960003',
+    nimNip: '',
+    nomorHp: '085691836668',
+    sekolah: '',
+    sekolahLabel: '',
+    namaBank: 'BRI',
+    atasNamaRekening: 'Badru Jadid',
+    nomorRekening: '038901024451508',
+    ktp: '',
+    keterangan: 'Mitra Promosi PMB',
+  },
+  {
+    id: '7',
+    nama: 'Farhanul Hakim',
+    kodeReferral: 'UR005',
+    nik: '3271062209980004',
+    nimNip: '',
+    nomorHp: '082125932938',
+    sekolah: '',
+    sekolahLabel: '',
+    namaBank: 'BNI',
+    atasNamaRekening: 'Farhanul Hakim',
+    nomorRekening: '0892341120',
+    ktp: '',
+    keterangan: '',
+  },
+  {
+    id: '8',
+    nama: 'Muhammad Rizqie Permana',
+    kodeReferral: 'UR006',
+    nik: '3271041505000002',
+    nimNip: '',
+    nomorHp: '081282764817',
+    sekolah: '',
+    sekolahLabel: '',
+    namaBank: 'BCA',
+    atasNamaRekening: 'Muhammad Rizqie Permana',
+    nomorRekening: '5720891433',
+    ktp: '',
+    keterangan: '',
+  },
+  {
+    id: '9',
+    nama: 'Haidar Askaril Akbar',
+    kodeReferral: 'UR007',
+    nik: '3201040911010006',
+    nimNip: '',
+    nomorHp: '0895322475996',
+    sekolah: '',
+    sekolahLabel: '',
+    namaBank: 'BSI',
+    atasNamaRekening: 'Haidar Askaril Akbar',
+    nomorRekening: '7155029841',
+    ktp: '',
+    keterangan: '',
+  },
+  {
+    id: '10',
+    nama: 'Chantika Nadya Setiyadi',
+    kodeReferral: 'UR009',
+    nik: '3271036403020001',
+    nimNip: '',
+    nomorHp: '089637722952',
+    sekolah: '',
+    sekolahLabel: '',
+    namaBank: 'Mandiri',
+    atasNamaRekening: 'Chantika Nadya Setiyadi',
+    nomorRekening: '1330019283746',
+    ktp: '',
+    keterangan: '',
+  },
+  {
+    id: '11',
+    nama: 'Muhammad Sudrajat',
+    kodeReferral: 'UR008',
+    nik: '3201011408970002',
+    nimNip: '',
+    nomorHp: '083843521959',
+    sekolah: '',
+    sekolahLabel: '',
+    namaBank: 'BRI',
+    atasNamaRekening: 'Muhammad Sudrajat',
+    nomorRekening: '001201077219504',
+    ktp: '',
+    keterangan: '',
+  },
+  {
+    id: '12',
+    nama: 'Saqdiyah Naila Sani',
+    kodeReferral: 'UR010',
+    nik: '3271015810010003',
+    nimNip: '',
+    nomorHp: '082164601293',
+    sekolah: '',
+    sekolahLabel: '',
+    namaBank: 'BSI',
+    atasNamaRekening: 'Saqdiyah Naila Sani',
+    nomorRekening: '7190234811',
+    ktp: '',
+    keterangan: '',
+  },
+  {
+    id: '13',
+    nama: 'AFIFAH AZ ZAHRA',
+    kodeReferral: 'UR011',
+    nik: '3201055106020005',
+    nimNip: '',
+    nomorHp: '089614290212',
+    sekolah: '',
+    sekolahLabel: '',
+    namaBank: 'BNI',
+    atasNamaRekening: 'Afifah Az Zahra',
+    nomorRekening: '1128749033',
+    ktp: '',
+    keterangan: '',
+  },
+  {
+    id: '14',
+    nama: 'Rahmat Hidayat, S.Pd.',
+    kodeReferral: 'UR012',
+    nik: '3201031102850002',
+    nimNip: '198502112010011004',
+    nomorHp: '081311442290',
+    sekolah: 'SMAN 1 CIBINONG',
+    sekolahLabel: '20210407 - SMAN 1 CIBINONG',
+    namaBank: 'BRI',
+    atasNamaRekening: 'Rahmat Hidayat',
+    nomorRekening: '053801004421501',
+    ktp: '',
+    keterangan: 'Guru BK SMAN 1 Cibinong',
+  },
+  {
+    id: '15',
+    nama: 'Siti Nurhaliza, M.Pd.',
+    kodeReferral: 'UR013',
+    nik: '3271024805890001',
+    nimNip: '198905082014022003',
+    nomorHp: '081288904512',
+    sekolah: 'MAN 1 KOTA BOGOR',
+    sekolahLabel: '20210220 - MAN 1 KOTA BOGOR',
+    namaBank: 'BSI',
+    atasNamaRekening: 'Siti Nurhaliza',
+    nomorRekening: '7099123456',
+    ktp: '',
+    keterangan: 'Guru BK MAN 1 Kota Bogor',
+  },
+];
+
+export const REKOMENDASI_STORAGE_KEY = 'spmb_uika_referensi_rekomendasi_v1';
+export const REKOMENDASI_UPDATED_EVENT = 'spmb-referensi-rekomendasi-updated';
+
+export const getRekomendasiList = () => {
+  if (typeof window === 'undefined') return INITIAL_REKOMENDASI_LIST;
+  try {
+    const raw = window.localStorage.getItem(REKOMENDASI_STORAGE_KEY);
+    if (!raw) return INITIAL_REKOMENDASI_LIST;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {
+    // Abaikan error parse dan gunakan data default
+  }
+  return INITIAL_REKOMENDASI_LIST;
+};
+
+export const saveRekomendasiList = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(REKOMENDASI_STORAGE_KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event(REKOMENDASI_UPDATED_EVENT));
+  } catch {
+    // Abaikan error storage penuh/private mode
+  }
+};
+
+export const getRekomendasiOptions = (prefix = null) => {
+  const names = getRekomendasiList()
+    .map((item) => item?.nama)
+    .filter(Boolean);
+  return prefix ? [prefix, ...names] : names;
+};
+
+export const KUESIONER_JENIS_OPTIONS = ['Single Answer', 'Multiple Answer', 'Open Question'];
+
+export const INITIAL_KUESIONER_LIST = [
+  {
+    id: '01',
+    kode: '01',
+    nama: 'Bagaimana cara anda Mendaftar ?',
+    jenis: 'Multiple Answer',
+    wajib: true,
+    poin: '',
+    isDefault: false,
+    jawaban: [
+      { id: 'jaw-01-1', kode: '1', nama: 'Online', poin: '' },
+      { id: 'jaw-01-2', kode: '2', nama: 'Offline', poin: '' },
+    ],
+  },
+  {
+    id: '02',
+    kode: '02',
+    nama: 'Melalui Jalur apa anda Mendaftar?',
+    jenis: 'Multiple Answer',
+    wajib: true,
+    poin: '',
+    isDefault: false,
+    jawaban: [
+      { id: 'jaw-02-1', kode: '1', nama: 'Jalur Reguler', poin: '' },
+      { id: 'jaw-02-2', kode: '2', nama: 'Jalur Prestasi', poin: '' },
+      { id: 'jaw-02-3', kode: '3', nama: 'Jalur Beasiswa / KIP Kuliah', poin: '' },
+      { id: 'jaw-02-4', kode: '4', nama: 'Jalur Transfer / RPL', poin: '' },
+    ],
+  },
+  {
+    id: '03',
+    kode: '03',
+    nama: 'Pilih Gelombang Masuk',
+    jenis: 'Multiple Answer',
+    wajib: true,
+    poin: '',
+    isDefault: false,
+    jawaban: [
+      { id: 'jaw-03-1', kode: '1', nama: 'Gelombang 1', poin: '' },
+      { id: 'jaw-03-2', kode: '2', nama: 'Gelombang 2', poin: '' },
+      { id: 'jaw-03-3', kode: '3', nama: 'Gelombang 3', poin: '' },
+    ],
+  },
+  {
+    id: '04',
+    kode: '04',
+    nama: 'Pilih Kelas Kuliah',
+    jenis: 'Multiple Answer',
+    wajib: true,
+    poin: '',
+    isDefault: false,
+    jawaban: [
+      { id: 'jaw-04-1', kode: '1', nama: 'Reguler Pagi', poin: '' },
+      { id: 'jaw-04-2', kode: '2', nama: 'Reguler Sore / Karyawan', poin: '' },
+    ],
+  },
+  {
+    id: '05',
+    kode: '05',
+    nama: 'Tahun Lulus',
+    jenis: 'Multiple Answer',
+    wajib: true,
+    poin: '',
+    isDefault: false,
+    jawaban: [
+      { id: 'jaw-05-1', kode: '1', nama: '2026', poin: '' },
+      { id: 'jaw-05-2', kode: '2', nama: '2025', poin: '' },
+      { id: 'jaw-05-3', kode: '3', nama: '2024', poin: '' },
+      { id: 'jaw-05-4', kode: '4', nama: 'Sebelum 2024', poin: '' },
+    ],
+  },
+  {
+    id: '06',
+    kode: '06',
+    nama: 'Jenis Kelamin',
+    jenis: 'Multiple Answer',
+    wajib: true,
+    poin: '',
+    isDefault: false,
+    jawaban: [
+      { id: 'jaw-06-1', kode: '1', nama: 'Laki-laki', poin: '' },
+      { id: 'jaw-06-2', kode: '2', nama: 'Perempuan', poin: '' },
+    ],
+  },
+  {
+    id: '07',
+    kode: '07',
+    nama: 'Berapa Usia anda saat ini ?',
+    jenis: 'Open Question',
+    wajib: true,
+    poin: '',
+    isDefault: false,
+    jawaban: [],
+  },
+  {
+    id: '08',
+    kode: '08',
+    nama: 'Agama',
+    jenis: 'Multiple Answer',
+    wajib: true,
+    poin: '',
+    isDefault: false,
+    jawaban: [
+      { id: 'jaw-08-1', kode: '1', nama: 'Islam', poin: '' },
+      { id: 'jaw-08-2', kode: '2', nama: 'Kristen', poin: '' },
+      { id: 'jaw-08-3', kode: '3', nama: 'Katolik', poin: '' },
+      { id: 'jaw-08-4', kode: '4', nama: 'Hindu', poin: '' },
+      { id: 'jaw-08-5', kode: '5', nama: 'Buddha', poin: '' },
+      { id: 'jaw-08-6', kode: '6', nama: 'Konghucu', poin: '' },
+    ],
+  },
+  {
+    id: '09',
+    kode: '09',
+    nama: 'Fakultas',
+    jenis: 'Multiple Answer',
+    wajib: true,
+    poin: '',
+    isDefault: false,
+    jawaban: [
+      { id: 'jaw-09-1', kode: '1', nama: 'Fakultas Keguruan dan Ilmu Pendidikan', poin: '' },
+      { id: 'jaw-09-2', kode: '2', nama: 'Fakultas Hukum', poin: '' },
+      { id: 'jaw-09-3', kode: '3', nama: 'Fakultas Ekonomi dan Bisnis', poin: '' },
+      { id: 'jaw-09-4', kode: '4', nama: 'Fakultas Agama Islam', poin: '' },
+      { id: 'jaw-09-5', kode: '5', nama: 'Fakultas Teknik dan Sains', poin: '' },
+      { id: 'jaw-09-6', kode: '6', nama: 'Fakultas Ilmu Kesehatan', poin: '' },
+      { id: 'jaw-09-7', kode: '7', nama: 'Sekolah Pascasarjana', poin: '' },
+    ],
+  },
+  {
+    id: '10',
+    kode: '10',
+    nama: 'Asal Daerah (Kepulauan)',
+    jenis: 'Multiple Answer',
+    wajib: true,
+    poin: '',
+    isDefault: false,
+    jawaban: [
+      { id: 'jaw-10-1', kode: '1', nama: 'Jawa', poin: '' },
+      { id: 'jaw-10-2', kode: '2', nama: 'Sumatera', poin: '' },
+      { id: 'jaw-10-3', kode: '3', nama: 'Kalimantan', poin: '' },
+      { id: 'jaw-10-4', kode: '4', nama: 'Sulawesi', poin: '' },
+      { id: 'jaw-10-5', kode: '5', nama: 'Bali & Nusa Tenggara', poin: '' },
+      { id: 'jaw-10-6', kode: '6', nama: 'Maluku & Papua', poin: '' },
+    ],
+  },
+  {
+    id: '16',
+    kode: '16',
+    nama: 'Sumber Informasi',
+    jenis: 'Multiple Answer',
+    wajib: true,
+    poin: '',
+    isDefault: true,
+    jawaban: [
+      { id: 'jaw-16-1', kode: '1', nama: 'Website Resmi UIKA', poin: '' },
+      { id: 'jaw-16-2', kode: '2', nama: 'Instagram / TikTok / Media Sosial', poin: '' },
+      { id: 'jaw-16-3', kode: '3', nama: 'Guru BK / Sekolah', poin: '' },
+      { id: 'jaw-16-4', kode: '4', nama: 'Keluarga / Teman / Alumni', poin: '' },
+      { id: 'jaw-16-5', kode: '5', nama: 'Spanduk / Brosur / Pameran Pendidikan', poin: '' },
+    ],
+  },
+  {
+    id: '11',
+    kode: '11',
+    nama: 'Melalui media sosial atau kegiatan apa Anda pertama kali mengetahui informasi tentang Penerimaan Mahasiswa Baru (PMB) Universitas Ibn Khaldun Bogor?',
+    jenis: 'Multiple Answer',
+    wajib: true,
+    poin: '',
+    isDefault: false,
+    jawaban: [
+      { id: 'jaw-11-1', kode: '1', nama: 'Instagram', poin: '' },
+      { id: 'jaw-11-2', kode: '2', nama: 'TikTok', poin: '' },
+      { id: 'jaw-11-3', kode: '3', nama: 'YouTube', poin: '' },
+      { id: 'jaw-11-4', kode: '4', nama: 'Facebook', poin: '' },
+      { id: 'jaw-11-5', kode: '5', nama: 'Sosialisasi ke Sekolah / Edufair', poin: '' },
+    ],
+  },
+  {
+    id: '12',
+    kode: '12',
+    nama: 'Siapa yang paling berpengaruh dalam keputusan Anda untuk mendaftar ke Universitas Ibn Khaldun Bogor',
+    jenis: 'Multiple Answer',
+    wajib: true,
+    poin: '',
+    isDefault: false,
+    jawaban: [
+      { id: 'jaw-12-1', kode: '1', nama: 'Diri Sendiri', poin: '' },
+      { id: 'jaw-12-2', kode: '2', nama: 'Orang Tua / Keluarga', poin: '' },
+      { id: 'jaw-12-3', kode: '3', nama: 'Guru BK / Sekolah', poin: '' },
+      { id: 'jaw-12-4', kode: '4', nama: 'Teman / Alumni UIKA', poin: '' },
+    ],
+  },
+  {
+    id: '13',
+    kode: '13',
+    nama: 'Bagaimana tingkat kepuasan Anda terhadap layanan PMB Universitas Ibn Khaldun Bogor melalui WhatsApp',
+    jenis: 'Multiple Answer',
+    wajib: true,
+    poin: '',
+    isDefault: false,
+    jawaban: [
+      { id: 'jaw-13-1', kode: '1', nama: 'Sangat Puas', poin: '' },
+      { id: 'jaw-13-2', kode: '2', nama: 'Puas', poin: '' },
+      { id: 'jaw-13-3', kode: '3', nama: 'Cukup Puas', poin: '' },
+      { id: 'jaw-13-4', kode: '4', nama: 'Kurang Puas', poin: '' },
+    ],
+  },
+  {
+    id: '14',
+    kode: '14',
+    nama: 'Apakah Anda juga mendaftar di Perguruan Tinggi Swasta lain?',
+    jenis: 'Multiple Answer',
+    wajib: true,
+    poin: '',
+    isDefault: false,
+    jawaban: [
+      { id: 'jaw-14-1', kode: '1', nama: 'Ya', poin: '' },
+      { id: 'jaw-14-2', kode: '2', nama: 'Tidak', poin: '' },
+    ],
+  },
+  {
+    id: '15',
+    kode: '15',
+    nama: 'Bagaimana tingkat kepuasan Anda terhadap penggunaan Aplikasi PMB Universitas Ibn Khaldun Bogor',
+    jenis: 'Multiple Answer',
+    wajib: true,
+    poin: '',
+    isDefault: false,
+    jawaban: [
+      { id: 'jaw-15-1', kode: '1', nama: 'Sangat Puas', poin: '' },
+      { id: 'jaw-15-2', kode: '2', nama: 'Puas', poin: '' },
+      { id: 'jaw-15-3', kode: '3', nama: 'Cukup Puas', poin: '' },
+      { id: 'jaw-15-4', kode: '4', nama: 'Kurang Puas', poin: '' },
+    ],
+  },
+];
+
+export const KUESIONER_STORAGE_KEY = 'spmb_uika_referensi_kuesioner_v1';
+export const KUESIONER_UPDATED_EVENT = 'spmb-referensi-kuesioner-updated';
+
+export const getKuesionerList = () => {
+  if (typeof window === 'undefined') return INITIAL_KUESIONER_LIST;
+  try {
+    const raw = window.localStorage.getItem(KUESIONER_STORAGE_KEY);
+    if (!raw) return INITIAL_KUESIONER_LIST;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {
+    // Abaikan error parse dan gunakan data default
+  }
+  return INITIAL_KUESIONER_LIST;
+};
+
+export const saveKuesionerList = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(KUESIONER_STORAGE_KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event(KUESIONER_UPDATED_EVENT));
+  } catch {
+    // Abaikan error storage penuh/private mode
+  }
+};
+
+export const getKuesionerOptions = (prefix = null) => {
+  const names = getKuesionerList()
+    .map((item) => item?.nama)
+    .filter(Boolean);
+  return prefix ? [prefix, ...names] : names;
+};
+
+export const INITIAL_REFERENSI_WEBSITE_LIST = [
+  {
+    id: 'refweb-1',
+    kode: 'maukuliah',
+    nama: 'Maukuliah',
+    url: 'maukuliah.id',
+  },
+  {
+    id: 'refweb-2',
+    kode: 'Radar Bogor',
+    nama: 'Radar2026',
+    url: 'https://radarbogor.jawapos.com/',
+  },
+  {
+    id: 'refweb-3',
+    kode: 'siakad_v2',
+    nama: 'Siakad V2',
+    url: '',
+  },
+];
+
+export const REFERENSI_WEBSITE_STORAGE_KEY = 'spmb_uika_referensi_website_v1';
+export const REFERENSI_WEBSITE_UPDATED_EVENT = 'spmb-referensi-website-updated';
+
+export const getReferensiWebsiteList = () => {
+  if (typeof window === 'undefined') return INITIAL_REFERENSI_WEBSITE_LIST;
+  try {
+    const raw = window.localStorage.getItem(REFERENSI_WEBSITE_STORAGE_KEY);
+    if (!raw) return INITIAL_REFERENSI_WEBSITE_LIST;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {
+    // Abaikan error parse dan gunakan data default
+  }
+  return INITIAL_REFERENSI_WEBSITE_LIST;
+};
+
+export const saveReferensiWebsiteList = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(REFERENSI_WEBSITE_STORAGE_KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event(REFERENSI_WEBSITE_UPDATED_EVENT));
+  } catch {
+    // Abaikan error storage penuh/private mode
+  }
+};
+
+export const getReferensiWebsiteOptions = (prefix = null) => {
+  const names = getReferensiWebsiteList()
+    .map((item) => item?.nama)
+    .filter(Boolean);
+  return prefix ? [prefix, ...names] : names;
+};
+
+export const INITIAL_DOKUMEN_RPL_LIST = [
+  { id: 'rpldoc-1', kode: 'IJZ', nama: 'Ijazah', isDefault: true },
+  { id: 'rpldoc-2', kode: 'SLB', nama: 'Silabus', isDefault: true },
+  { id: 'rpldoc-3', kode: 'TRK', nama: 'Transkrip', isDefault: true },
+];
+
+export const DOKUMEN_RPL_STORAGE_KEY = 'spmb_uika_referensi_dokumen_rpl_v1';
+export const DOKUMEN_RPL_UPDATED_EVENT = 'spmb-referensi-dokumen-rpl-updated';
+
+export const getDokumenRplList = () => {
+  if (typeof window === 'undefined') return INITIAL_DOKUMEN_RPL_LIST;
+  try {
+    const raw = window.localStorage.getItem(DOKUMEN_RPL_STORAGE_KEY);
+    if (!raw) return INITIAL_DOKUMEN_RPL_LIST;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {
+    // Abaikan error parse dan gunakan data default
+  }
+  return INITIAL_DOKUMEN_RPL_LIST;
+};
+
+export const saveDokumenRplList = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(DOKUMEN_RPL_STORAGE_KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event(DOKUMEN_RPL_UPDATED_EVENT));
+  } catch {
+    // Abaikan error storage penuh/private mode
+  }
+};
+
+export const getDokumenRplOptions = (prefix = null) => {
+  const names = getDokumenRplList()
+    .map((item) => item?.nama)
+    .filter(Boolean);
   return prefix ? [prefix, ...names] : names;
 };
 

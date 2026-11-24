@@ -4,9 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import {
   getSekolahList,
   saveSekolahList,
-  getProvinsiOptions,
-  getKotaByProvinsi,
 } from '../../../data/referensiData';
+import { useProvinsiOptions, useKotaByProvinsiOptions } from '../../../hooks/useReferensi';
 import { SekolahFilterSection } from '../../../components/referensi/FilterReferensi';
 import { SekolahTableSection } from '../../../components/referensi/TabelReferensi';
 import { ModalKonfirmasiReferensi } from '../../../components/referensi/ModalReferensi';
@@ -21,14 +20,11 @@ const Sekolah = () => {
   const navigate = useNavigate();
   const [rows, setRows] = useState(() => getSekolahList());
 
-  const provinsiOptions = useMemo(() => getProvinsiOptions(ALL_PROVINSI_LABEL), []);
+  const provinsiOptions = useProvinsiOptions(ALL_PROVINSI_LABEL);
   const [provinsiFilter, setProvinsiFilter] = useState(ALL_PROVINSI_LABEL);
   const [kotaFilter, setKotaFilter] = useState(ALL_KOTA_LABEL);
 
-  const kotaOptions = useMemo(
-    () => getKotaByProvinsi(provinsiFilter, ALL_KOTA_LABEL),
-    [provinsiFilter]
-  );
+  const kotaOptions = useKotaByProvinsiOptions(provinsiFilter, ALL_KOTA_LABEL);
 
   const [searchCategory, setSearchCategory] = useState('-- Semua --');
   const [searchQuery, setSearchQuery] = useState('');

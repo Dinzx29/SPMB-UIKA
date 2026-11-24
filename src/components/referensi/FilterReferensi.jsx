@@ -173,3 +173,70 @@ export const ProdiPerguruanTinggiFilterSection = ({
   </div>
 );
 
+/** Alamat: /admin/referensi/wilayah/kota | Page: KotaKabupaten.jsx | Bagian: Filter Provinsi */
+export const KotaFilterSection = ({
+  provinsiOptions,
+  provinsiFilter,
+  onProvinsiChange,
+}) => (
+  <div className="w-full bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] px-5 py-3.5 relative z-20">
+    <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+      <label className="w-36 text-[13px] font-bold text-[#337ab7] shrink-0">
+        Provinsi
+      </label>
+      <div className="flex-1 max-w-[320px]">
+        <SearchableSelect
+          options={provinsiOptions}
+          value={provinsiFilter}
+          onChange={onProvinsiChange}
+          placeholder="Pilih Provinsi..."
+        />
+      </div>
+    </div>
+  </div>
+);
+
+/** Alamat: /admin/referensi/wilayah/kecamatan | Page: Kecamatan.jsx | Bagian: Filter Provinsi & Kota */
+export const KecamatanFilterSection = ({
+  provinsiOptions,
+  kotaOptions,
+  provinsiFilter,
+  onProvinsiChange,
+  kotaFilter,
+  onKotaChange,
+}) => (
+  <div className="w-full bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] px-5 py-3.5 relative z-20">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 items-center">
+      {/* Kolom Kiri: Provinsi */}
+      <div className="flex items-center gap-3 relative z-40">
+        <label className="w-20 text-[13px] font-bold text-[#337ab7] shrink-0">
+          Provinsi
+        </label>
+        <div className="flex-1 min-w-0">
+          <SearchableSelect
+            options={provinsiOptions}
+            value={provinsiFilter}
+            onChange={onProvinsiChange}
+            placeholder="Pilih Provinsi..."
+          />
+        </div>
+      </div>
+
+      {/* Kolom Kanan: Kota */}
+      <div className="flex items-center gap-3 relative z-30">
+        <label className="w-16 text-[13px] font-bold text-[#337ab7] shrink-0">
+          Kota
+        </label>
+        <div className="flex-1 min-w-0">
+          <SearchableSelect
+            options={kotaOptions}
+            value={kotaFilter}
+            onChange={onKotaChange}
+            placeholder="Pilih Kota..."
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+);
+

@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { basePendaftarList, buildPendaftarDetail } from '../../data/pendaftarData';
+import {
+  useNegaraOptions,
+  useAgamaOptions,
+  usePekerjaanOptions,
+  useJasAlmamaterOptions,
+} from '../../hooks/useReferensi';
 
 const EMPTY_FORM_DATA = {
   kodePendaftar: '',
@@ -239,33 +245,10 @@ const DataPendaftar = () => {
     }
   };
 
-  // Daftar Opsi Pekerjaan Sesuai Foto
-  const listPekerjaan = [
-    'Tidak Bekerja',
-    'Bekerja',
-    'Ibu Rumah Tangga',
-    'Belum Bekerja',
-    'PNS',
-    'BUMN',
-    'Pelajar',
-    'Wiraswasta',
-    'Guru',
-    'Dosen',
-    'Petani',
-    'Nelayan',
-    'Pedagang',
-    'TNI',
-    'POLRI',
-    'Buruh Harian Lepas',
-    'Supir',
-    'Pensiunan',
-    'PNS (Tugas Belajar)',
-    'Peneliti',
-    'Magang',
-    'Tenaga Pengajar / Instruktur / Fasilitator',
-    'Pimpinan / Manajerial',
-    'Karyawan'
-  ];
+  // Daftar Opsi Agama, Pekerjaan, & Jas Almamater sinkron real-time dari menu Referensi → Biodata
+  const listAgama = useAgamaOptions();
+  const listPekerjaan = usePekerjaanOptions();
+  const listJasAlmamater = useJasAlmamaterOptions();
 
   // Form State
   const [formData, setFormData] = useState(
@@ -410,33 +393,7 @@ const DataPendaftar = () => {
 
   const bottomTabs = ['Pelengkap', 'Domisili', 'Pesantren', 'Pekerjaan'];
 
-  const listNegara = [
-    'Indonesia', 'Afganistan', 'Afrika Selatan', 'Afrika Tengah, Republik', 'Åland, Kepulauan',
-    'Albania', 'Aljazair', 'Amerika Serikat', 'Andorra', 'Angola', 'Anguilla', 'Antarktika',
-    'Antigua dan Barbuda', 'Antillen Belanda', 'Arab Saudi', 'Argentina', 'Armenia', 'Aruba',
-    'Australia', 'Austria', 'Azerbaijan', 'Bahama', 'Bahrain', 'Bangladesh', 'Barbados',
-    'Belanda', 'Belarus', 'Belgia', 'Belize', 'Benin', 'Bermuda', 'Bhutan', 'Bolivia',
-    'Bosnia dan Herzegovina', 'Botswana', 'Brasil', 'Brunei Darussalam', 'Bulgaria',
-    'Burkina Faso', 'Burundi', 'Ceko', 'Chili', 'China', 'Denmark', 'Djibouti', 'Dominika',
-    'Ekuador', 'El Salvador', 'Eritrea', 'Estonia', 'Etiopia', 'Fiji', 'Filipina', 'Finlandia',
-    'Gabon', 'Gambia', 'Georgia', 'Ghana', 'Gibraltar', 'Grenada', 'Greenland', 'Guadeloupe',
-    'Guam', 'Guatemala', 'Guernsey', 'Guinea', 'Guinea-Bissau', 'Guyana', 'Haiti', 'Honduras',
-    'Hong Kong', 'Hongaria', 'India', 'Inggris', 'Irak', 'Iran', 'Irlandia', 'Islandia', 'Israel',
-    'Italia', 'Jamaika', 'Jepang', 'Jerman', 'Kamboja', 'Kamerun', 'Kanada', 'Kazakhstan',
-    'Kenya', 'Kirgizstan', 'Kolombia', 'Komoro', 'Korsel', 'Kutub Selatan', 'Kuwait', 'Laos',
-    'Latvia', 'Lebanon', 'Lesotho', 'Liberia', 'Libya', 'Liechtenstein', 'Lituania', 'Luksemburg',
-    'Madagaskar', 'Makau', 'Makedonia', 'Maladewa', 'Malawi', 'Malaysia', 'Mali', 'Malta',
-    'Maroko', 'Meksiko', 'Mesir', 'Mikronesia', 'Moldova', 'Monako', 'Mongolia', 'Montenegro',
-    'Mozambik', 'Myanmar', 'Namibia', 'Nauru', 'Nepal', 'Niger', 'Nigeria', 'Nikaragua',
-    'Norwegia', 'Oman', 'Pakistan', 'Palau', 'Palestina', 'Panama', 'Papua Nugini', 'Paraguay',
-    'Perancis', 'Peru', 'Polandia', 'Portugal', 'Puerto Riko', 'Qatar', 'Rumania', 'Rusia',
-    'Rwanda', 'Selandia Baru', 'Senegal', 'Serbia', 'Singapura', 'Siprus', 'Slovenia', 'Slowakia',
-    'Somalia', 'Spanyol', 'Sri Lanka', 'Sudan', 'Suriah', 'Suriname', 'Swedia', 'Swiss',
-    'Taiwan', 'Tajikistan', 'Tanjung Verde', 'Tanzania', 'Thailand', 'Timor Leste', 'Togo',
-    'Tonga', 'Trinidad dan Tobago', 'Tunisia', 'Turki', 'Turkmenistan', 'Uganda', 'Ukraina',
-    'Uni Emirat Arab', 'Uruguay', 'Uzbekistan', 'Vanuatu', 'Vatikan', 'Venezuela', 'Vietnam',
-    'Yaman', 'Yordania', 'Yunani', 'Zambia', 'Zimbabwe'
-  ];
+  const listNegara = useNegaraOptions(null, true);
 
   const optionsKota = formData.provinsi && dataWilayah[formData.provinsi]
     ? Object.keys(dataWilayah[formData.provinsi])
@@ -1007,12 +964,11 @@ const DataPendaftar = () => {
                             className="flex-1 border border-gray-300 rounded-sm px-3 py-1.5 text-[13px] outline-none focus:border-[#004b87] bg-white cursor-pointer text-gray-900"
                           >
                             <option value="">-- Pilih Agama --</option>
-                            <option value="Islam">Islam</option>
-                            <option value="Kristen">Kristen</option>
-                            <option value="Katolik">Katolik</option>
-                            <option value="Hindu">Hindu</option>
-                            <option value="Buddha">Buddha</option>
-                            <option value="Konghucu">Konghucu</option>
+                            {listAgama.map((agm) => (
+                              <option key={agm} value={agm}>
+                                {agm}
+                              </option>
+                            ))}
                           </select>
                         </div>
 
@@ -1362,12 +1318,11 @@ const DataPendaftar = () => {
                                 className="flex-1 border border-gray-300 rounded-sm px-3 py-1.5 text-[13px] outline-none focus:border-[#004b87] bg-white cursor-pointer text-gray-900"
                               >
                                 <option value="">-- Pilih Ukuran Jas Almamater --</option>
-                                <option value="S">S</option>
-                                <option value="M">M</option>
-                                <option value="L">L</option>
-                                <option value="XL">XL</option>
-                                <option value="XXL">XXL</option>
-                                <option value="XXXL">XXXL</option>
+                                {listJasAlmamater.map((jas) => (
+                                  <option key={jas} value={jas}>
+                                    {jas}
+                                  </option>
+                                ))}
                               </select>
                             </div>
                           </div>

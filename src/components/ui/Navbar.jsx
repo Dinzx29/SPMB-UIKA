@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import logoUika from '../../assets/img/logo.jpg';
 import { useAuth } from '../../context/AuthContext';
 import { REFERENSI_MENU_GROUPS } from '../../data/referensiData';
+import { LAPORAN_MENU_GROUPS } from '../../data/laporanData';
 
 const LANG_STORAGE_KEY = 'spmb_uika_lang';
 const PROFILE_PHOTO_KEY = 'spmb_uika_profile_photo';
@@ -160,6 +161,13 @@ const Navbar = () => {
   const [referensiPos, setReferensiPos] = useState({ top: 0, left: 0 });
   const [activeReferensiGroup, setActiveReferensiGroup] = useState(null);
 
+  // 🔥 STATE UNTUK DROPDOWN LAPORAN
+  const [isLaporanMenuOpen, setIsLaporanMenuOpen] = useState(false);
+  const [isLaporanMenuAnimating, setIsLaporanMenuAnimating] = useState(false);
+  const laporanMenuRef = useRef(null);
+  const [laporanMenuPos, setLaporanMenuPos] = useState({ top: 0, left: 0 });
+  const [activeLaporanGroup, setActiveLaporanGroup] = useState(null);
+
   const handleProfileClick = () => {
     if (profileRef.current) {
       const rect = profileRef.current.getBoundingClientRect();
@@ -190,6 +198,11 @@ const Navbar = () => {
     if (isReferensiOpen) {
       setIsReferensiAnimating(false);
       setIsReferensiOpen(false);
+    }
+    if (isLaporanMenuOpen) {
+      setIsLaporanMenuAnimating(false);
+      setIsLaporanMenuOpen(false);
+      setActiveLaporanGroup(null);
     }
 
     if (isProfileOpen) {
@@ -233,6 +246,11 @@ const Navbar = () => {
     if (isReferensiOpen) {
       setIsReferensiAnimating(false);
       setIsReferensiOpen(false);
+    }
+    if (isLaporanMenuOpen) {
+      setIsLaporanMenuAnimating(false);
+      setIsLaporanMenuOpen(false);
+      setActiveLaporanGroup(null);
     }
 
     if (isRplOpen) {
@@ -279,6 +297,11 @@ const Navbar = () => {
       setIsReferensiAnimating(false);
       setIsReferensiOpen(false);
     }
+    if (isLaporanMenuOpen) {
+      setIsLaporanMenuAnimating(false);
+      setIsLaporanMenuOpen(false);
+      setActiveLaporanGroup(null);
+    }
 
     if (isPengaturanOpen) {
       setIsPengaturanAnimating(false);
@@ -323,6 +346,11 @@ const Navbar = () => {
       setIsReferensiAnimating(false);
       setIsReferensiOpen(false);
     }
+    if (isLaporanMenuOpen) {
+      setIsLaporanMenuAnimating(false);
+      setIsLaporanMenuOpen(false);
+      setActiveLaporanGroup(null);
+    }
 
     if (isSeleksiOpen) {
       setIsSeleksiAnimating(false);
@@ -366,6 +394,11 @@ const Navbar = () => {
     if (isReferensiOpen) {
       setIsReferensiAnimating(false);
       setIsReferensiOpen(false);
+    }
+    if (isLaporanMenuOpen) {
+      setIsLaporanMenuAnimating(false);
+      setIsLaporanMenuOpen(false);
+      setActiveLaporanGroup(null);
     }
 
     if (isKelulusanOpen) {
@@ -422,9 +455,70 @@ const Navbar = () => {
       setTimeout(() => setIsReferensiOpen(false), 200);
       setActiveReferensiGroup(null);
     } else {
+      if (isLaporanMenuOpen) {
+        setIsLaporanMenuAnimating(false);
+        setIsLaporanMenuOpen(false);
+        setActiveLaporanGroup(null);
+      }
       setActiveReferensiGroup(null);
       setIsReferensiOpen(true);
       setTimeout(() => setIsReferensiAnimating(true), 10);
+    }
+  };
+
+  const computeLaporanMenuPosition = () => {
+    if (!laporanMenuRef.current) return;
+    const rect = laporanMenuRef.current.getBoundingClientRect();
+    const totalPanelWidth = 530;
+    const maxLeft = Math.max(16, window.innerWidth - totalPanelWidth - 16);
+    setLaporanMenuPos({
+      top: rect.bottom + 6,
+      left: Math.min(Math.max(16, rect.left - 180), maxLeft),
+    });
+  };
+
+  const handleLaporanMenuClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    computeLaporanMenuPosition();
+
+    // Tutup dropdown lain jika Laporan dibuka
+    if (isProfileOpen) {
+      setIsAnimating(false);
+      setIsProfileOpen(false);
+    }
+    if (isRplOpen) {
+      setIsRplAnimating(false);
+      setIsRplOpen(false);
+      setIsLaporanOpen(false);
+    }
+    if (isPengaturanOpen) {
+      setIsPengaturanAnimating(false);
+      setIsPengaturanOpen(false);
+    }
+    if (isSeleksiOpen) {
+      setIsSeleksiAnimating(false);
+      setIsSeleksiOpen(false);
+    }
+    if (isKelulusanOpen) {
+      setIsKelulusanAnimating(false);
+      setIsKelulusanOpen(false);
+    }
+    if (isReferensiOpen) {
+      setIsReferensiAnimating(false);
+      setIsReferensiOpen(false);
+      setActiveReferensiGroup(null);
+    }
+
+    if (isLaporanMenuOpen) {
+      setIsLaporanMenuAnimating(false);
+      setTimeout(() => setIsLaporanMenuOpen(false), 200);
+      setActiveLaporanGroup(null);
+    } else {
+      setActiveLaporanGroup(null);
+      setIsLaporanMenuOpen(true);
+      setTimeout(() => setIsLaporanMenuAnimating(true), 10);
     }
   };
 
@@ -484,6 +578,15 @@ const Navbar = () => {
           setActiveReferensiGroup(null);
         }
       }
+
+      if (laporanMenuRef.current && !laporanMenuRef.current.contains(event.target)) {
+        const laporanElement = document.getElementById('laporan-dropdown-portal');
+        if (laporanElement && !laporanElement.contains(event.target)) {
+          setIsLaporanMenuAnimating(false);
+          setTimeout(() => setIsLaporanMenuOpen(false), 200);
+          setActiveLaporanGroup(null);
+        }
+      }
     }
 
     function handleWindowChange() {
@@ -522,6 +625,10 @@ const Navbar = () => {
       if (isReferensiOpen && referensiRef.current) {
         computeReferensiPosition();
       }
+
+      if (isLaporanMenuOpen && laporanMenuRef.current) {
+        computeLaporanMenuPosition();
+      }
     }
 
     document.addEventListener("mousedown", handleClickOutside);
@@ -533,7 +640,7 @@ const Navbar = () => {
       window.removeEventListener("scroll", handleWindowChange);
       window.removeEventListener("resize", handleWindowChange);
     };
-  }, [isRplOpen, isPengaturanOpen, isSeleksiOpen, isKelulusanOpen, isReferensiOpen]);
+  }, [isRplOpen, isPengaturanOpen, isSeleksiOpen, isKelulusanOpen, isReferensiOpen, isLaporanMenuOpen]);
 
   const handleLogout = () => {
     logout();
@@ -646,7 +753,32 @@ const Navbar = () => {
         currentPath.startsWith('/admin/list_sekolah') ||
         currentPath.startsWith('/admin/data_sekolah') ||
         currentPath.startsWith('/admin/ms_universitas') ||
-        currentPath.startsWith('/admin/ms_universitasprodi')
+        currentPath.startsWith('/admin/ms_universitasprodi') ||
+        currentPath.startsWith('/admin/ms_negara') ||
+        currentPath.startsWith('/admin/ms_propinsi') ||
+        currentPath.startsWith('/admin/ms_kota') ||
+        currentPath.startsWith('/admin/ms_kecamatan') ||
+        currentPath.startsWith('/admin/ms_agama') ||
+        currentPath.startsWith('/admin/ms_pekerjaan') ||
+        currentPath.startsWith('/admin/ms_penghasilan') ||
+        currentPath.startsWith('/admin/ms_almamater') ||
+        currentPath.startsWith('/admin/ms_ruang') ||
+        currentPath.startsWith('/admin/list_pemberirekomendasi') ||
+        currentPath.startsWith('/admin/data_pemberirekomendasi') ||
+        currentPath.startsWith('/admin/list_pertanyaan') ||
+        currentPath.startsWith('/admin/data_pertanyaan') ||
+        currentPath.startsWith('/admin/ms_jawaban') ||
+        currentPath.startsWith('/admin/ms_refwebsite') ||
+        currentPath.startsWith('/admin/ms_dokumenrpl')
+      );
+    }
+    if (path === '/admin/laporan') {
+      return (
+        currentPath.startsWith('/admin/laporan') ||
+        currentPath.startsWith('/admin/list_laporanmanual') ||
+        (currentPath.startsWith('/admin/repp_') &&
+          !currentPath.startsWith('/admin/repp_penerimaanrpl') &&
+          !currentPath.startsWith('/admin/repp_hasilseleksirpl'))
       );
     }
     if (path === '/admin/login_as') {
@@ -659,12 +791,6 @@ const Navbar = () => {
     return isActive(path)
       ? 'text-white border-b-[2px] border-white pb-1 font-medium'
       : 'text-white/95 border-b-[2px] border-transparent hover:text-white pb-1';
-  };
-
-  const getDivClass = (path) => {
-    return isActive(path)
-      ? 'text-white border-b-[2px] border-white pb-1 cursor-pointer font-medium'
-      : 'text-white/95 border-b-[2px] border-transparent hover:text-white pb-1 cursor-pointer';
   };
 
   return (
@@ -872,11 +998,23 @@ const Navbar = () => {
               </svg>
             </button>
           </div>
-          <div className={getDivClass('/laporan')}>
-            <div className="h-[36px] flex items-center gap-1.5">
-              <span>{t.laporan}</span> 
-              <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" /></svg>
-            </div>
+          {/* 🔥 LAPORAN DENGAN DROPDOWN + FLYOUT SUBMENU PERSIS GAMBAR SIAKAD */}
+          <div ref={laporanMenuRef} className="relative flex items-center">
+            <button
+              onClick={handleLaporanMenuClick}
+              className={`flex items-center gap-1.5 cursor-pointer outline-none ${getLinkClass('/admin/laporan')}`}
+            >
+              <div className="h-[36px] flex flex-col justify-center leading-[1.15] text-left">
+                <span>{t.laporan}</span>
+              </div>
+              <svg
+                className={`w-3.5 h-3.5 text-white/90 transition-transform duration-300 ${isLaporanMenuOpen ? 'rotate-180' : ''}`}
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+              </svg>
+            </button>
           </div>
           
           <Link to="/admin/login_as" className={`flex items-center ${getLinkClass('/admin/login_as')}`}>
@@ -1551,6 +1689,120 @@ const Navbar = () => {
                             setIsReferensiAnimating(false);
                             setIsReferensiOpen(false);
                             setActiveReferensiGroup(null);
+                          }}
+                          className="block px-6 py-3 text-gray-700 hover:text-[#047857] hover:bg-gray-50/80 font-normal transition-colors border-b border-gray-100/80 last:border-b-0"
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })(),
+        document.body
+      )}
+
+      {/* 🔥 DROPDOWN LAPORAN (KONSISTEN DENGAN FLYOUT REFERENSI & RPL) */}
+      {isLaporanMenuOpen && createPortal(
+        (() => {
+          const activeGroupObj = LAPORAN_MENU_GROUPS.find(
+            (g) => g.key === activeLaporanGroup
+          );
+          return (
+            <div
+              id="laporan-dropdown-portal"
+              onMouseLeave={() => setActiveLaporanGroup(null)}
+              className={`fixed w-[265px] bg-[#047857] text-white rounded-xl shadow-2xl z-[90] overflow-visible origin-top-left transition-all duration-200 ease-out border border-white/20 ${
+                isLaporanMenuAnimating
+                  ? 'opacity-100 scale-100 translate-y-0 visible'
+                  : 'opacity-0 scale-95 -translate-y-2 invisible'
+              }`}
+              style={{
+                top: `${laporanMenuPos.top}px`,
+                left: `${laporanMenuPos.left}px`,
+              }}
+            >
+              {/* Header Judul Kategori */}
+              <div
+                className="px-6 pt-5 pb-3"
+                onMouseEnter={() => setActiveLaporanGroup(null)}
+              >
+                <h4 className="text-[11px] font-bold text-white/80 uppercase tracking-wider">
+                  LAPORAN
+                </h4>
+              </div>
+
+              <div className="border-t border-white/15 mx-6 mb-1"></div>
+
+              {/* Daftar Menu Items Laporan */}
+              <div className="py-1 text-[13.5px]">
+                {LAPORAN_MENU_GROUPS.map((group) => {
+                  const isSelected = activeLaporanGroup === group.key;
+                  return (
+                    <button
+                      key={group.key}
+                      type="button"
+                      onMouseEnter={() => setActiveLaporanGroup(group.key)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setActiveLaporanGroup((prev) =>
+                          prev === group.key ? null : group.key
+                        );
+                      }}
+                      className={`w-full flex items-center justify-between px-6 py-2.5 text-left transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-white/15 text-white font-medium'
+                          : 'text-white/95 hover:text-white hover:bg-white/10 font-normal'
+                      }`}
+                    >
+                      <span>{group.label}</span>
+                      <svg
+                        className={`w-4 h-4 text-white/80 shrink-0 transition-transform ${
+                          isSelected ? 'translate-x-0.5' : ''
+                        }`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                      </svg>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* SUBMENU FLYOUT KANAN PUTIH */}
+              <div
+                className={`absolute left-[calc(100%-1px)] top-0 w-[265px] min-h-full bg-white text-gray-800 rounded-xl shadow-2xl border border-gray-100 origin-top-left transition-all duration-200 ease-out z-[95] overflow-hidden before:absolute before:-left-3 before:top-0 before:w-3 before:h-full before:content-[''] ${
+                  activeGroupObj
+                    ? 'opacity-100 scale-100 translate-x-0 visible pointer-events-auto'
+                    : 'opacity-0 scale-95 -translate-x-1 invisible pointer-events-none'
+                }`}
+                onMouseLeave={() => setActiveLaporanGroup(null)}
+              >
+                {activeGroupObj && (
+                  <>
+                    <div className="px-6 pt-5 pb-3">
+                      <h5 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                        {activeGroupObj.heading}
+                      </h5>
+                    </div>
+
+                    <div className="border-t border-gray-100 mx-6 mb-1"></div>
+
+                    <div className="py-1 text-[13px]">
+                      {activeGroupObj.items.map((item) => (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          onClick={() => {
+                            setIsLaporanMenuAnimating(false);
+                            setIsLaporanMenuOpen(false);
+                            setActiveLaporanGroup(null);
                           }}
                           className="block px-6 py-3 text-gray-700 hover:text-[#047857] hover:bg-gray-50/80 font-normal transition-colors border-b border-gray-100/80 last:border-b-0"
                         >

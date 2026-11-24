@@ -4465,3 +4465,3725 @@ export const ProdiPerguruanTinggiTableSection = ({
   </div>
 );
 
+/** Alamat: /admin/referensi/wilayah/negara | Page: Negara.jsx | Bagian: Toolbar, tabel master Negara (3 kolom), & pagination */
+export const NegaraTableSection = ({
+  searchCategory,
+  searchCategoryOptions,
+  onSearchCategoryChange,
+  searchQuery,
+  onSearchQueryChange,
+  onSearchSubmit,
+  onResetSearch,
+  onStartAdd,
+  isAdding,
+  newRow,
+  onNewRowChange,
+  onSaveAdd,
+  onCancelAdd,
+  paginatedData,
+  filteredTotal,
+  editingId,
+  editRow,
+  onEditRowChange,
+  onStartEdit,
+  onSaveEdit,
+  onCancelEdit,
+  onDeleteRow,
+  pageSize,
+  onPageSizeChange,
+  safePage,
+  totalPages,
+  paginationPages,
+  onPageChange,
+}) => (
+  <div className="w-full bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] p-4 sm:p-5 relative z-10 space-y-4">
+    {/* TOOLBAR ATAS PERSIS GAMBAR SIAKAD ms_negara */}
+    <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative">
+          <select
+            value={searchCategory}
+            onChange={(e) => onSearchCategoryChange(e.target.value)}
+            className="appearance-none border border-slate-300 rounded-sm h-[34px] pl-3 pr-7 text-[13px] text-slate-700 bg-white outline-none min-w-[116px] cursor-pointer focus:border-[#00a65a]"
+          >
+            {searchCategoryOptions.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+
+        <form onSubmit={onSearchSubmit} className="flex items-center h-[34px]">
+          <input
+            type="text"
+            placeholder="Cari Negara"
+            value={searchQuery}
+            onChange={(e) => onSearchQueryChange(e.target.value)}
+            className="h-full border border-slate-300 rounded-l-sm px-2.5 text-[13px] text-slate-700 bg-white outline-none w-[150px] sm:w-[175px] placeholder-slate-400 focus:border-[#00a65a]"
+          />
+          <button
+            type="submit"
+            title="Cari Negara"
+            className="h-full px-2.5 bg-[#00a65a] hover:bg-[#008d4c] text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            title="Reset Pencarian"
+            onClick={onResetSearch}
+            className="h-full px-2.5 bg-[#2c5fd5] hover:bg-[#1e4ec2] text-white rounded-r-sm flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      {/* TOMBOL KANAN: + TAMBAH */}
+      <div className="flex items-center justify-end">
+        <button
+          type="button"
+          onClick={onStartAdd}
+          disabled={isAdding}
+          className="inline-flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] disabled:opacity-60 text-white px-4 h-[34px] rounded-[3px] text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
+        >
+          <span className="text-[16px] leading-none font-bold">+</span>
+          <span>Tambah</span>
+        </button>
+      </div>
+    </div>
+
+    {/* TABEL DAFTAR NEGARA (3 KOLOM PERSIS GAMBAR SIAKAD ms_negara) */}
+    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+      <table className="w-full text-left text-[13px] border-collapse min-w-[440px]">
+        <thead>
+          <tr className="bg-[#004b87] text-white font-semibold">
+            <th className="py-2.5 px-4 w-[112px] text-center border-r border-white">Kode</th>
+            <th className="py-2.5 px-4 text-center border-r border-white">Nama</th>
+            <th className="py-2.5 px-3 w-[86px] text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 bg-white">
+          {isAdding && (
+            <tr className="bg-[#eef7f2]">
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.kode}
+                  onChange={(e) => onNewRowChange('kode', e.target.value)}
+                  placeholder="Kode"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] uppercase bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.nama}
+                  onChange={(e) => onNewRowChange('nama', e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      onSaveAdd();
+                    }
+                  }}
+                  placeholder="Nama Negara"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3 text-center">
+                <div className="inline-flex items-center justify-center gap-1">
+                  <button
+                    type="button"
+                    onClick={onSaveAdd}
+                    title="Simpan"
+                    className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onCancelAdd}
+                    title="Batal"
+                    className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          )}
+
+          {paginatedData.length > 0 ? (
+            paginatedData.map((row, idx) => {
+              const isEditing = editingId === row.id;
+              return (
+                <tr
+                  key={row.id}
+                  className={`${
+                    idx % 2 === 0 ? 'bg-white' : 'bg-[#f5f6f8]'
+                  } hover:bg-blue-50/40 transition-colors`}
+                >
+                  <td className="py-2.5 px-4 text-slate-700 font-medium">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.kode}
+                        onChange={(e) => onEditRowChange('kode', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2 text-[13px] uppercase bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.kode
+                    )}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.nama}
+                        onChange={(e) => onEditRowChange('nama', e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            onSaveEdit();
+                          }
+                        }}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.nama
+                    )}
+                  </td>
+                  <td className="py-2.5 px-3 text-center">
+                    {isEditing ? (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={onSaveEdit}
+                          title="Simpan Perubahan"
+                          className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onCancelEdit}
+                          title="Batal Edit"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onStartEdit(row)}
+                          title="Edit Negara"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteRow(row)}
+                          title="Hapus Negara"
+                          className="w-7 h-7 rounded-[3px] bg-[#f15a4a] hover:bg-[#dd4b39] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr>
+              <td colSpan={3} className="py-3.5 text-center text-gray-600 bg-[#f9fafb]">
+                Data kosong
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    {/* FOOTER PAGINATION PERSIS GAMBAR SIAKAD ms_negara */}
+    <div className="flex flex-col sm:flex-row justify-between items-center gap-2.5 pt-1">
+      <div className="bg-[#eef5fb] px-3 py-1.5 rounded-xs text-[12px] text-slate-600">
+        Hal {safePage}/{totalPages} ({filteredTotal} data, 0.0037 detik)
+      </div>
+
+      <div className="relative">
+        <select
+          value={pageSize}
+          onChange={(e) => onPageSizeChange(Number(e.target.value))}
+          className="appearance-none border border-slate-300 rounded-sm h-[32px] pl-2.5 pr-7 text-[12.5px] text-slate-700 bg-white outline-none min-w-[96px] cursor-pointer focus:border-[#00a65a]"
+        >
+          <option value={10}>10 baris</option>
+          <option value={25}>25 baris</option>
+          <option value={50}>50 baris</option>
+          <option value={100}>100 baris</option>
+        </select>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </div>
+
+      <div className="inline-flex items-center rounded-sm border border-slate-200 overflow-hidden text-[12px]">
+        <button
+          type="button"
+          onClick={() => onPageChange(1)}
+          disabled={safePage <= 1}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Pertama"
+        >
+          «
+        </button>
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.max(1, safePage - 1))}
+          disabled={safePage <= 1}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Sebelumnya"
+        >
+          ‹
+        </button>
+        {paginationPages.map((pageNum) => (
+          <button
+            key={pageNum}
+            type="button"
+            onClick={() => onPageChange(pageNum)}
+            className={`px-2.5 py-1.5 font-semibold cursor-pointer border-r border-slate-200 ${
+              pageNum === safePage
+                ? 'bg-[#004b87] text-white'
+                : 'bg-white hover:bg-slate-100 text-slate-700'
+            }`}
+          >
+            {pageNum}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.min(totalPages, safePage + 1))}
+          disabled={safePage >= totalPages}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+          title="Halaman Berikutnya"
+        >
+          ›
+        </button>
+      </div>
+    </div>
+  </div>
+);
+
+/** Alamat: /admin/referensi/wilayah/provinsi | Page: Provinsi.jsx | Bagian: Toolbar, tabel master Provinsi (3 kolom), & pagination */
+export const ProvinsiTableSection = ({
+  searchCategory,
+  searchCategoryOptions,
+  onSearchCategoryChange,
+  searchQuery,
+  onSearchQueryChange,
+  onSearchSubmit,
+  onResetSearch,
+  onStartAdd,
+  isAdding,
+  newRow,
+  onNewRowChange,
+  onSaveAdd,
+  onCancelAdd,
+  paginatedData,
+  filteredTotal,
+  editingId,
+  editRow,
+  onEditRowChange,
+  onStartEdit,
+  onSaveEdit,
+  onCancelEdit,
+  onDeleteRow,
+  pageSize,
+  onPageSizeChange,
+  safePage,
+  totalPages,
+  paginationPages,
+  onPageChange,
+}) => (
+  <div className="w-full bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] p-4 sm:p-5 relative z-10 space-y-4">
+    {/* TOOLBAR ATAS PERSIS GAMBAR SIAKAD ms_propinsi */}
+    <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative">
+          <select
+            value={searchCategory}
+            onChange={(e) => onSearchCategoryChange(e.target.value)}
+            className="appearance-none border border-slate-300 rounded-sm h-[34px] pl-3 pr-7 text-[13px] text-slate-700 bg-white outline-none min-w-[116px] cursor-pointer focus:border-[#00a65a]"
+          >
+            {searchCategoryOptions.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+
+        <form onSubmit={onSearchSubmit} className="flex items-center h-[34px]">
+          <input
+            type="text"
+            placeholder="Cari Provinsi"
+            value={searchQuery}
+            onChange={(e) => onSearchQueryChange(e.target.value)}
+            className="h-full border border-slate-300 rounded-l-sm px-2.5 text-[13px] text-slate-700 bg-white outline-none w-[150px] sm:w-[175px] placeholder-slate-400 focus:border-[#00a65a]"
+          />
+          <button
+            type="submit"
+            title="Cari Provinsi"
+            className="h-full px-2.5 bg-[#00a65a] hover:bg-[#008d4c] text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            title="Reset Pencarian"
+            onClick={onResetSearch}
+            className="h-full px-2.5 bg-[#2c5fd5] hover:bg-[#1e4ec2] text-white rounded-r-sm flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      {/* TOMBOL KANAN: + TAMBAH */}
+      <div className="flex items-center justify-end">
+        <button
+          type="button"
+          onClick={onStartAdd}
+          disabled={isAdding}
+          className="inline-flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] disabled:opacity-60 text-white px-4 h-[34px] rounded-[3px] text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
+        >
+          <span className="text-[16px] leading-none font-bold">+</span>
+          <span>Tambah</span>
+        </button>
+      </div>
+    </div>
+
+    {/* TABEL DAFTAR PROVINSI (3 KOLOM PERSIS GAMBAR SIAKAD ms_propinsi) */}
+    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+      <table className="w-full text-left text-[13px] border-collapse min-w-[440px]">
+        <thead>
+          <tr className="bg-[#004b87] text-white font-semibold">
+            <th className="py-2.5 px-4 w-[112px] text-center border-r border-white">Kode</th>
+            <th className="py-2.5 px-4 text-center border-r border-white">Nama</th>
+            <th className="py-2.5 px-3 w-[86px] text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 bg-white">
+          {isAdding && (
+            <tr className="bg-[#eef7f2]">
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.kode}
+                  onChange={(e) => onNewRowChange('kode', e.target.value)}
+                  placeholder="Kode"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] text-right bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.nama}
+                  onChange={(e) => onNewRowChange('nama', e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      onSaveAdd();
+                    }
+                  }}
+                  placeholder="Nama Provinsi"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] uppercase bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3 text-center">
+                <div className="inline-flex items-center justify-center gap-1">
+                  <button
+                    type="button"
+                    onClick={onSaveAdd}
+                    title="Simpan"
+                    className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onCancelAdd}
+                    title="Batal"
+                    className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          )}
+
+          {paginatedData.length > 0 ? (
+            paginatedData.map((row, idx) => {
+              const isEditing = editingId === row.id;
+              return (
+                <tr
+                  key={row.id}
+                  className={`${
+                    idx % 2 === 0 ? 'bg-white' : 'bg-[#f5f6f8]'
+                  } hover:bg-blue-50/40 transition-colors`}
+                >
+                  <td className="py-2.5 px-4 text-right text-slate-700 tabular-nums">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.kode}
+                        onChange={(e) => onEditRowChange('kode', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2 text-[13px] text-right bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.kode
+                    )}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.nama}
+                        onChange={(e) => onEditRowChange('nama', e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            onSaveEdit();
+                          }
+                        }}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] uppercase bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.nama
+                    )}
+                  </td>
+                  <td className="py-2.5 px-3 text-center">
+                    {isEditing ? (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={onSaveEdit}
+                          title="Simpan Perubahan"
+                          className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onCancelEdit}
+                          title="Batal Edit"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onStartEdit(row)}
+                          title="Edit Provinsi"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteRow(row)}
+                          title="Hapus Provinsi"
+                          className="w-7 h-7 rounded-[3px] bg-[#f15a4a] hover:bg-[#dd4b39] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr>
+              <td colSpan={3} className="py-3.5 text-center text-gray-600 bg-[#f9fafb]">
+                Data kosong
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    {/* FOOTER PAGINATION PERSIS GAMBAR SIAKAD ms_propinsi */}
+    <div className="flex flex-col sm:flex-row justify-between items-center gap-2.5 pt-1">
+      <div className="bg-[#eef5fb] px-3 py-1.5 rounded-xs text-[12px] text-slate-600">
+        Hal {safePage}/{totalPages} ({filteredTotal} data, 0.0043 detik)
+      </div>
+
+      <div className="relative">
+        <select
+          value={pageSize}
+          onChange={(e) => onPageSizeChange(Number(e.target.value))}
+          className="appearance-none border border-slate-300 rounded-sm h-[32px] pl-2.5 pr-7 text-[12.5px] text-slate-700 bg-white outline-none min-w-[96px] cursor-pointer focus:border-[#00a65a]"
+        >
+          <option value={10}>10 baris</option>
+          <option value={25}>25 baris</option>
+          <option value={50}>50 baris</option>
+          <option value={100}>100 baris</option>
+        </select>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </div>
+
+      <div className="inline-flex items-center rounded-sm border border-slate-200 overflow-hidden text-[12px]">
+        <button
+          type="button"
+          onClick={() => onPageChange(1)}
+          disabled={safePage <= 1}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Pertama"
+        >
+          «
+        </button>
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.max(1, safePage - 1))}
+          disabled={safePage <= 1}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Sebelumnya"
+        >
+          ‹
+        </button>
+        {paginationPages.map((pageNum) => (
+          <button
+            key={pageNum}
+            type="button"
+            onClick={() => onPageChange(pageNum)}
+            className={`px-2.5 py-1.5 font-semibold cursor-pointer border-r border-slate-200 ${
+              pageNum === safePage
+                ? 'bg-[#004b87] text-white'
+                : 'bg-white hover:bg-slate-100 text-slate-700'
+            }`}
+          >
+            {pageNum}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.min(totalPages, safePage + 1))}
+          disabled={safePage >= totalPages}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+          title="Halaman Berikutnya"
+        >
+          ›
+        </button>
+      </div>
+    </div>
+  </div>
+);
+
+/** Alamat: /admin/referensi/wilayah/kota | Page: KotaKabupaten.jsx | Bagian: Toolbar, tabel master Kota / Kabupaten (6 kolom), & pagination */
+export const KotaTableSection = ({
+  searchCategory,
+  searchCategoryOptions,
+  onSearchCategoryChange,
+  searchQuery,
+  onSearchQueryChange,
+  onSearchSubmit,
+  onResetSearch,
+  onStartAdd,
+  isAdding,
+  newRow,
+  onNewRowChange,
+  onSaveAdd,
+  onCancelAdd,
+  paginatedData,
+  filteredTotal,
+  editingId,
+  editRow,
+  onEditRowChange,
+  onStartEdit,
+  onSaveEdit,
+  onCancelEdit,
+  onDeleteRow,
+  pageSize,
+  onPageSizeChange,
+  safePage,
+  totalPages,
+  paginationPages,
+  onPageChange,
+}) => (
+  <div className="w-full bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] p-4 sm:p-5 relative z-10 space-y-4">
+    {/* TOOLBAR ATAS PERSIS GAMBAR SIAKAD ms_kota */}
+    <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative">
+          <select
+            value={searchCategory}
+            onChange={(e) => onSearchCategoryChange(e.target.value)}
+            className="appearance-none border border-slate-300 rounded-sm h-[34px] pl-3 pr-8 text-[13px] text-slate-700 bg-white outline-none min-w-[132px] cursor-pointer focus:border-[#00a65a]"
+          >
+            {searchCategoryOptions.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-500">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+
+        <form onSubmit={onSearchSubmit} className="flex items-center h-[34px]">
+          <input
+            type="text"
+            placeholder="Cari Kota"
+            value={searchQuery}
+            onChange={(e) => onSearchQueryChange(e.target.value)}
+            className="h-full border border-slate-300 rounded-l-sm px-3 text-[13px] text-slate-700 bg-white outline-none w-[200px] sm:w-[240px] placeholder-slate-400 focus:border-[#00a65a]"
+          />
+          <button
+            type="submit"
+            title="Cari Kota"
+            className="h-full px-3 bg-[#00a65a] hover:bg-[#008d4c] text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            title="Reset Pencarian"
+            onClick={onResetSearch}
+            className="h-full px-3 bg-[#2c5fd5] hover:bg-[#1e4ec2] text-white rounded-r-sm flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      {/* TOMBOL KANAN: + TAMBAH */}
+      <div className="flex items-center justify-end">
+        <button
+          type="button"
+          onClick={onStartAdd}
+          disabled={isAdding}
+          className="inline-flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] disabled:opacity-60 text-white px-4 h-[36px] rounded-[3px] text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
+        >
+          <span className="text-[16px] leading-none font-bold">+</span>
+          <span>Tambah</span>
+        </button>
+      </div>
+    </div>
+
+    {/* TABEL DAFTAR KOTA / KABUPATEN (6 KOLOM PERSIS GAMBAR SIAKAD ms_kota) */}
+    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+      <table className="w-full text-left text-[13px] border-collapse min-w-[780px]">
+        <thead>
+          <tr className="bg-[#004b87] text-white font-semibold">
+            <th className="py-2.5 px-3 w-[92px] text-center border-r border-white">Kode</th>
+            <th className="py-2.5 px-4 min-w-[185px] text-center border-r border-white">Nama</th>
+            <th className="py-2.5 px-4 w-[178px] text-center border-r border-white">Latitude</th>
+            <th className="py-2.5 px-4 w-[178px] text-center border-r border-white">Longitude</th>
+            <th className="py-2.5 px-3 w-[68px] text-center border-r border-white">DTPK</th>
+            <th className="py-2.5 px-3 w-[86px] text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 bg-white">
+          {isAdding && (
+            <tr className="bg-[#eef7f2]">
+              <td className="py-2 px-2.5">
+                <input
+                  type="text"
+                  value={newRow.kode}
+                  onChange={(e) => onNewRowChange('kode', e.target.value)}
+                  placeholder="Kode"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2 text-[13px] text-right bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-2.5">
+                <input
+                  type="text"
+                  value={newRow.nama}
+                  onChange={(e) => onNewRowChange('nama', e.target.value)}
+                  placeholder="Nama Kota / Kabupaten"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] uppercase bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-2.5">
+                <input
+                  type="text"
+                  value={newRow.latitude}
+                  onChange={(e) => onNewRowChange('latitude', e.target.value)}
+                  placeholder="Latitude"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-2.5">
+                <input
+                  type="text"
+                  value={newRow.longitude}
+                  onChange={(e) => onNewRowChange('longitude', e.target.value)}
+                  placeholder="Longitude"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3 text-center">
+                <input
+                  type="checkbox"
+                  checked={Boolean(newRow.dtpk)}
+                  onChange={(e) => onNewRowChange('dtpk', e.target.checked)}
+                  className="w-4 h-4 accent-[#004b87] cursor-pointer align-middle"
+                />
+              </td>
+              <td className="py-2 px-2.5 text-center">
+                <div className="inline-flex items-center justify-center gap-1">
+                  <button
+                    type="button"
+                    onClick={onSaveAdd}
+                    title="Simpan"
+                    className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onCancelAdd}
+                    title="Batal"
+                    className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          )}
+
+          {paginatedData.length > 0 ? (
+            paginatedData.map((row, idx) => {
+              const isEditing = editingId === row.id;
+              return (
+                <tr
+                  key={row.id}
+                  className={`${
+                    idx % 2 === 0 ? 'bg-white' : 'bg-[#f5f6f8]'
+                  } hover:bg-blue-50/40 transition-colors`}
+                >
+                  <td className="py-2.5 px-3 text-right text-slate-700 align-top tabular-nums">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.kode}
+                        onChange={(e) => onEditRowChange('kode', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2 text-[13px] text-right bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.kode
+                    )}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700 align-top leading-snug">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.nama}
+                        onChange={(e) => onEditRowChange('nama', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] uppercase bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.nama
+                    )}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700 align-top tabular-nums break-all">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.latitude}
+                        onChange={(e) => onEditRowChange('latitude', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.latitude || ''
+                    )}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700 align-top tabular-nums break-all">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.longitude}
+                        onChange={(e) => onEditRowChange('longitude', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.longitude || ''
+                    )}
+                  </td>
+                  <td className="py-2.5 px-3 text-center align-top">
+                    {isEditing ? (
+                      <input
+                        type="checkbox"
+                        checked={Boolean(editRow.dtpk)}
+                        onChange={(e) => onEditRowChange('dtpk', e.target.checked)}
+                        className="w-4 h-4 accent-[#004b87] cursor-pointer align-middle mt-1"
+                      />
+                    ) : row.dtpk ? (
+                      <span className="text-[#00a65a] font-bold text-sm">✓</span>
+                    ) : (
+                      <span className="text-[#f15a4a] font-bold text-sm">✕</span>
+                    )}
+                  </td>
+                  <td className="py-2.5 px-2.5 text-center align-top">
+                    {isEditing ? (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={onSaveEdit}
+                          title="Simpan Perubahan"
+                          className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onCancelEdit}
+                          title="Batal Edit"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onStartEdit(row)}
+                          title="Edit Kota / Kabupaten"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteRow(row)}
+                          title="Hapus Kota / Kabupaten"
+                          className="w-7 h-7 rounded-[3px] bg-[#f15a4a] hover:bg-[#dd4b39] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr>
+              <td colSpan={6} className="py-3.5 text-center text-gray-600 bg-[#f9fafb]">
+                Data kosong
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    {/* FOOTER PAGINATION */}
+    <div className="flex flex-col md:flex-row justify-between items-center gap-3 pt-1">
+      <div className="bg-[#eef5fb] px-3 py-1.5 rounded-xs text-[12.5px] text-slate-600 min-w-[235px]">
+        Hal {safePage}/{totalPages} ({filteredTotal} data, 0.0041 detik)
+      </div>
+
+      <div className="relative">
+        <select
+          value={pageSize}
+          onChange={(e) => onPageSizeChange(Number(e.target.value))}
+          className="appearance-none border border-slate-300 rounded-sm h-[34px] pl-3 pr-9 text-[13px] text-slate-700 bg-white outline-none min-w-[115px] cursor-pointer focus:border-[#00a65a]"
+        >
+          <option value={10}>10 baris</option>
+          <option value={25}>25 baris</option>
+          <option value={50}>50 baris</option>
+          <option value={100}>100 baris</option>
+        </select>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-500">
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </div>
+
+      <div className="inline-flex items-center rounded-sm border border-slate-200 overflow-hidden text-[12.5px]">
+        <button
+          type="button"
+          onClick={() => onPageChange(1)}
+          disabled={safePage <= 1}
+          className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-[#004b87] disabled:text-slate-400 disabled:bg-slate-50 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Pertama"
+        >
+          «
+        </button>
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.max(1, safePage - 1))}
+          disabled={safePage <= 1}
+          className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-[#004b87] disabled:text-slate-400 disabled:bg-slate-50 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Sebelumnya"
+        >
+          ‹
+        </button>
+        {paginationPages.map((pageNum) => (
+          <button
+            key={pageNum}
+            type="button"
+            onClick={() => onPageChange(pageNum)}
+            className={`px-3 py-1.5 font-semibold cursor-pointer border-r border-slate-200 ${
+              pageNum === safePage
+                ? 'bg-[#004b87] text-white'
+                : 'bg-white hover:bg-slate-100 text-slate-700'
+            }`}
+          >
+            {pageNum}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.min(totalPages, safePage + 1))}
+          disabled={safePage >= totalPages}
+          className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-[#004b87] disabled:text-slate-400 disabled:bg-slate-50 disabled:cursor-not-allowed cursor-pointer"
+          title="Halaman Berikutnya"
+        >
+          ›
+        </button>
+      </div>
+    </div>
+  </div>
+);
+
+/** Alamat: /admin/referensi/wilayah/kecamatan | Page: Kecamatan.jsx | Bagian: Toolbar, tabel master Kecamatan (3 kolom), & pagination */
+export const KecamatanTableSection = ({
+  searchCategory,
+  searchCategoryOptions,
+  onSearchCategoryChange,
+  searchQuery,
+  onSearchQueryChange,
+  onSearchSubmit,
+  onResetSearch,
+  onStartAdd,
+  isAdding,
+  newRow,
+  onNewRowChange,
+  onSaveAdd,
+  onCancelAdd,
+  paginatedData,
+  filteredTotal,
+  editingId,
+  editRow,
+  onEditRowChange,
+  onStartEdit,
+  onSaveEdit,
+  onCancelEdit,
+  onDeleteRow,
+  pageSize,
+  onPageSizeChange,
+  safePage,
+  totalPages,
+  paginationPages,
+  onPageChange,
+}) => (
+  <div className="w-full bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] p-4 sm:p-5 relative z-10 space-y-4">
+    {/* TOOLBAR ATAS PERSIS GAMBAR SIAKAD ms_kecamatan */}
+    <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative">
+          <select
+            value={searchCategory}
+            onChange={(e) => onSearchCategoryChange(e.target.value)}
+            className="appearance-none border border-slate-300 rounded-sm h-[34px] pl-3 pr-7 text-[13px] text-slate-700 bg-white outline-none min-w-[116px] cursor-pointer focus:border-[#00a65a]"
+          >
+            {searchCategoryOptions.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+
+        <form onSubmit={onSearchSubmit} className="flex items-center h-[34px]">
+          <input
+            type="text"
+            placeholder="Cari Kecamatan"
+            value={searchQuery}
+            onChange={(e) => onSearchQueryChange(e.target.value)}
+            className="h-full border border-slate-300 rounded-l-sm px-2.5 text-[13px] text-slate-700 bg-white outline-none w-[150px] sm:w-[175px] placeholder-slate-400 focus:border-[#00a65a]"
+          />
+          <button
+            type="submit"
+            title="Cari Kecamatan"
+            className="h-full px-2.5 bg-[#00a65a] hover:bg-[#008d4c] text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            title="Reset Pencarian"
+            onClick={onResetSearch}
+            className="h-full px-2.5 bg-[#2c5fd5] hover:bg-[#1e4ec2] text-white rounded-r-sm flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      {/* TOMBOL KANAN: + TAMBAH */}
+      <div className="flex items-center justify-end">
+        <button
+          type="button"
+          onClick={onStartAdd}
+          disabled={isAdding}
+          className="inline-flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] disabled:opacity-60 text-white px-4 h-[34px] rounded-[3px] text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
+        >
+          <span className="text-[16px] leading-none font-bold">+</span>
+          <span>Tambah</span>
+        </button>
+      </div>
+    </div>
+
+    {/* TABEL DAFTAR KECAMATAN (3 KOLOM PERSIS GAMBAR SIAKAD ms_kecamatan) */}
+    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+      <table className="w-full text-left text-[13px] border-collapse min-w-[440px]">
+        <thead>
+          <tr className="bg-[#004b87] text-white font-semibold">
+            <th className="py-2.5 px-4 w-[124px] text-center border-r border-white">Kode</th>
+            <th className="py-2.5 px-4 text-center border-r border-white">Nama</th>
+            <th className="py-2.5 px-3 w-[86px] text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 bg-white">
+          {isAdding && (
+            <tr className="bg-[#eef7f2]">
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.kode}
+                  onChange={(e) => onNewRowChange('kode', e.target.value)}
+                  placeholder="Kode"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] text-right bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.nama}
+                  onChange={(e) => onNewRowChange('nama', e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      onSaveAdd();
+                    }
+                  }}
+                  placeholder="Nama Kecamatan"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] uppercase bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3 text-center">
+                <div className="inline-flex items-center justify-center gap-1">
+                  <button
+                    type="button"
+                    onClick={onSaveAdd}
+                    title="Simpan"
+                    className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onCancelAdd}
+                    title="Batal"
+                    className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          )}
+
+          {paginatedData.length > 0 ? (
+            paginatedData.map((row, idx) => {
+              const isEditing = editingId === row.id;
+              return (
+                <tr
+                  key={row.id}
+                  className={`${
+                    idx % 2 === 0 ? 'bg-white' : 'bg-[#f5f6f8]'
+                  } hover:bg-blue-50/40 transition-colors`}
+                >
+                  <td className="py-2.5 px-4 text-right text-slate-700 tabular-nums">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.kode}
+                        onChange={(e) => onEditRowChange('kode', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2 text-[13px] text-right bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.kode
+                    )}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.nama}
+                        onChange={(e) => onEditRowChange('nama', e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            onSaveEdit();
+                          }
+                        }}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] uppercase bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.nama
+                    )}
+                  </td>
+                  <td className="py-2.5 px-3 text-center">
+                    {isEditing ? (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={onSaveEdit}
+                          title="Simpan Perubahan"
+                          className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onCancelEdit}
+                          title="Batal Edit"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onStartEdit(row)}
+                          title="Edit Kecamatan"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteRow(row)}
+                          title="Hapus Kecamatan"
+                          className="w-7 h-7 rounded-[3px] bg-[#f15a4a] hover:bg-[#dd4b39] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr>
+              <td colSpan={3} className="py-3.5 text-center text-gray-600 bg-[#f9fafb]">
+                Data kosong
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    {/* FOOTER PAGINATION */}
+    <div className="flex flex-col sm:flex-row justify-between items-center gap-2.5 pt-1">
+      <div className="bg-[#eef5fb] px-3 py-1.5 rounded-xs text-[12px] text-slate-600">
+        Hal {safePage}/{totalPages} ({filteredTotal} data, 0.0038 detik)
+      </div>
+
+      <div className="relative">
+        <select
+          value={pageSize}
+          onChange={(e) => onPageSizeChange(Number(e.target.value))}
+          className="appearance-none border border-slate-300 rounded-sm h-[32px] pl-2.5 pr-7 text-[12.5px] text-slate-700 bg-white outline-none min-w-[96px] cursor-pointer focus:border-[#00a65a]"
+        >
+          <option value={10}>10 baris</option>
+          <option value={25}>25 baris</option>
+          <option value={50}>50 baris</option>
+          <option value={100}>100 baris</option>
+        </select>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </div>
+
+      <div className="inline-flex items-center rounded-sm border border-slate-200 overflow-hidden text-[12px]">
+        <button
+          type="button"
+          onClick={() => onPageChange(1)}
+          disabled={safePage <= 1}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Pertama"
+        >
+          «
+        </button>
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.max(1, safePage - 1))}
+          disabled={safePage <= 1}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Sebelumnya"
+        >
+          ‹
+        </button>
+        {paginationPages.map((pageNum) => (
+          <button
+            key={pageNum}
+            type="button"
+            onClick={() => onPageChange(pageNum)}
+            className={`px-2.5 py-1.5 font-semibold cursor-pointer border-r border-slate-200 ${
+              pageNum === safePage
+                ? 'bg-[#004b87] text-white'
+                : 'bg-white hover:bg-slate-100 text-slate-700'
+            }`}
+          >
+            {pageNum}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.min(totalPages, safePage + 1))}
+          disabled={safePage >= totalPages}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+          title="Halaman Berikutnya"
+        >
+          ›
+        </button>
+      </div>
+    </div>
+  </div>
+);
+
+/** Alamat: /admin/referensi/biodata/agama | Page: Agama.jsx | Bagian: Tombol Tambah & tabel master Agama (3 kolom) */
+export const AgamaTableSection = ({
+  onStartAdd,
+  isAdding,
+  newRow,
+  onNewRowChange,
+  onSaveAdd,
+  onCancelAdd,
+  rows,
+  editingId,
+  editRow,
+  onEditRowChange,
+  onStartEdit,
+  onSaveEdit,
+  onCancelEdit,
+  onDeleteRow,
+}) => (
+  <div className="w-full bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] p-4 sm:p-5 relative z-10 space-y-3">
+    {/* TOOLBAR KANAN: TOMBOL + TAMBAH PERSIS GAMBAR SIAKAD ms_agama */}
+    <div className="flex justify-end">
+      <button
+        type="button"
+        onClick={onStartAdd}
+        disabled={isAdding}
+        className="inline-flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] disabled:opacity-60 text-white px-4 h-[36px] rounded-[3px] text-[13.5px] font-semibold transition-colors shadow-2xs cursor-pointer"
+      >
+        <span className="text-[16px] leading-none font-bold">+</span>
+        <span>Tambah</span>
+      </button>
+    </div>
+
+    {/* TABEL AGAMA (3 KOLOM PERSIS GAMBAR SIAKAD ms_agama) */}
+    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+      <table className="w-full text-left text-[13px] border-collapse min-w-[400px]">
+        <thead>
+          <tr className="bg-[#004b87] text-white font-semibold">
+            <th className="py-2.5 px-4 w-[112px] text-center border-r border-white">Kode</th>
+            <th className="py-2.5 px-4 text-center border-r border-white">Nama Agama</th>
+            <th className="py-2.5 px-3 w-[86px] text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 bg-white">
+          {isAdding && (
+            <tr className="bg-[#eef7f2]">
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.kode}
+                  onChange={(e) => onNewRowChange('kode', e.target.value)}
+                  placeholder="Kode"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] text-right bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.nama}
+                  onChange={(e) => onNewRowChange('nama', e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      onSaveAdd();
+                    }
+                  }}
+                  placeholder="Nama Agama"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3 text-center">
+                <div className="inline-flex items-center justify-center gap-1">
+                  <button
+                    type="button"
+                    onClick={onSaveAdd}
+                    title="Simpan"
+                    className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onCancelAdd}
+                    title="Batal"
+                    className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          )}
+
+          {rows.length > 0 ? (
+            rows.map((row, idx) => {
+              const isEditing = editingId === row.id;
+              return (
+                <tr
+                  key={row.id}
+                  className={`${
+                    idx % 2 === 0 ? 'bg-white' : 'bg-[#f5f6f8]'
+                  } hover:bg-blue-50/40 transition-colors`}
+                >
+                  <td className="py-2.5 px-4 text-right text-slate-700 tabular-nums">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.kode}
+                        onChange={(e) => onEditRowChange('kode', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2 text-[13px] text-right bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.kode
+                    )}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.nama}
+                        onChange={(e) => onEditRowChange('nama', e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            onSaveEdit();
+                          }
+                        }}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.nama
+                    )}
+                  </td>
+                  <td className="py-2.5 px-3 text-center">
+                    {isEditing ? (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={onSaveEdit}
+                          title="Simpan Perubahan"
+                          className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onCancelEdit}
+                          title="Batal Edit"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onStartEdit(row)}
+                          title="Edit Agama"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteRow(row)}
+                          title="Hapus Agama"
+                          className="w-7 h-7 rounded-[3px] bg-[#f15a4a] hover:bg-[#dd4b39] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr>
+              <td colSpan={3} className="py-3.5 text-center text-gray-600 bg-[#f9fafb]">
+                Data kosong
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  </div>
+);
+
+/** Alamat: /admin/referensi/biodata/pekerjaan | Page: Pekerjaan.jsx | Bagian: Toolbar, tabel master Pekerjaan (3 kolom), & pagination */
+export const PekerjaanTableSection = ({
+  searchCategory,
+  searchCategoryOptions,
+  onSearchCategoryChange,
+  searchQuery,
+  onSearchQueryChange,
+  onSearchSubmit,
+  onResetSearch,
+  onStartAdd,
+  isAdding,
+  newRow,
+  onNewRowChange,
+  onSaveAdd,
+  onCancelAdd,
+  paginatedData,
+  filteredTotal,
+  editingId,
+  editRow,
+  onEditRowChange,
+  onStartEdit,
+  onSaveEdit,
+  onCancelEdit,
+  onDeleteRow,
+  pageSize,
+  onPageSizeChange,
+  safePage,
+  totalPages,
+  paginationPages,
+  onPageChange,
+}) => (
+  <div className="w-full bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] p-4 sm:p-5 relative z-10 space-y-4">
+    {/* TOOLBAR ATAS PERSIS GAMBAR SIAKAD ms_pekerjaan */}
+    <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative">
+          <select
+            value={searchCategory}
+            onChange={(e) => onSearchCategoryChange(e.target.value)}
+            className="appearance-none border border-slate-300 rounded-sm h-[34px] pl-3 pr-7 text-[13px] text-slate-700 bg-white outline-none min-w-[125px] cursor-pointer focus:border-[#00a65a]"
+          >
+            {searchCategoryOptions.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+
+        <form onSubmit={onSearchSubmit} className="flex items-center h-[34px]">
+          <input
+            type="text"
+            placeholder="Cari Pekerjaan"
+            value={searchQuery}
+            onChange={(e) => onSearchQueryChange(e.target.value)}
+            className="h-full border border-slate-300 rounded-l-sm px-2.5 text-[13px] text-slate-700 bg-white outline-none w-[150px] sm:w-[180px] placeholder-slate-400 focus:border-[#00a65a]"
+          />
+          <button
+            type="submit"
+            title="Cari Pekerjaan"
+            className="h-full px-2.5 bg-[#00a65a] hover:bg-[#008d4c] text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            title="Reset Pencarian"
+            onClick={onResetSearch}
+            className="h-full px-2.5 bg-[#2c5fd5] hover:bg-[#1e4ec2] text-white rounded-r-sm flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      {/* TOMBOL KANAN: + TAMBAH */}
+      <div className="flex items-center justify-end">
+        <button
+          type="button"
+          onClick={onStartAdd}
+          disabled={isAdding}
+          className="inline-flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] disabled:opacity-60 text-white px-4 h-[34px] rounded-[3px] text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
+        >
+          <span className="text-[16px] leading-none font-bold">+</span>
+          <span>Tambah</span>
+        </button>
+      </div>
+    </div>
+
+    {/* TABEL PEKERJAAN (3 KOLOM PERSIS GAMBAR SIAKAD ms_pekerjaan) */}
+    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+      <table className="w-full text-left text-[13px] border-collapse min-w-[440px]">
+        <thead>
+          <tr className="bg-[#004b87] text-white font-semibold">
+            <th className="py-2.5 px-4 w-[112px] text-center border-r border-white">Kode</th>
+            <th className="py-2.5 px-4 text-center border-r border-white">Nama Pekerjaan</th>
+            <th className="py-2.5 px-3 w-[86px] text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 bg-white">
+          {isAdding && (
+            <tr className="bg-[#eef7f2]">
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.kode}
+                  onChange={(e) => onNewRowChange('kode', e.target.value)}
+                  placeholder="Kode"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.nama}
+                  onChange={(e) => onNewRowChange('nama', e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      onSaveAdd();
+                    }
+                  }}
+                  placeholder="Nama Pekerjaan"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3 text-center">
+                <div className="inline-flex items-center justify-center gap-1">
+                  <button
+                    type="button"
+                    onClick={onSaveAdd}
+                    title="Simpan"
+                    className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onCancelAdd}
+                    title="Batal"
+                    className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          )}
+
+          {paginatedData.length > 0 ? (
+            paginatedData.map((row, idx) => {
+              const isEditing = editingId === row.id;
+              return (
+                <tr
+                  key={row.id}
+                  className={`${
+                    idx % 2 === 0 ? 'bg-white' : 'bg-[#f5f6f8]'
+                  } hover:bg-blue-50/40 transition-colors`}
+                >
+                  <td className="py-2.5 px-4 text-slate-700 tabular-nums">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.kode}
+                        onChange={(e) => onEditRowChange('kode', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.kode
+                    )}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.nama}
+                        onChange={(e) => onEditRowChange('nama', e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            onSaveEdit();
+                          }
+                        }}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.nama
+                    )}
+                  </td>
+                  <td className="py-2.5 px-3 text-center">
+                    {isEditing ? (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={onSaveEdit}
+                          title="Simpan Perubahan"
+                          className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onCancelEdit}
+                          title="Batal Edit"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onStartEdit(row)}
+                          title="Edit Pekerjaan"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteRow(row)}
+                          title="Hapus Pekerjaan"
+                          className="w-7 h-7 rounded-[3px] bg-[#f15a4a] hover:bg-[#dd4b39] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr>
+              <td colSpan={3} className="py-3.5 text-center text-gray-600 bg-[#f9fafb]">
+                Data kosong
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    {/* FOOTER PAGINATION PERSIS GAMBAR SIAKAD ms_pekerjaan */}
+    <div className="flex flex-col sm:flex-row justify-between items-center gap-2.5 pt-1">
+      <div className="bg-[#eef5fb] px-3 py-1.5 rounded-xs text-[12px] text-slate-600">
+        Hal {safePage}/{totalPages} ({filteredTotal} data, 0.0023 detik)
+      </div>
+
+      <div className="relative">
+        <select
+          value={pageSize}
+          onChange={(e) => onPageSizeChange(Number(e.target.value))}
+          className="appearance-none border border-slate-300 rounded-sm h-[32px] pl-2.5 pr-7 text-[12.5px] text-slate-700 bg-white outline-none min-w-[96px] cursor-pointer focus:border-[#00a65a]"
+        >
+          <option value={10}>10 baris</option>
+          <option value={25}>25 baris</option>
+          <option value={50}>50 baris</option>
+          <option value={100}>100 baris</option>
+        </select>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </div>
+
+      <div className="inline-flex items-center rounded-sm border border-slate-200 overflow-hidden text-[12px]">
+        <button
+          type="button"
+          onClick={() => onPageChange(1)}
+          disabled={safePage <= 1}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Pertama"
+        >
+          «
+        </button>
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.max(1, safePage - 1))}
+          disabled={safePage <= 1}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Sebelumnya"
+        >
+          ‹
+        </button>
+        {paginationPages.map((pageNum) => (
+          <button
+            key={pageNum}
+            type="button"
+            onClick={() => onPageChange(pageNum)}
+            className={`px-2.5 py-1.5 font-semibold cursor-pointer border-r border-slate-200 ${
+              pageNum === safePage
+                ? 'bg-[#004b87] text-white'
+                : 'bg-white hover:bg-slate-100 text-slate-700'
+            }`}
+          >
+            {pageNum}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.min(totalPages, safePage + 1))}
+          disabled={safePage >= totalPages}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Berikutnya"
+        >
+          ›
+        </button>
+        <button
+          type="button"
+          onClick={() => onPageChange(totalPages)}
+          disabled={safePage >= totalPages}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+          title="Halaman Terakhir"
+        >
+          »
+        </button>
+      </div>
+    </div>
+  </div>
+);
+
+/** Alamat: /admin/referensi/biodata/penghasilan | Page: Penghasilan.jsx | Bagian: Tombol Tambah & tabel master Penghasilan (4 kolom) */
+export const PenghasilanTableSection = ({
+  onStartAdd,
+  isAdding,
+  newRow,
+  onNewRowChange,
+  onSaveAdd,
+  onCancelAdd,
+  rows,
+  editingId,
+  editRow,
+  onEditRowChange,
+  onStartEdit,
+  onSaveEdit,
+  onCancelEdit,
+  onDeleteRow,
+}) => (
+  <div className="w-full bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] p-4 sm:p-5 relative z-10 space-y-3">
+    {/* TOOLBAR KANAN: TOMBOL + TAMBAH PERSIS GAMBAR SIAKAD ms_penghasilan */}
+    <div className="flex justify-end">
+      <button
+        type="button"
+        onClick={onStartAdd}
+        disabled={isAdding}
+        className="inline-flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] disabled:opacity-60 text-white px-4 h-[36px] rounded-[3px] text-[13.5px] font-semibold transition-colors shadow-2xs cursor-pointer"
+      >
+        <span className="text-[16px] leading-none font-bold">+</span>
+        <span>Tambah</span>
+      </button>
+    </div>
+
+    {/* TABEL PENGHASILAN (4 KOLOM PERSIS GAMBAR SIAKAD ms_penghasilan) */}
+    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+      <table className="w-full text-left text-[13px] border-collapse min-w-[480px]">
+        <thead>
+          <tr className="bg-[#004b87] text-white font-semibold">
+            <th className="py-2.5 px-4 w-[112px] text-center border-r border-white">Kode</th>
+            <th className="py-2.5 px-4 text-center border-r border-white">Nama Penghasilan</th>
+            <th className="py-2.5 px-3 w-[115px] text-center border-r border-white leading-snug">
+              Poin KIP<br />Kuliah
+            </th>
+            <th className="py-2.5 px-3 w-[86px] text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 bg-white">
+          {isAdding && (
+            <tr className="bg-[#eef7f2]">
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.kode}
+                  onChange={(e) => onNewRowChange('kode', e.target.value)}
+                  placeholder="Kode"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.nama}
+                  onChange={(e) => onNewRowChange('nama', e.target.value)}
+                  placeholder="Nama Penghasilan"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3">
+                <input
+                  type="number"
+                  step="any"
+                  value={newRow.poinKip}
+                  onChange={(e) => onNewRowChange('poinKip', e.target.value)}
+                  placeholder="0"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] text-right bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3 text-center">
+                <div className="inline-flex items-center justify-center gap-1">
+                  <button
+                    type="button"
+                    onClick={onSaveAdd}
+                    title="Simpan"
+                    className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onCancelAdd}
+                    title="Batal"
+                    className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          )}
+
+          {rows.length > 0 ? (
+            rows.map((row, idx) => {
+              const isEditing = editingId === row.id;
+              return (
+                <tr
+                  key={row.id}
+                  className={`${
+                    idx % 2 === 0 ? 'bg-white' : 'bg-[#f5f6f8]'
+                  } hover:bg-blue-50/40 transition-colors`}
+                >
+                  <td className="py-2.5 px-4 text-slate-700 align-top tabular-nums">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.kode}
+                        onChange={(e) => onEditRowChange('kode', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.kode
+                    )}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700 align-top leading-snug">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.nama}
+                        onChange={(e) => onEditRowChange('nama', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.nama
+                    )}
+                  </td>
+                  <td className="py-2.5 px-4 text-right text-slate-700 align-top tabular-nums">
+                    {isEditing ? (
+                      <input
+                        type="number"
+                        step="any"
+                        value={editRow.poinKip}
+                        onChange={(e) => onEditRowChange('poinKip', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2 text-[13px] text-right bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.poinKip ?? 0
+                    )}
+                  </td>
+                  <td className="py-2.5 px-3 text-center align-top">
+                    {isEditing ? (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={onSaveEdit}
+                          title="Simpan Perubahan"
+                          className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onCancelEdit}
+                          title="Batal Edit"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onStartEdit(row)}
+                          title="Edit Penghasilan"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteRow(row)}
+                          title="Hapus Penghasilan"
+                          className="w-7 h-7 rounded-[3px] bg-[#f15a4a] hover:bg-[#dd4b39] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr>
+              <td colSpan={4} className="py-3.5 text-center text-gray-600 bg-[#f9fafb]">
+                Data kosong
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  </div>
+);
+
+/** Alamat: /admin/referensi/biodata/jas-almamater | Page: JasAlmamater.jsx | Bagian: Tombol Tambah & tabel master Jas Almamater (3 kolom) */
+export const JasAlmamaterTableSection = ({
+  onStartAdd,
+  isAdding,
+  newRow,
+  onNewRowChange,
+  onSaveAdd,
+  onCancelAdd,
+  rows,
+  editingId,
+  editRow,
+  onEditRowChange,
+  onStartEdit,
+  onSaveEdit,
+  onCancelEdit,
+  onDeleteRow,
+}) => (
+  <div className="w-full bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] p-4 sm:p-5 relative z-10 space-y-3">
+    {/* TOOLBAR KANAN: TOMBOL + TAMBAH PERSIS GAMBAR SIAKAD ms_almamater */}
+    <div className="flex justify-end">
+      <button
+        type="button"
+        onClick={onStartAdd}
+        disabled={isAdding}
+        className="inline-flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] disabled:opacity-60 text-white px-4 h-[36px] rounded-[3px] text-[13.5px] font-semibold transition-colors shadow-2xs cursor-pointer"
+      >
+        <span className="text-[16px] leading-none font-bold">+</span>
+        <span>Tambah</span>
+      </button>
+    </div>
+
+    {/* TABEL JAS ALMAMATER (3 KOLOM PERSIS GAMBAR SIAKAD ms_almamater) */}
+    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+      <table className="w-full text-left text-[13px] border-collapse min-w-[400px]">
+        <thead>
+          <tr className="bg-[#004b87] text-white font-semibold">
+            <th className="py-2.5 px-4 w-[138px] text-center border-r border-white">Kode</th>
+            <th className="py-2.5 px-4 text-center border-r border-white">Jas Almamater</th>
+            <th className="py-2.5 px-3 w-[86px] text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 bg-white">
+          {isAdding && (
+            <tr className="bg-[#eef7f2]">
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.kode}
+                  onChange={(e) => onNewRowChange('kode', e.target.value)}
+                  placeholder="Kode"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] uppercase bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.nama}
+                  onChange={(e) => onNewRowChange('nama', e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      onSaveAdd();
+                    }
+                  }}
+                  placeholder="Ukuran Jas Almamater"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3 text-center">
+                <div className="inline-flex items-center justify-center gap-1">
+                  <button
+                    type="button"
+                    onClick={onSaveAdd}
+                    title="Simpan"
+                    className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onCancelAdd}
+                    title="Batal"
+                    className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          )}
+
+          {rows.length > 0 ? (
+            rows.map((row, idx) => {
+              const isEditing = editingId === row.id;
+              return (
+                <tr
+                  key={row.id}
+                  className={`${
+                    idx % 2 === 0 ? 'bg-white' : 'bg-[#f5f6f8]'
+                  } hover:bg-blue-50/40 transition-colors`}
+                >
+                  <td className="py-2.5 px-4 text-slate-700">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.kode}
+                        onChange={(e) => onEditRowChange('kode', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2 text-[13px] uppercase bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.kode
+                    )}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.nama}
+                        onChange={(e) => onEditRowChange('nama', e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            onSaveEdit();
+                          }
+                        }}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.nama
+                    )}
+                  </td>
+                  <td className="py-2.5 px-3 text-center">
+                    {isEditing ? (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={onSaveEdit}
+                          title="Simpan Perubahan"
+                          className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onCancelEdit}
+                          title="Batal Edit"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onStartEdit(row)}
+                          title="Edit Jas Almamater"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteRow(row)}
+                          title="Hapus Jas Almamater"
+                          className="w-7 h-7 rounded-[3px] bg-[#f15a4a] hover:bg-[#dd4b39] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr>
+              <td colSpan={3} className="py-3.5 text-center text-gray-600 bg-[#f9fafb]">
+                Data kosong
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  </div>
+);
+
+/** Alamat: /admin/referensi/pelengkap/ruang | Page: Ruang.jsx | Bagian: Toolbar, tombol Generate & Tambah, tabel master Ruang (4 kolom), & pagination */
+export const RuangTableSection = ({
+  searchCategory,
+  searchCategoryOptions,
+  onSearchCategoryChange,
+  searchQuery,
+  onSearchQueryChange,
+  onSearchSubmit,
+  onResetSearch,
+  onOpenGenerate,
+  onStartAdd,
+  isAdding,
+  newRow,
+  onNewRowChange,
+  onSaveAdd,
+  onCancelAdd,
+  paginatedData,
+  filteredTotal,
+  editingId,
+  editRow,
+  onEditRowChange,
+  onStartEdit,
+  onSaveEdit,
+  onCancelEdit,
+  onDeleteRow,
+  pageSize,
+  onPageSizeChange,
+  safePage,
+  totalPages,
+  paginationPages,
+  onPageChange,
+}) => (
+  <div className="w-full bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] p-4 sm:p-5 relative z-10 space-y-4">
+    {/* TOOLBAR ATAS PERSIS GAMBAR SIAKAD ms_ruang */}
+    <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative">
+          <select
+            value={searchCategory}
+            onChange={(e) => onSearchCategoryChange(e.target.value)}
+            className="appearance-none border border-slate-300 rounded-sm h-[34px] pl-3 pr-7 text-[13px] text-slate-700 bg-white outline-none min-w-[130px] cursor-pointer focus:border-[#00a65a]"
+          >
+            {searchCategoryOptions.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+
+        <form onSubmit={onSearchSubmit} className="flex items-center h-[34px]">
+          <input
+            type="text"
+            placeholder="Cari Ruang"
+            value={searchQuery}
+            onChange={(e) => onSearchQueryChange(e.target.value)}
+            className="h-full border border-slate-300 rounded-l-sm px-3 text-[13px] text-slate-700 bg-white outline-none w-[170px] sm:w-[210px] placeholder-slate-400 focus:border-[#00a65a]"
+          />
+          <button
+            type="submit"
+            title="Cari Ruang"
+            className="h-full px-2.5 bg-[#00a65a] hover:bg-[#008d4c] text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            title="Reset Pencarian"
+            onClick={onResetSearch}
+            className="h-full px-2.5 bg-[#2c5fd5] hover:bg-[#1e4ec2] text-white rounded-r-sm flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      {/* TOMBOL KANAN: GENERATE & + TAMBAH */}
+      <div className="flex items-center justify-end gap-1.5">
+        <button
+          type="button"
+          onClick={onOpenGenerate}
+          className="inline-flex items-center gap-1.5 bg-[#f39c12] hover:bg-[#e08e0b] text-white px-3.5 h-[36px] rounded-[3px] text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
+        >
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>Generate</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onStartAdd}
+          disabled={isAdding}
+          className="inline-flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] disabled:opacity-60 text-white px-4 h-[36px] rounded-[3px] text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
+        >
+          <span className="text-[16px] leading-none font-bold">+</span>
+          <span>Tambah</span>
+        </button>
+      </div>
+    </div>
+
+    {/* TABEL RUANG (4 KOLOM PERSIS GAMBAR SIAKAD ms_ruang) */}
+    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+      <table className="w-full text-left text-[13px] border-collapse min-w-[540px]">
+        <thead>
+          <tr className="bg-[#004b87] text-white font-semibold">
+            <th className="py-2.5 px-4 w-[135px] text-center border-r border-white">Kode</th>
+            <th className="py-2.5 px-4 text-center border-r border-white">Nama</th>
+            <th className="py-2.5 px-4 w-[135px] text-center border-r border-white">
+              Daya Tampung
+            </th>
+            <th className="py-2.5 px-3 w-[86px] text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 bg-white">
+          {isAdding && (
+            <tr className="bg-[#eef7f2]">
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.kode}
+                  onChange={(e) => onNewRowChange('kode', e.target.value)}
+                  placeholder="Kode"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.nama}
+                  onChange={(e) => onNewRowChange('nama', e.target.value)}
+                  placeholder="Nama Ruang"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3">
+                <input
+                  type="number"
+                  min="1"
+                  value={newRow.dayaTampung}
+                  onChange={(e) => onNewRowChange('dayaTampung', e.target.value)}
+                  placeholder="20"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] text-right bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3 text-center">
+                <div className="inline-flex items-center justify-center gap-1">
+                  <button
+                    type="button"
+                    onClick={onSaveAdd}
+                    title="Simpan"
+                    className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onCancelAdd}
+                    title="Batal"
+                    className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          )}
+
+          {paginatedData.length > 0 ? (
+            paginatedData.map((row, idx) => {
+              const isEditing = editingId === row.id;
+              return (
+                <tr
+                  key={row.id}
+                  className={`${
+                    idx % 2 === 0 ? 'bg-white' : 'bg-[#f5f6f8]'
+                  } hover:bg-blue-50/40 transition-colors`}
+                >
+                  <td className="py-2.5 px-4 text-slate-700 tabular-nums">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.kode}
+                        onChange={(e) => onEditRowChange('kode', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.kode
+                    )}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.nama}
+                        onChange={(e) => onEditRowChange('nama', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.nama
+                    )}
+                  </td>
+                  <td className="py-2.5 px-4 text-right text-slate-700 tabular-nums">
+                    {isEditing ? (
+                      <input
+                        type="number"
+                        min="1"
+                        value={editRow.dayaTampung}
+                        onChange={(e) => onEditRowChange('dayaTampung', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2 text-[13px] text-right bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.dayaTampung ?? 0
+                    )}
+                  </td>
+                  <td className="py-2.5 px-3 text-center">
+                    {isEditing ? (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={onSaveEdit}
+                          title="Simpan Perubahan"
+                          className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onCancelEdit}
+                          title="Batal Edit"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onStartEdit(row)}
+                          title="Edit Ruang"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteRow(row)}
+                          title="Hapus Ruang"
+                          className="w-7 h-7 rounded-[3px] bg-[#f15a4a] hover:bg-[#dd4b39] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr>
+              <td colSpan={4} className="py-3.5 text-center text-gray-600 bg-[#f9fafb]">
+                Data kosong
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    {/* FOOTER PAGINATION */}
+    <div className="flex flex-col sm:flex-row justify-between items-center gap-2.5 pt-1">
+      <div className="bg-[#eef5fb] px-3 py-1.5 rounded-xs text-[12px] text-slate-600">
+        Hal {safePage}/{totalPages} ({filteredTotal} data, 0.0021 detik)
+      </div>
+
+      <div className="relative">
+        <select
+          value={pageSize}
+          onChange={(e) => onPageSizeChange(Number(e.target.value))}
+          className="appearance-none border border-slate-300 rounded-sm h-[32px] pl-2.5 pr-7 text-[12.5px] text-slate-700 bg-white outline-none min-w-[96px] cursor-pointer focus:border-[#00a65a]"
+        >
+          <option value={10}>10 baris</option>
+          <option value={25}>25 baris</option>
+          <option value={50}>50 baris</option>
+          <option value={100}>100 baris</option>
+        </select>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </div>
+
+      <div className="inline-flex items-center rounded-sm border border-slate-200 overflow-hidden text-[12px]">
+        <button
+          type="button"
+          onClick={() => onPageChange(1)}
+          disabled={safePage <= 1}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Pertama"
+        >
+          «
+        </button>
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.max(1, safePage - 1))}
+          disabled={safePage <= 1}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Sebelumnya"
+        >
+          ‹
+        </button>
+        {paginationPages.map((pageNum) => (
+          <button
+            key={pageNum}
+            type="button"
+            onClick={() => onPageChange(pageNum)}
+            className={`px-2.5 py-1.5 font-semibold cursor-pointer border-r border-slate-200 ${
+              pageNum === safePage
+                ? 'bg-[#004b87] text-white'
+                : 'bg-white hover:bg-slate-100 text-slate-700'
+            }`}
+          >
+            {pageNum}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.min(totalPages, safePage + 1))}
+          disabled={safePage >= totalPages}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Berikutnya"
+        >
+          ›
+        </button>
+        <button
+          type="button"
+          onClick={() => onPageChange(totalPages)}
+          disabled={safePage >= totalPages}
+          className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+          title="Halaman Terakhir"
+        >
+          »
+        </button>
+      </div>
+    </div>
+  </div>
+);
+
+/** Alamat: /admin/referensi/pelengkap/rekomendasi | Page: Rekomendasi.jsx | Bagian: Toolbar, tabel Pemberi Rekomendasi (6 kolom), & pagination */
+export const RekomendasiTableSection = ({
+  searchCategory,
+  searchCategoryOptions,
+  onSearchCategoryChange,
+  searchQuery,
+  onSearchQueryChange,
+  onSearchSubmit,
+  onResetSearch,
+  onOpenAdd,
+  onBulkDelete,
+  selectedIds,
+  isAllPageSelected,
+  onToggleSelectAllPage,
+  onToggleSelectRow,
+  paginatedData,
+  filteredTotal,
+  onOpenDetail,
+  onDeleteRow,
+  pageSize,
+  onPageSizeChange,
+  safePage,
+  totalPages,
+  paginationPages,
+  onPageChange,
+}) => (
+  <div className="w-full bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] p-4 sm:p-5 relative z-10 space-y-4">
+    {/* TOOLBAR ATAS PERSIS GAMBAR SIAKAD list_pemberirekomendasi */}
+    <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative">
+          <select
+            value={searchCategory}
+            onChange={(e) => onSearchCategoryChange(e.target.value)}
+            className="appearance-none border border-slate-300 rounded-sm h-[34px] pl-3 pr-8 text-[13px] text-slate-700 bg-white outline-none min-w-[140px] cursor-pointer focus:border-[#00a65a]"
+          >
+            {searchCategoryOptions.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-500">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+
+        <form onSubmit={onSearchSubmit} className="flex items-center h-[34px]">
+          <input
+            type="text"
+            placeholder="Cari Pemberi Rekomendasi"
+            value={searchQuery}
+            onChange={(e) => onSearchQueryChange(e.target.value)}
+            className="h-full border border-slate-300 rounded-l-sm px-3 text-[13px] text-slate-700 bg-white outline-none w-[210px] sm:w-[270px] placeholder-slate-400 focus:border-[#00a65a]"
+          />
+          <button
+            type="submit"
+            title="Cari Pemberi Rekomendasi"
+            className="h-full px-3 bg-[#00a65a] hover:bg-[#008d4c] text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            title="Reset Pencarian"
+            onClick={onResetSearch}
+            className="h-full px-3 bg-[#2c5fd5] hover:bg-[#1e4ec2] text-white rounded-r-sm flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      {/* TOMBOL KANAN: + TAMBAH & HAPUS */}
+      <div className="flex items-center justify-end gap-1.5">
+        <button
+          type="button"
+          onClick={onOpenAdd}
+          className="inline-flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] text-white px-4 h-[36px] rounded-[3px] text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
+        >
+          <span className="text-[16px] leading-none font-bold">+</span>
+          <span>Tambah</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onBulkDelete}
+          className="inline-flex items-center gap-1.5 bg-[#f15a4a] hover:bg-[#dd4b39] text-white px-4 h-[36px] rounded-[3px] text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
+        >
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span>Hapus</span>
+        </button>
+      </div>
+    </div>
+
+    {/* TABEL PEMBERI REKOMENDASI (6 KOLOM PERSIS GAMBAR SIAKAD list_pemberirekomendasi) */}
+    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+      <table className="w-full text-left text-[13px] border-collapse min-w-[820px]">
+        <thead>
+          <tr className="bg-[#004b87] text-white font-semibold">
+            <th className="py-2.5 px-3 w-[44px] text-center border-r border-white">
+              <input
+                type="checkbox"
+                checked={isAllPageSelected}
+                onChange={onToggleSelectAllPage}
+                className="w-4 h-4 rounded-xs cursor-pointer accent-blue-600 align-middle"
+              />
+            </th>
+            <th className="py-2.5 px-4 min-w-[260px] text-center border-r border-white">Nama</th>
+            <th className="py-2.5 px-4 w-[185px] text-center border-r border-white">Nomor HP</th>
+            <th className="py-2.5 px-4 w-[210px] text-center border-r border-white">Sekolah</th>
+            <th className="py-2.5 px-4 w-[165px] text-center border-r border-white">
+              Kode Referral
+            </th>
+            <th className="py-2.5 px-3 w-[86px] text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 bg-white">
+          {paginatedData.length > 0 ? (
+            paginatedData.map((row, idx) => {
+              const isSelected = selectedIds.includes(row.id);
+              return (
+                <tr
+                  key={row.id}
+                  className={`transition-colors ${
+                    isSelected
+                      ? 'bg-blue-50/55'
+                      : idx % 2 === 0
+                        ? 'bg-white hover:bg-gray-50'
+                        : 'bg-[#f5f6f8] hover:bg-gray-50'
+                  }`}
+                >
+                  <td className="py-2.5 px-3 text-center align-top">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => onToggleSelectRow(row.id)}
+                      className="w-4 h-4 rounded-xs cursor-pointer accent-blue-600 align-middle mt-0.5"
+                    />
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700 align-top">{row.nama}</td>
+                  <td className="py-2.5 px-4 text-slate-700 align-top tabular-nums">
+                    {row.nomorHp || ''}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700 align-top">{row.sekolah || ''}</td>
+                  <td className="py-2.5 px-4 text-slate-700 align-top">{row.kodeReferral || ''}</td>
+                  <td className="py-2.5 px-2.5 text-center align-top">
+                    <div className="inline-flex items-center justify-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => onOpenDetail(row)}
+                        title="Detail Pemberi Rekomendasi"
+                        className="w-7 h-7 rounded-[3px] bg-[#00c0ef] hover:bg-[#00acd6] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                      >
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteRow(row)}
+                        title="Hapus Pemberi Rekomendasi"
+                        className="w-7 h-7 rounded-[3px] bg-[#f15a4a] hover:bg-[#dd4b39] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                      >
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr>
+              <td colSpan={6} className="py-3.5 text-center text-gray-600 bg-[#f9fafb]">
+                Data kosong
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    {/* FOOTER PAGINATION */}
+    <div className="flex flex-col md:flex-row justify-between items-center gap-3 pt-1">
+      <div className="bg-[#eef5fb] px-3 py-1.5 rounded-xs text-[12.5px] text-slate-600 min-w-[240px]">
+        Hal {safePage}/{totalPages} ({filteredTotal} data, 0.0029 detik)
+      </div>
+
+      <div className="relative">
+        <select
+          value={pageSize}
+          onChange={(e) => onPageSizeChange(Number(e.target.value))}
+          className="appearance-none border border-slate-300 rounded-sm h-[34px] pl-3 pr-9 text-[13px] text-slate-700 bg-white outline-none min-w-[115px] cursor-pointer focus:border-[#00a65a]"
+        >
+          <option value={10}>10 baris</option>
+          <option value={25}>25 baris</option>
+          <option value={50}>50 baris</option>
+          <option value={100}>100 baris</option>
+        </select>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-500">
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </div>
+
+      <div className="inline-flex items-center rounded-sm border border-slate-200 overflow-hidden text-[12.5px]">
+        <button
+          type="button"
+          onClick={() => onPageChange(1)}
+          disabled={safePage <= 1}
+          className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-[#004b87] disabled:text-slate-400 disabled:bg-slate-50 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Pertama"
+        >
+          «
+        </button>
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.max(1, safePage - 1))}
+          disabled={safePage <= 1}
+          className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-[#004b87] disabled:text-slate-400 disabled:bg-slate-50 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Sebelumnya"
+        >
+          ‹
+        </button>
+        {paginationPages.map((pageNum) => (
+          <button
+            key={pageNum}
+            type="button"
+            onClick={() => onPageChange(pageNum)}
+            className={`px-3 py-1.5 font-semibold cursor-pointer border-r border-slate-200 ${
+              pageNum === safePage
+                ? 'bg-[#004b87] text-white'
+                : 'bg-white hover:bg-slate-100 text-slate-700'
+            }`}
+          >
+            {pageNum}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.min(totalPages, safePage + 1))}
+          disabled={safePage >= totalPages}
+          className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-[#004b87] disabled:text-slate-400 disabled:bg-slate-50 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Berikutnya"
+        >
+          ›
+        </button>
+        <button
+          type="button"
+          onClick={() => onPageChange(totalPages)}
+          disabled={safePage >= totalPages}
+          className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-[#004b87] disabled:text-slate-400 disabled:bg-slate-50 disabled:cursor-not-allowed cursor-pointer"
+          title="Halaman Terakhir"
+        >
+          »
+        </button>
+      </div>
+    </div>
+  </div>
+);
+
+/** Alamat: /admin/referensi/pelengkap/pertanyaan-kuesioner | Page: PertanyaanKuesioner.jsx | Bagian: Toolbar, tabel master Kuesioner (7 kolom), & pagination */
+export const KuesionerTableSection = ({
+  searchCategory,
+  searchCategoryOptions,
+  onSearchCategoryChange,
+  searchQuery,
+  onSearchQueryChange,
+  onSearchSubmit,
+  onResetSearch,
+  onOpenAdd,
+  onBulkDelete,
+  selectedIds,
+  isAllPageSelected,
+  onToggleSelectAllPage,
+  onToggleSelectRow,
+  paginatedData,
+  filteredTotal,
+  onOpenDetail,
+  onDeleteRow,
+  pageSize,
+  onPageSizeChange,
+  safePage,
+  totalPages,
+  paginationPages,
+  onPageChange,
+}) => (
+  <div className="w-full bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] p-4 sm:p-5 relative z-10 space-y-4">
+    {/* TOOLBAR ATAS PERSIS GAMBAR SIAKAD list_pertanyaan */}
+    <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative">
+          <select
+            value={searchCategory}
+            onChange={(e) => onSearchCategoryChange(e.target.value)}
+            className="appearance-none border border-slate-300 rounded-sm h-[34px] pl-3 pr-8 text-[13px] text-slate-700 bg-white outline-none min-w-[130px] cursor-pointer focus:border-[#00a65a]"
+          >
+            {searchCategoryOptions.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-500">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+
+        <form onSubmit={onSearchSubmit} className="flex items-center h-[34px]">
+          <input
+            type="text"
+            placeholder="Cari Kuesioner"
+            value={searchQuery}
+            onChange={(e) => onSearchQueryChange(e.target.value)}
+            className="h-full border border-slate-300 rounded-l-sm px-3 text-[13px] text-slate-700 bg-white outline-none w-[210px] sm:w-[270px] placeholder-slate-400 focus:border-[#00a65a]"
+          />
+          <button
+            type="submit"
+            title="Cari Kuesioner"
+            className="h-full px-3 bg-[#00a65a] hover:bg-[#008d4c] text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            title="Reset Pencarian"
+            onClick={onResetSearch}
+            className="h-full px-3 bg-[#2c5fd5] hover:bg-[#1e4ec2] text-white rounded-r-sm flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      {/* TOMBOL KANAN: + TAMBAH & HAPUS */}
+      <div className="flex items-center justify-end gap-1.5">
+        <button
+          type="button"
+          onClick={onOpenAdd}
+          className="inline-flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] text-white px-4 h-[36px] rounded-[3px] text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
+        >
+          <span className="text-[16px] leading-none font-bold">+</span>
+          <span>Tambah</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onBulkDelete}
+          className="inline-flex items-center gap-1.5 bg-[#f15a4a] hover:bg-[#dd4b39] text-white px-4 h-[36px] rounded-[3px] text-[13px] font-semibold transition-colors shadow-2xs cursor-pointer"
+        >
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span>Hapus</span>
+        </button>
+      </div>
+    </div>
+
+    {/* TABEL KUESIONER (7 KOLOM PERSIS GAMBAR SIAKAD list_pertanyaan) */}
+    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+      <table className="w-full text-left text-[13px] border-collapse min-w-[820px]">
+        <thead>
+          <tr className="bg-[#004b87] text-white font-semibold">
+            <th className="py-2.5 px-3 w-[44px] text-center border-r border-white">
+              <input
+                type="checkbox"
+                checked={isAllPageSelected}
+                onChange={onToggleSelectAllPage}
+                className="w-4 h-4 rounded-xs cursor-pointer accent-blue-600 align-middle"
+              />
+            </th>
+            <th className="py-2.5 px-3 w-[74px] text-center border-r border-white">Kode</th>
+            <th className="py-2.5 px-4 min-w-[340px] text-center border-r border-white">
+              Pertanyaan
+            </th>
+            <th className="py-2.5 px-4 w-[165px] text-center border-r border-white">
+              Jenis Pertanyaan
+            </th>
+            <th className="py-2.5 px-3 w-[82px] text-center border-r border-white">Wajib?</th>
+            <th className="py-2.5 px-3 w-[72px] text-center border-r border-white">Poin</th>
+            <th className="py-2.5 px-3 w-[86px] text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 bg-white">
+          {paginatedData.length > 0 ? (
+            paginatedData.map((row, idx) => {
+              const isSelected = selectedIds.includes(row.id);
+              return (
+                <tr
+                  key={row.id}
+                  className={`transition-colors ${
+                    isSelected
+                      ? 'bg-blue-50/55'
+                      : idx % 2 === 0
+                        ? 'bg-[#f5f6f8] hover:bg-gray-50'
+                        : 'bg-white hover:bg-gray-50'
+                  }`}
+                >
+                  <td className="py-2.5 px-3 text-center align-top">
+                    {!row.isDefault && (
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => onToggleSelectRow(row.id)}
+                        className="w-4 h-4 rounded-xs cursor-pointer accent-blue-600 align-middle mt-0.5"
+                      />
+                    )}
+                  </td>
+                  <td className="py-2.5 px-3 text-slate-700 align-top tabular-nums">{row.kode}</td>
+                  <td className="py-2.5 px-4 text-slate-700 align-top leading-snug">
+                    {row.nama}
+                    {row.isDefault ? ' [DEFAULT]' : ''}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700 align-top">{row.jenis}</td>
+                  <td className="py-2.5 px-3 text-center align-top">
+                    {row.wajib ? (
+                      <svg
+                        className="w-4 h-4 text-[#00a65a] inline-block"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="3"
+                          d="M5 13l4 4L19 7"
+                        />
+                      </svg>
+                    ) : (
+                      <svg
+                        className="w-4 h-4 text-[#f15a4a] inline-block"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="3"
+                          d="M6 18L18 6M6 6l12 12"
+                        />
+                      </svg>
+                    )}
+                  </td>
+                  <td className="py-2.5 px-3 text-right text-slate-700 align-top tabular-nums">
+                    {row.poin !== '' && row.poin !== null && row.poin !== undefined ? row.poin : ''}
+                  </td>
+                  <td className="py-2.5 px-2.5 text-left align-top">
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => onOpenDetail(row)}
+                        title="Detail Pertanyaan"
+                        className="w-7 h-7 rounded-[3px] bg-[#00c0ef] hover:bg-[#00acd6] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                      >
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                      </button>
+                      {!row.isDefault && (
+                        <button
+                          type="button"
+                          onClick={() => onDeleteRow(row)}
+                          title="Hapus Pertanyaan"
+                          className="w-7 h-7 rounded-[3px] bg-[#f15a4a] hover:bg-[#dd4b39] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr>
+              <td colSpan={7} className="py-3.5 text-center text-gray-600 bg-[#f9fafb]">
+                Data kosong
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    {/* FOOTER PAGINATION PERSIS GAMBAR SIAKAD list_pertanyaan */}
+    <div className="flex flex-col md:flex-row justify-between items-center gap-3 pt-1">
+      <div className="bg-[#eef5fb] px-3 py-1.5 rounded-xs text-[12.5px] text-slate-600 min-w-[240px]">
+        Hal {safePage}/{totalPages} ({filteredTotal} data, 0.0109 detik)
+      </div>
+
+      <div className="relative">
+        <select
+          value={pageSize}
+          onChange={(e) => onPageSizeChange(Number(e.target.value))}
+          className="appearance-none border border-slate-300 rounded-sm h-[34px] pl-3 pr-9 text-[13px] text-slate-700 bg-white outline-none min-w-[115px] cursor-pointer focus:border-[#00a65a]"
+        >
+          <option value={10}>10 baris</option>
+          <option value={25}>25 baris</option>
+          <option value={50}>50 baris</option>
+          <option value={100}>100 baris</option>
+        </select>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-500">
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </div>
+
+      <div className="inline-flex items-center rounded-sm border border-slate-200 overflow-hidden text-[12.5px]">
+        <button
+          type="button"
+          onClick={() => onPageChange(1)}
+          disabled={safePage <= 1}
+          className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-[#004b87] disabled:text-slate-400 disabled:bg-slate-50 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Pertama"
+        >
+          «
+        </button>
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.max(1, safePage - 1))}
+          disabled={safePage <= 1}
+          className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-[#004b87] disabled:text-slate-400 disabled:bg-slate-50 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Sebelumnya"
+        >
+          ‹
+        </button>
+        {paginationPages.map((pageNum) => (
+          <button
+            key={pageNum}
+            type="button"
+            onClick={() => onPageChange(pageNum)}
+            className={`px-3 py-1.5 font-semibold cursor-pointer border-r border-slate-200 ${
+              pageNum === safePage
+                ? 'bg-[#004b87] text-white'
+                : 'bg-white hover:bg-slate-100 text-slate-700'
+            }`}
+          >
+            {pageNum}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.min(totalPages, safePage + 1))}
+          disabled={safePage >= totalPages}
+          className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-[#004b87] disabled:text-slate-400 disabled:bg-slate-50 disabled:cursor-not-allowed cursor-pointer border-r border-slate-200"
+          title="Halaman Berikutnya"
+        >
+          ›
+        </button>
+        <button
+          type="button"
+          onClick={() => onPageChange(totalPages)}
+          disabled={safePage >= totalPages}
+          className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-[#004b87] disabled:text-slate-400 disabled:bg-slate-50 disabled:cursor-not-allowed cursor-pointer"
+          title="Halaman Terakhir"
+        >
+          »
+        </button>
+      </div>
+    </div>
+  </div>
+);
+
+/** Alamat: /admin/referensi/pelengkap/referensi-website | Page: ReferensiWebsite.jsx | Bagian: Tombol Tambah & tabel master Referensi Website (4 kolom) */
+export const ReferensiWebsiteTableSection = ({
+  onStartAdd,
+  isAdding,
+  newRow,
+  onNewRowChange,
+  onSaveAdd,
+  onCancelAdd,
+  rows,
+  editingId,
+  editRow,
+  onEditRowChange,
+  onStartEdit,
+  onSaveEdit,
+  onCancelEdit,
+  onDeleteRow,
+}) => (
+  <div className="w-full bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] p-4 sm:p-5 relative z-10 space-y-3">
+    {/* TOOLBAR KANAN: TOMBOL + TAMBAH PERSIS GAMBAR SIAKAD ms_refwebsite */}
+    <div className="flex justify-end">
+      <button
+        type="button"
+        onClick={onStartAdd}
+        disabled={isAdding}
+        className="inline-flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] disabled:opacity-60 text-white px-4 h-[36px] rounded-[3px] text-[13.5px] font-semibold transition-colors shadow-2xs cursor-pointer"
+      >
+        <span className="text-[16px] leading-none font-bold">+</span>
+        <span>Tambah</span>
+      </button>
+    </div>
+
+    {/* TABEL REFERENSI WEBSITE (4 KOLOM PERSIS GAMBAR SIAKAD ms_refwebsite) */}
+    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+      <table className="w-full text-left text-[13px] border-collapse min-w-[600px]">
+        <thead>
+          <tr className="bg-[#004b87] text-white font-semibold">
+            <th className="py-2.5 px-4 w-[160px] text-center border-r border-white">
+              Kode Referensi
+            </th>
+            <th className="py-2.5 px-4 w-[180px] text-center border-r border-white">
+              Nama Referensi
+            </th>
+            <th className="py-2.5 px-4 text-center border-r border-white">Url Website</th>
+            <th className="py-2.5 px-3 w-[86px] text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 bg-white">
+          {isAdding && (
+            <tr className="bg-[#eef7f2]">
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.kode}
+                  onChange={(e) => onNewRowChange('kode', e.target.value)}
+                  placeholder="Kode Referensi"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.nama}
+                  onChange={(e) => onNewRowChange('nama', e.target.value)}
+                  placeholder="Nama Referensi"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.url}
+                  onChange={(e) => onNewRowChange('url', e.target.value)}
+                  placeholder="https://contoh-website.id"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3 text-center">
+                <div className="inline-flex items-center justify-center gap-1">
+                  <button
+                    type="button"
+                    onClick={onSaveAdd}
+                    title="Simpan"
+                    className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onCancelAdd}
+                    title="Batal"
+                    className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          )}
+
+          {rows.length > 0 ? (
+            rows.map((row, idx) => {
+              const isEditing = editingId === row.id;
+              return (
+                <tr
+                  key={row.id}
+                  className={`${
+                    idx % 2 === 0 ? 'bg-white' : 'bg-[#f5f6f8]'
+                  } hover:bg-blue-50/40 transition-colors`}
+                >
+                  <td className="py-2.5 px-4 text-slate-700">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.kode}
+                        onChange={(e) => onEditRowChange('kode', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.kode
+                    )}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.nama}
+                        onChange={(e) => onEditRowChange('nama', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.nama
+                    )}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700 break-all">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.url}
+                        onChange={(e) => onEditRowChange('url', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.url || ''
+                    )}
+                  </td>
+                  <td className="py-2.5 px-3 text-center">
+                    {isEditing ? (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={onSaveEdit}
+                          title="Simpan Perubahan"
+                          className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onCancelEdit}
+                          title="Batal Edit"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center justify-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onStartEdit(row)}
+                          title="Edit Referensi Website"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteRow(row)}
+                          title="Hapus Referensi Website"
+                          className="w-7 h-7 rounded-[3px] bg-[#f15a4a] hover:bg-[#dd4b39] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr>
+              <td colSpan={4} className="py-3.5 text-center text-gray-600 bg-[#f9fafb]">
+                Data kosong
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  </div>
+);
+
+/** Alamat: /admin/referensi/jenis-dokumen-rpl | Page: JenisDokumenRpl.jsx | Bagian: Tombol Tambah & tabel master Dokumen RPL (3 kolom) */
+export const DokumenRplTableSection = ({
+  onStartAdd,
+  isAdding,
+  newRow,
+  onNewRowChange,
+  onSaveAdd,
+  onCancelAdd,
+  rows,
+  editingId,
+  editRow,
+  onEditRowChange,
+  onStartEdit,
+  onSaveEdit,
+  onCancelEdit,
+  onDeleteRow,
+}) => (
+  <div className="w-full bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] p-4 sm:p-5 relative z-10 space-y-3">
+    {/* TOOLBAR KANAN: TOMBOL + TAMBAH PERSIS GAMBAR SIAKAD ms_dokumenrpl */}
+    <div className="flex justify-end">
+      <button
+        type="button"
+        onClick={onStartAdd}
+        disabled={isAdding}
+        className="inline-flex items-center gap-1.5 bg-[#00a65a] hover:bg-[#008d4c] disabled:opacity-60 text-white px-4 h-[36px] rounded-[3px] text-[13.5px] font-semibold transition-colors shadow-2xs cursor-pointer"
+      >
+        <span className="text-[16px] leading-none font-bold">+</span>
+        <span>Tambah</span>
+      </button>
+    </div>
+
+    {/* TABEL DOKUMEN RPL (3 KOLOM PERSIS GAMBAR SIAKAD ms_dokumenrpl) */}
+    <div className="overflow-x-auto border-b-2 border-[#004b87]">
+      <table className="w-full text-left text-[13px] border-collapse min-w-[500px]">
+        <thead>
+          <tr className="bg-[#004b87] text-white font-semibold">
+            <th className="py-2.5 px-4 w-[43%] text-center border-r border-white">
+              Kode Dokumen
+            </th>
+            <th className="py-2.5 px-4 text-center border-r border-white">Nama Dokumen</th>
+            <th className="py-2.5 px-3 w-[86px] text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 bg-white">
+          {isAdding && (
+            <tr className="bg-[#eef7f2]">
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.kode}
+                  onChange={(e) => onNewRowChange('kode', e.target.value)}
+                  placeholder="Kode Dokumen (misal: KTP)"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3">
+                <input
+                  type="text"
+                  value={newRow.nama}
+                  onChange={(e) => onNewRowChange('nama', e.target.value)}
+                  placeholder="Nama Dokumen"
+                  className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                />
+              </td>
+              <td className="py-2 px-3 text-left">
+                <div className="inline-flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={onSaveAdd}
+                    title="Simpan"
+                    className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onCancelAdd}
+                    title="Batal"
+                    className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          )}
+
+          {rows.length > 0 ? (
+            rows.map((row, idx) => {
+              const isEditing = editingId === row.id;
+              return (
+                <tr
+                  key={row.id}
+                  className={`${
+                    idx % 2 === 0 ? 'bg-white' : 'bg-[#f5f6f8]'
+                  } hover:bg-blue-50/40 transition-colors`}
+                >
+                  <td className="py-2.5 px-4 text-slate-700">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.kode}
+                        onChange={(e) => onEditRowChange('kode', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.kode
+                    )}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700">
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editRow.nama}
+                        onChange={(e) => onEditRowChange('nama', e.target.value)}
+                        className="w-full h-[30px] border border-slate-300 rounded-xs px-2.5 text-[13px] bg-white outline-none focus:border-[#00a65a]"
+                      />
+                    ) : (
+                      row.nama
+                    )}
+                  </td>
+                  <td className="py-2.5 px-3 text-left">
+                    {isEditing ? (
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={onSaveEdit}
+                          title="Simpan Perubahan"
+                          className="w-7 h-7 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onCancelEdit}
+                          title="Batal Edit"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onStartEdit(row)}
+                          title="Edit Dokumen RPL"
+                          className="w-7 h-7 rounded-[3px] bg-[#f39c12] hover:bg-[#e08e0b] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        {!row.isDefault && (
+                          <button
+                            type="button"
+                            onClick={() => onDeleteRow(row)}
+                            title="Hapus Dokumen RPL"
+                            className="w-7 h-7 rounded-[3px] bg-[#f15a4a] hover:bg-[#dd4b39] text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                          >
+                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr>
+              <td colSpan={3} className="py-3.5 text-center text-gray-600 bg-[#f9fafb]">
+                Data kosong
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  </div>
+);
+

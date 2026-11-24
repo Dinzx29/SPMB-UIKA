@@ -70,6 +70,26 @@ import Sekolah from './pages/admin/referensi/Sekolah';
 import DetailSekolah from './pages/admin/referensi/DetailSekolah';
 import PerguruanTinggi from './pages/admin/referensi/PerguruanTinggi';
 import ProdiPerguruanTinggi from './pages/admin/referensi/ProdiPerguruanTinggi';
+import Negara from './pages/admin/referensi/Negara';
+import Provinsi from './pages/admin/referensi/Provinsi';
+import KotaKabupaten from './pages/admin/referensi/KotaKabupaten';
+import Kecamatan from './pages/admin/referensi/Kecamatan';
+import Agama from './pages/admin/referensi/Agama';
+import Pekerjaan from './pages/admin/referensi/Pekerjaan';
+import Penghasilan from './pages/admin/referensi/Penghasilan';
+import JasAlmamater from './pages/admin/referensi/JasAlmamater';
+import Ruang from './pages/admin/referensi/Ruang';
+import Rekomendasi from './pages/admin/referensi/Rekomendasi';
+import DetailRekomendasi from './pages/admin/referensi/DetailRekomendasi';
+import PertanyaanKuesioner from './pages/admin/referensi/PertanyaanKuesioner';
+import DetailKuesioner from './pages/admin/referensi/DetailKuesioner';
+import ReferensiWebsite from './pages/admin/referensi/ReferensiWebsite';
+import JenisDokumenRpl from './pages/admin/referensi/JenisDokumenRpl';
+
+// 🔥 Import Modul Laporan SPMB
+import LaporanGenerator from './pages/admin/laporan/LaporanGenerator';
+import LaporanManual from './pages/admin/laporan/LaporanManual';
+import { LAPORAN_CONFIGS } from './data/laporanData';
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAuth();
@@ -226,6 +246,76 @@ function App() {
           <Route path="/admin/ms_universitas" element={<ProtectedRoute><DashboardLayout><PerguruanTinggi /></DashboardLayout></ProtectedRoute>} />
           <Route path="/admin/referensi/pendidikan/prodi-perguruan-tinggi" element={<ProtectedRoute><DashboardLayout><ProdiPerguruanTinggi /></DashboardLayout></ProtectedRoute>} />
           <Route path="/admin/ms_universitasprodi" element={<ProtectedRoute><DashboardLayout><ProdiPerguruanTinggi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/wilayah/negara" element={<ProtectedRoute><DashboardLayout><Negara /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/ms_negara" element={<ProtectedRoute><DashboardLayout><Negara /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/wilayah/provinsi" element={<ProtectedRoute><DashboardLayout><Provinsi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/ms_propinsi" element={<ProtectedRoute><DashboardLayout><Provinsi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/wilayah/kota" element={<ProtectedRoute><DashboardLayout><KotaKabupaten /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/ms_kota" element={<ProtectedRoute><DashboardLayout><KotaKabupaten /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/wilayah/kecamatan" element={<ProtectedRoute><DashboardLayout><Kecamatan /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/ms_kecamatan" element={<ProtectedRoute><DashboardLayout><Kecamatan /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/biodata/agama" element={<ProtectedRoute><DashboardLayout><Agama /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/ms_agama" element={<ProtectedRoute><DashboardLayout><Agama /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/biodata/pekerjaan" element={<ProtectedRoute><DashboardLayout><Pekerjaan /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/ms_pekerjaan" element={<ProtectedRoute><DashboardLayout><Pekerjaan /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/biodata/penghasilan" element={<ProtectedRoute><DashboardLayout><Penghasilan /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/ms_penghasilan" element={<ProtectedRoute><DashboardLayout><Penghasilan /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/biodata/jas-almamater" element={<ProtectedRoute><DashboardLayout><JasAlmamater /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/ms_almamater" element={<ProtectedRoute><DashboardLayout><JasAlmamater /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/pelengkap/ruang" element={<ProtectedRoute><DashboardLayout><Ruang /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/ms_ruang" element={<ProtectedRoute><DashboardLayout><Ruang /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/pelengkap/rekomendasi" element={<ProtectedRoute><DashboardLayout><Rekomendasi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/pelengkap/rekomendasi/tambah" element={<ProtectedRoute><DashboardLayout><DetailRekomendasi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/pelengkap/rekomendasi/detail/:id" element={<ProtectedRoute><DashboardLayout><DetailRekomendasi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/pelengkap/rekomendasi/edit/:id" element={<ProtectedRoute><DashboardLayout><DetailRekomendasi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/list_pemberirekomendasi" element={<ProtectedRoute><DashboardLayout><Rekomendasi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/data_pemberirekomendasi" element={<ProtectedRoute><DashboardLayout><DetailRekomendasi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/data_pemberirekomendasi/detail/:id" element={<ProtectedRoute><DashboardLayout><DetailRekomendasi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/data_pemberirekomendasi/edit/:id" element={<ProtectedRoute><DashboardLayout><DetailRekomendasi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/pelengkap/pertanyaan-kuesioner" element={<ProtectedRoute><DashboardLayout><PertanyaanKuesioner /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/pelengkap/pertanyaan-kuesioner/tambah" element={<ProtectedRoute><DashboardLayout><DetailKuesioner /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/pelengkap/pertanyaan-kuesioner/detail/:id" element={<ProtectedRoute><DashboardLayout><DetailKuesioner /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/pelengkap/pertanyaan-kuesioner/edit/:id" element={<ProtectedRoute><DashboardLayout><DetailKuesioner /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/pelengkap/pertanyaan-kuesioner/jawaban/:id" element={<ProtectedRoute><DashboardLayout><DetailKuesioner /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/list_pertanyaan" element={<ProtectedRoute><DashboardLayout><PertanyaanKuesioner /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/data_pertanyaan" element={<ProtectedRoute><DashboardLayout><DetailKuesioner /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/data_pertanyaan/detail/:id" element={<ProtectedRoute><DashboardLayout><DetailKuesioner /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/data_pertanyaan/edit/:id" element={<ProtectedRoute><DashboardLayout><DetailKuesioner /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/ms_jawaban/:id" element={<ProtectedRoute><DashboardLayout><DetailKuesioner /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/pelengkap/referensi-website" element={<ProtectedRoute><DashboardLayout><ReferensiWebsite /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/ms_refwebsite" element={<ProtectedRoute><DashboardLayout><ReferensiWebsite /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/referensi/jenis-dokumen-rpl" element={<ProtectedRoute><DashboardLayout><JenisDokumenRpl /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/ms_dokumenrpl" element={<ProtectedRoute><DashboardLayout><JenisDokumenRpl /></DashboardLayout></ProtectedRoute>} />
+
+          {/* 🔥 Rute Menu Laporan SPMB (Pendaftar, Seleksi, Kelulusan, Rekapitulasi, & Laporan Manual) */}
+          {Object.keys(LAPORAN_CONFIGS).map((reportKey) => (
+            <Route
+              key={`lap-${reportKey}`}
+              path={`/admin/laporan/${reportKey}`}
+              element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <LaporanGenerator reportKey={reportKey} />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+          ))}
+          {Object.entries(LAPORAN_CONFIGS).map(([reportKey, cfg]) => (
+            <Route
+              key={`lap-alias-${cfg.siakadPath}`}
+              path={`/admin/${cfg.siakadPath}`}
+              element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <LaporanGenerator reportKey={reportKey} />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+          ))}
+          <Route path="/admin/laporan/manual" element={<ProtectedRoute><DashboardLayout><LaporanManual /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/list_laporanmanual" element={<ProtectedRoute><DashboardLayout><LaporanManual /></DashboardLayout></ProtectedRoute>} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
