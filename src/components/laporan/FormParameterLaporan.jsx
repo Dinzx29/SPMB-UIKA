@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
+import Select2Dropdown from '../ui/Select2Dropdown';
 
 /** Alamat: /admin/laporan/* | Komponen UI: Kartu Form Parameter Laporan SIAKAD & Modal Pilih Kolom Pivot */
 
@@ -16,11 +17,13 @@ const FormParameterLaporan = ({
   onOpenNewTab,
   isGenerating,
   pivotError,
+  pendaftarError,
 }) => {
-  const hasField = (name) => fields.includes(name);
   const [isPivotModalOpen, setIsPivotModalOpen] = useState(false);
   const [pivotSearch, setPivotSearch] = useState('');
   const [draftPivotKeys, setDraftPivotKeys] = useState([]);
+  const [isPendaftarAcOpen, setIsPendaftarAcOpen] = useState(false);
+  const [isPerekomendasiAcOpen, setIsPerekomendasiAcOpen] = useState(false);
 
   const selectedPivotKeys = Array.isArray(filters.kolomPivot) ? filters.kolomPivot : [];
   const pivotOptions = useMemo(() => options.kolomPivot || [], [options.kolomPivot]);
@@ -39,6 +42,34 @@ const FormParameterLaporan = ({
   const isAllFilteredChecked =
     filteredPivotOptions.length > 0 &&
     filteredPivotOptions.every((col) => draftPivotKeys.includes(col.key));
+
+  const pendaftarSuggestions = useMemo(() => {
+    const list = options.pendaftarAutocomplete || [];
+    const q = (filters.pendaftar || '').trim().toLowerCase();
+    if (!q) return [];
+    return list.filter((item) => item.label.toLowerCase().includes(q)).slice(0, 10);
+  }, [options.pendaftarAutocomplete, filters.pendaftar]);
+
+  const perekomendasiSuggestions = useMemo(() => {
+    const list = options.perekomendasiAutocomplete || [];
+    const q = (filters.perekomendasiQuery || '').trim().toLowerCase();
+    if (!q) return [];
+    return list.filter((item) => item.label.toLowerCase().includes(q)).slice(0, 10);
+  }, [options.perekomendasiAutocomplete, filters.perekomendasiQuery]);
+
+  const renderHighlightedLabel = (text, query) => {
+    const q = (query || '').trim();
+    if (!q) return text;
+    const idx = text.toLowerCase().indexOf(q.toLowerCase());
+    if (idx === -1) return text;
+    return (
+      <>
+        {text.slice(0, idx)}
+        <strong className="font-bold">{text.slice(idx, idx + q.length)}</strong>
+        {text.slice(idx + q.length)}
+      </>
+    );
+  };
 
   const handleOpenPivotModal = () => {
     setDraftPivotKeys([...selectedPivotKeys]);
@@ -68,12 +99,59 @@ const FormParameterLaporan = ({
     setIsPivotModalOpen(false);
   };
 
-  return (
-    <div className="bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] overflow-visible mb-6">
-      <form onSubmit={onSubmit} className="divide-y divide-slate-100">
-        {/* JENIS LAPORAN (DEFAULT / CUSTOM) */}
-        {hasField('jenisLaporan') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
+  const renderSelectRow = (key, label, value, optList, filterKey, required = false) => (
+    <div
+      key={key}
+      className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+    >
+      <label className="text-[13px] font-semibold text-[#5271a8]">
+        {label}
+        {required && <span className="text-[#f15a4a] ml-0.5">*</span>}
+      </label>
+      <select
+        value={value}
+        onChange={(e) => onChangeFilter(filterKey, e.target.value)}
+        className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white outline-none focus:border-[#00a65a] cursor-pointer"
+      >
+        {(optList || []).map((opt) => (
+          <option key={opt} value={opt}>
+            {opt}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
+  const renderSearchableSelectRow = (
+    key,
+    label,
+    value,
+    optList,
+    filterKey,
+    emptyText = 'Data tidak ditemukan'
+  ) => (
+    <div
+      key={key}
+      className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+    >
+      <label className="text-[13px] font-semibold text-[#5271a8]">{label}</label>
+      <Select2Dropdown
+        value={value}
+        options={optList}
+        onChange={(val) => onChangeFilter(filterKey, val)}
+        emptyText={emptyText}
+      />
+    </div>
+  );
+
+  const renderField = (field) => {
+    switch (field) {
+      case 'jenisLaporan':
+        return (
+          <div
+            key={field}
+            className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+          >
             <label className="text-[13px] font-semibold text-[#5271a8]">Jenis Laporan</label>
             <div className="flex items-center gap-5 text-[13px] text-slate-700">
               {['Default', 'Custom'].map((opt) => (
@@ -91,11 +169,15 @@ const FormParameterLaporan = ({
               ))}
             </div>
           </div>
-        )}
+        );
 
-        {/* KOLOM PIVOT* (MUNCUL SAAT JENIS LAPORAN = CUSTOM, BUKA MODAL PILIH KOLOM PIVOT) */}
-        {hasField('kolomPivot') && filters.jenisLaporan === 'Custom' && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
+      case 'kolomPivot':
+        if (filters.jenisLaporan !== 'Custom') return null;
+        return (
+          <div
+            key={field}
+            className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+          >
             <label className="text-[13px] font-semibold text-[#5271a8]">
               Kolom Pivot<span className="text-[#f15a4a] ml-0.5">*</span>
             </label>
@@ -111,157 +193,339 @@ const FormParameterLaporan = ({
               {selectedPivotText || '-- Pilih Kolom Pivot --'}
             </button>
           </div>
-        )}
+        );
 
-        {/* PERIODE* (WAJIB, PERSIS GAMBAR 1 & 3) */}
-        {hasField('periodeRequired') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
-            <label className="text-[13px] font-semibold text-[#5271a8]">
-              Periode<span className="text-[#f15a4a] ml-0.5">*</span>
+      case 'periodeRequired':
+        return renderSelectRow(field, 'Periode', filters.periode, options.periodeRequired, 'periode', true);
+      case 'periodeNoPrefix':
+        return renderSelectRow(field, 'Periode', filters.periode, options.periodeRequired, 'periode');
+      case 'periodePilih':
+        return renderSelectRow(field, 'Periode', filters.periode, options.periodePilih, 'periode');
+      case 'periode':
+        return renderSelectRow(field, 'Periode', filters.periode, options.periode, 'periode');
+      case 'jalurUktNoPrefix':
+        return renderSearchableSelectRow(
+          field,
+          'Jalur',
+          filters.jalur,
+          options.jalurNoPrefix,
+          'jalur',
+          'Jalur tidak ditemukan'
+        );
+      case 'jalurNoPrefix':
+        return renderSearchableSelectRow(
+          field,
+          'Jalur Pendaftar',
+          filters.jalur,
+          options.jalurNoPrefix,
+          'jalur',
+          'Jalur tidak ditemukan'
+        );
+      case 'jalurPilih':
+        return renderSearchableSelectRow(
+          field,
+          'Jalur',
+          filters.jalur,
+          options.jalurPilih,
+          'jalur',
+          'Jalur tidak ditemukan'
+        );
+      case 'jalurPendaftaranPilih':
+        return renderSearchableSelectRow(
+          field,
+          'Jalur Pendaftaran',
+          filters.jalur,
+          options.jalurPendaftaranPilih,
+          'jalur',
+          'Jalur tidak ditemukan'
+        );
+      case 'jalur':
+        return renderSearchableSelectRow(
+          field,
+          'Jalur Pendaftar',
+          filters.jalur,
+          options.jalur,
+          'jalur',
+          'Jalur tidak ditemukan'
+        );
+      case 'unitKampus':
+        return renderSearchableSelectRow(
+          field,
+          'Unit',
+          filters.unitKampus,
+          options.unitKampus,
+          'unitKampus',
+          'Unit tidak ditemukan'
+        );
+      case 'penerimaUkt':
+        return renderSelectRow(field, 'Penerima', filters.penerimaUkt, options.penerimaUkt, 'penerimaUkt');
+      case 'pilihanProdiKe':
+        return renderSelectRow(field, 'Pilihan', filters.pilihanProdiKe, options.pilihanProdiKe, 'pilihanProdiKe');
+      case 'urutkanBerdasarkan':
+        return renderSelectRow(
+          field,
+          'Urutkan Berdasarkan',
+          filters.urutkanBerdasarkan,
+          options.urutkanBerdasarkan,
+          'urutkanBerdasarkan'
+        );
+      case 'gelombangNoPrefix':
+        return renderSelectRow(field, 'Gelombang', filters.gelombang, options.gelombangNoPrefix, 'gelombang');
+      case 'gelombang':
+        return renderSelectRow(field, 'Gelombang', filters.gelombang, options.gelombang, 'gelombang');
+      case 'sistemKuliahNoPrefix':
+        return renderSelectRow(field, 'Sistem Kuliah', filters.sistemKuliah, options.sistemKuliahNoPrefix, 'sistemKuliah');
+      case 'sistemKuliah':
+        return renderSelectRow(field, 'Sistem Kuliah', filters.sistemKuliah, options.sistemKuliah, 'sistemKuliah');
+      case 'status':
+        return renderSelectRow(field, 'Status', filters.status, options.status, 'status');
+      case 'statusAktif':
+        return renderSelectRow(field, 'Status', filters.status, options.statusAktif, 'status');
+      case 'statusBidikmisi':
+        return renderSelectRow(field, 'Status', filters.statusBidikmisi, options.statusBidikmisi, 'statusBidikmisi');
+      case 'statusSeleksi':
+        return renderSelectRow(field, 'Status', filters.statusSeleksi, options.statusSeleksi, 'statusSeleksi');
+      case 'jenisProgram':
+        return renderSearchableSelectRow(
+          field,
+          'Jenis Program',
+          filters.jenisProgram,
+          options.jenisProgram,
+          'jenisProgram',
+          'No Results Found'
+        );
+      case 'jenisSeleksiNoPrefix':
+        return renderSearchableSelectRow(
+          field,
+          'Jenis Seleksi',
+          filters.jenisSeleksi,
+          options.jenisSeleksiNoPrefix,
+          'jenisSeleksi',
+          'Jenis seleksi tidak ditemukan'
+        );
+      case 'seleksiPilih':
+        return renderSearchableSelectRow(
+          field,
+          'Seleksi',
+          filters.jenisSeleksi,
+          options.seleksiPilih,
+          'jenisSeleksi',
+          'Seleksi tidak ditemukan'
+        );
+      case 'jadwalSeleksi':
+        return renderSelectRow(
+          field,
+          'Jadwal Seleksi',
+          filters.jadwalSeleksi,
+          options.jadwalSeleksi,
+          'jadwalSeleksi'
+        );
+      case 'jenisSeleksi':
+        return renderSearchableSelectRow(
+          field,
+          'Jenis Seleksi',
+          filters.jenisSeleksi,
+          options.jenisSeleksi,
+          'jenisSeleksi',
+          'Jenis seleksi tidak ditemukan'
+        );
+      case 'jenisSeleksiByFilter':
+        return renderSearchableSelectRow(
+          field,
+          'Jenis Seleksi',
+          filters.jenisSeleksi,
+          options.jenisSeleksiByFilter,
+          'jenisSeleksi',
+          'No Results Found'
+        );
+      case 'periodePendaftaranByFilter':
+        return renderSearchableSelectRow(
+          field,
+          'Periode Pendaftaran',
+          filters.periodePendaftaran,
+          options.periodePendaftaranByFilter,
+          'periodePendaftaran',
+          'No Results Found'
+        );
+      case 'perguruanTinggi':
+        return renderSearchableSelectRow(
+          field,
+          'Perguruan Tinggi',
+          filters.perguruanTinggi,
+          options.perguruanTinggi,
+          'perguruanTinggi',
+          'No Results Found'
+        );
+      case 'pilihanSemua':
+        return renderSearchableSelectRow(
+          field,
+          'Pilihan',
+          filters.pilihanSemua,
+          options.pilihanSemua,
+          'pilihanSemua',
+          'No Results Found'
+        );
+      case 'programStudiTree':
+        return renderSearchableSelectRow(
+          field,
+          'Program Studi',
+          filters.programStudiTree,
+          options.programStudiTree,
+          'programStudiTree',
+          'Program studi tidak ditemukan'
+        );
+      case 'statusRekomendasi':
+        return renderSearchableSelectRow(
+          field,
+          'Status',
+          filters.statusRekomendasi,
+          options.statusRekomendasi,
+          'statusRekomendasi',
+          'No Results Found'
+        );
+      case 'programStudiPilih':
+        return renderSearchableSelectRow(
+          field,
+          'Program Studi',
+          filters.programStudiPilih,
+          options.programStudiPilih,
+          'programStudiPilih',
+          'Program studi tidak ditemukan'
+        );
+      case 'statusDaftarUlang':
+        return renderSearchableSelectRow(
+          field,
+          'Status',
+          filters.statusDaftarUlang,
+          options.statusDaftarUlang,
+          'statusDaftarUlang',
+          'No Results Found'
+        );
+      case 'tglDaftarUlangAwal':
+        return (
+          <div
+            key={field}
+            className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+          >
+            <label className="text-[13px] font-semibold text-[#5271a8] leading-snug">
+              Tgl. Daftar Ulang (Awal)
             </label>
-            <select
-              value={filters.periode}
-              onChange={(e) => onChangeFilter('periode', e.target.value)}
-              className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white outline-none focus:border-[#00a65a] cursor-pointer"
-            >
-              {options.periodeRequired.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
+            <div className="flex items-center h-[34px] border border-slate-300 rounded-xs overflow-hidden bg-white focus-within:border-[#00a65a]">
+              <span className="h-full px-2.5 bg-slate-100 border-r border-slate-300 text-slate-500 flex items-center justify-center shrink-0">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  />
+                </svg>
+              </span>
+              <input
+                type="date"
+                value={filters.tglDaftarUlangAwal}
+                onChange={(e) => onChangeFilter('tglDaftarUlangAwal', e.target.value)}
+                className="flex-1 min-w-0 h-full px-2.5 text-[13px] text-slate-700 bg-white outline-none"
+              />
+            </div>
           </div>
-        )}
-
-        {/* PERIODE OPSIONAL */}
-        {hasField('periode') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
-            <label className="text-[13px] font-semibold text-[#5271a8]">Periode</label>
-            <select
-              value={filters.periode}
-              onChange={(e) => onChangeFilter('periode', e.target.value)}
-              className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white outline-none focus:border-[#00a65a] cursor-pointer"
-            >
-              {options.periode.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
+        );
+      case 'tglDaftarUlangAkhir':
+        return (
+          <div
+            key={field}
+            className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+          >
+            <label className="text-[13px] font-semibold text-[#5271a8] leading-snug">
+              Tgl. Daftar Ulang (Akhir)
+            </label>
+            <div className="flex items-center h-[34px] border border-slate-300 rounded-xs overflow-hidden bg-white focus-within:border-[#00a65a]">
+              <span className="h-full px-2.5 bg-slate-100 border-r border-slate-300 text-slate-500 flex items-center justify-center shrink-0">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  />
+                </svg>
+              </span>
+              <input
+                type="date"
+                value={filters.tglDaftarUlangAkhir}
+                onChange={(e) => onChangeFilter('tglDaftarUlangAkhir', e.target.value)}
+                className="flex-1 min-w-0 h-full px-2.5 text-[13px] text-slate-700 bg-white outline-none"
+              />
+            </div>
           </div>
-        )}
+        );
+      case 'prodiDiterimaTree':
+        return renderSearchableSelectRow(
+          field,
+          'Prodi Diterima',
+          filters.prodiDiterima,
+          options.prodiDiterimaTree,
+          'prodiDiterima',
+          'Program studi tidak ditemukan'
+        );
+      case 'prodiDiterima':
+        return renderSearchableSelectRow(
+          field,
+          'Prodi Diterima',
+          filters.prodiDiterima,
+          options.prodiDiterima,
+          'prodiDiterima',
+          'Program studi tidak ditemukan'
+        );
+      case 'kelompokUkt':
+        return renderSelectRow(field, 'Kelompok UKT', filters.kelompokUkt, options.kelompokUkt, 'kelompokUkt');
+      case 'prodi':
+        return renderSearchableSelectRow(
+          field,
+          'Unit / Program Studi',
+          filters.prodi,
+          options.prodi,
+          'prodi',
+          'Program studi tidak ditemukan'
+        );
+      case 'tahap':
+        return renderSelectRow(field, 'Tahap Pendaftar', filters.tahap, options.tahap, 'tahap');
+      case 'ruang':
+        return renderSelectRow(field, 'Ruang Ujian', filters.ruang, options.ruang, 'ruang');
+      case 'statusKelulusan':
+        return renderSelectRow(field, 'Status Kelulusan', filters.statusKelulusan, options.statusKelulusan, 'statusKelulusan');
+      case 'rekomendasi':
+        return renderSelectRow(field, 'Pemberi Rekomendasi', filters.rekomendasi, options.rekomendasi, 'rekomendasi');
+      case 'provinsi':
+        return renderSelectRow(field, 'Provinsi', filters.provinsi, options.provinsi, 'provinsi');
+      case 'urutan':
+        return renderSelectRow(field, 'Urutan', filters.urutan, options.urutan, 'urutan');
 
-        {/* JALUR PENDAFTAR */}
-        {hasField('jalur') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
-            <label className="text-[13px] font-semibold text-[#5271a8]">Jalur Pendaftar</label>
-            <select
-              value={filters.jalur}
-              onChange={(e) => onChangeFilter('jalur', e.target.value)}
-              className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white outline-none focus:border-[#00a65a] cursor-pointer"
-            >
-              {options.jalur.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
+      case 'tampilkanTanggal':
+        return (
+          <div
+            key={field}
+            className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+          >
+            <label className="text-[13px] font-semibold text-[#5271a8]">Tampilkan Tanggal</label>
+            <label className="flex items-center gap-2 text-[13px] text-slate-700 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={Boolean(filters.tampilkanTanggal)}
+                onChange={(e) => onChangeFilter('tampilkanTanggal', e.target.checked)}
+                className="w-4 h-4 accent-[#004b87] border-slate-300 rounded cursor-pointer"
+              />
+              <span>Tampilkan tanggal tahapan pendaftar</span>
+            </label>
           </div>
-        )}
+        );
 
-        {/* GELOMBANG */}
-        {hasField('gelombang') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
-            <label className="text-[13px] font-semibold text-[#5271a8]">Gelombang</label>
-            <select
-              value={filters.gelombang}
-              onChange={(e) => onChangeFilter('gelombang', e.target.value)}
-              className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white outline-none focus:border-[#00a65a] cursor-pointer"
-            >
-              {options.gelombang.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {/* SISTEM KULIAH */}
-        {hasField('sistemKuliah') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
-            <label className="text-[13px] font-semibold text-[#5271a8]">Sistem Kuliah</label>
-            <select
-              value={filters.sistemKuliah}
-              onChange={(e) => onChangeFilter('sistemKuliah', e.target.value)}
-              className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white outline-none focus:border-[#00a65a] cursor-pointer"
-            >
-              {options.sistemKuliah.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {/* STATUS */}
-        {hasField('status') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
-            <label className="text-[13px] font-semibold text-[#5271a8]">Status</label>
-            <select
-              value={filters.status}
-              onChange={(e) => onChangeFilter('status', e.target.value)}
-              className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white outline-none focus:border-[#00a65a] cursor-pointer"
-            >
-              {options.status.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {/* JENIS SELEKSI */}
-        {hasField('jenisSeleksi') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
-            <label className="text-[13px] font-semibold text-[#5271a8]">Jenis Seleksi</label>
-            <select
-              value={filters.jenisSeleksi}
-              onChange={(e) => onChangeFilter('jenisSeleksi', e.target.value)}
-              className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white outline-none focus:border-[#00a65a] cursor-pointer"
-            >
-              {options.jenisSeleksi.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {/* UNIT / PROGRAM STUDI */}
-        {hasField('prodi') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
-            <label className="text-[13px] font-semibold text-[#5271a8]">Unit / Program Studi</label>
-            <select
-              value={filters.prodi}
-              onChange={(e) => onChangeFilter('prodi', e.target.value)}
-              className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white outline-none focus:border-[#00a65a] cursor-pointer"
-            >
-              {options.prodi.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {/* TGL. DAFTAR (AWAL) */}
-        {hasField('tglDaftarAwal') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
+      case 'tglDaftarAwal':
+        return (
+          <div
+            key={field}
+            className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+          >
             <label className="text-[13px] font-semibold text-[#5271a8]">Tgl. Daftar (Awal)</label>
             <div className="flex items-center h-[34px] border border-slate-300 rounded-xs overflow-hidden bg-white focus-within:border-[#00a65a]">
               <span className="h-full px-2.5 bg-slate-100 border-r border-slate-300 text-slate-500 flex items-center justify-center shrink-0">
@@ -277,11 +541,14 @@ const FormParameterLaporan = ({
               />
             </div>
           </div>
-        )}
+        );
 
-        {/* TGL. DAFTAR (AKHIR) */}
-        {hasField('tglDaftarAkhir') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
+      case 'tglDaftarAkhir':
+        return (
+          <div
+            key={field}
+            className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+          >
             <label className="text-[13px] font-semibold text-[#5271a8]">Tgl. Daftar (Akhir)</label>
             <div className="flex items-center h-[34px] border border-slate-300 rounded-xs overflow-hidden bg-white focus-within:border-[#00a65a]">
               <span className="h-full px-2.5 bg-slate-100 border-r border-slate-300 text-slate-500 flex items-center justify-center shrink-0">
@@ -297,29 +564,14 @@ const FormParameterLaporan = ({
               />
             </div>
           </div>
-        )}
+        );
 
-        {/* URUTAN */}
-        {hasField('urutan') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
-            <label className="text-[13px] font-semibold text-[#5271a8]">Urutan</label>
-            <select
-              value={filters.urutan}
-              onChange={(e) => onChangeFilter('urutan', e.target.value)}
-              className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white outline-none focus:border-[#00a65a] cursor-pointer"
-            >
-              {options.urutan.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {/* TAMPILKAN FOTO */}
-        {hasField('tampilkanFoto') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
+      case 'tampilkanFoto':
+        return (
+          <div
+            key={field}
+            className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+          >
             <label className="text-[13px] font-semibold text-[#5271a8]">Tampilkan Foto</label>
             <div className="flex items-center">
               <input
@@ -330,101 +582,242 @@ const FormParameterLaporan = ({
               />
             </div>
           </div>
-        )}
+        );
 
-        {/* TAHAP PENDAFTAR */}
-        {hasField('tahap') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
-            <label className="text-[13px] font-semibold text-[#5271a8]">Tahap Pendaftar</label>
-            <select
-              value={filters.tahap}
-              onChange={(e) => onChangeFilter('tahap', e.target.value)}
-              className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white outline-none focus:border-[#00a65a] cursor-pointer"
-            >
-              {options.tahap.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
+      case 'pendaftarAutocompleteRequired': {
+        const hasSelectedPendaftar = Boolean(filters.pendaftarId);
+        return (
+          <div
+            key={field}
+            className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+          >
+            <label className="text-[13px] font-semibold text-[#5271a8]">
+              Pendaftar<span className="text-[#f15a4a] ml-0.5">*</span>
+            </label>
+            <div className="relative w-full min-w-0">
+              <input
+                type="text"
+                autoComplete="off"
+                placeholder="Cari Pendaftar"
+                value={filters.pendaftar}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  onChangeFilter('pendaftar', val);
+                  onChangeFilter('pendaftarId', '');
+                  setIsPendaftarAcOpen(val.trim().length > 0);
+                }}
+                onFocus={() => {
+                  if ((filters.pendaftar || '').trim().length > 0 && !filters.pendaftarId) {
+                    setIsPendaftarAcOpen(true);
+                  }
+                }}
+                onBlur={() => setTimeout(() => setIsPendaftarAcOpen(false), 160)}
+                className={`w-full h-[36px] px-3 rounded-xs text-[13px] text-slate-700 bg-white placeholder:text-slate-400 outline-none border transition-colors ${
+                  pendaftarError
+                    ? 'border-[#d9534f] ring-1 ring-[#d9534f]/30'
+                    : hasSelectedPendaftar
+                    ? 'border-slate-300 focus:border-[#00a65a]'
+                    : 'border-[#c97a78] focus:border-[#c97a78]'
+                }`}
+              />
+              {isPendaftarAcOpen && (filters.pendaftar || '').trim().length > 0 && (
+                <div className="absolute left-0 right-0 top-[calc(100%+2px)] bg-white border border-slate-200 rounded-sm shadow-xl z-50 py-1.5 max-h-[260px] overflow-y-auto">
+                  {pendaftarSuggestions.length > 0 ? (
+                    pendaftarSuggestions.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onMouseDown={() => {
+                          onChangeFilter('pendaftar', item.label);
+                          onChangeFilter('pendaftarId', item.id);
+                          setIsPendaftarAcOpen(false);
+                        }}
+                        className="w-full text-left px-3.5 py-2 text-[13px] text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer block leading-snug"
+                      >
+                        {renderHighlightedLabel(item.label, filters.pendaftar)}
+                      </button>
+                    ))
+                  ) : (
+                    <div className="px-3.5 py-2 text-[12.5px] text-slate-500">
+                      Pendaftar tidak ditemukan
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
-        )}
+        );
+      }
 
-        {/* RUANG UJIAN */}
-        {hasField('ruang') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
-            <label className="text-[13px] font-semibold text-[#5271a8]">Ruang Ujian</label>
-            <select
-              value={filters.ruang}
-              onChange={(e) => onChangeFilter('ruang', e.target.value)}
-              className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white outline-none focus:border-[#00a65a] cursor-pointer"
-            >
-              {options.ruang.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
+      case 'pendaftarAutocomplete':
+        return (
+          <div
+            key={field}
+            className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+          >
+            <label className="text-[13px] font-semibold text-[#5271a8]">Pendaftar</label>
+            <div className="relative w-full">
+              <input
+                type="text"
+                placeholder="Cari Pendaftar"
+                value={filters.pendaftar}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  onChangeFilter('pendaftar', val);
+                  onChangeFilter('pendaftarId', '');
+                  setIsPendaftarAcOpen(val.trim().length > 0);
+                }}
+                onFocus={() => {
+                  if ((filters.pendaftar || '').trim().length > 0 && !filters.pendaftarId) {
+                    setIsPendaftarAcOpen(true);
+                  }
+                }}
+                onBlur={() => setTimeout(() => setIsPendaftarAcOpen(false), 160)}
+                className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white placeholder:text-slate-400 outline-none focus:border-[#00a65a]"
+              />
+              {isPendaftarAcOpen && pendaftarSuggestions.length > 0 && (
+                <div className="absolute left-0 right-0 top-[calc(100%+2px)] bg-white border border-slate-200 rounded-sm shadow-xl z-50 py-1 max-h-[260px] overflow-y-auto">
+                  {pendaftarSuggestions.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onMouseDown={() => {
+                        onChangeFilter('pendaftar', item.label);
+                        onChangeFilter('pendaftarId', item.id);
+                        setIsPendaftarAcOpen(false);
+                      }}
+                      className={`w-full text-left px-3 py-2 text-[12.5px] transition-colors cursor-pointer truncate block ${
+                        idx === 0
+                          ? 'bg-[#0088cc] text-white'
+                          : 'text-slate-700 hover:bg-[#0088cc] hover:text-white'
+                      }`}
+                    >
+                      {renderHighlightedLabel(item.label, filters.pendaftar)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
-        )}
+        );
 
-        {/* STATUS KELULUSAN */}
-        {hasField('statusKelulusan') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
-            <label className="text-[13px] font-semibold text-[#5271a8]">Status Kelulusan</label>
-            <select
-              value={filters.statusKelulusan}
-              onChange={(e) => onChangeFilter('statusKelulusan', e.target.value)}
-              className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white outline-none focus:border-[#00a65a] cursor-pointer"
-            >
-              {options.statusKelulusan.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
+      case 'perekomendasiAutocomplete':
+        return (
+          <div
+            key={field}
+            className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+          >
+            <label className="text-[13px] font-semibold text-[#5271a8]">Perekomendasi</label>
+            <div className="relative w-full">
+              <input
+                type="text"
+                placeholder="Cari Perekomendasi"
+                value={filters.perekomendasiQuery}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  onChangeFilter('perekomendasiQuery', val);
+                  onChangeFilter('perekomendasiId', '');
+                  setIsPerekomendasiAcOpen(val.trim().length > 0);
+                }}
+                onFocus={() => {
+                  if (
+                    (filters.perekomendasiQuery || '').trim().length > 0 &&
+                    !filters.perekomendasiId
+                  ) {
+                    setIsPerekomendasiAcOpen(true);
+                  }
+                }}
+                onBlur={() => setTimeout(() => setIsPerekomendasiAcOpen(false), 160)}
+                className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white placeholder:text-slate-400 outline-none focus:border-[#00a65a]"
+              />
+              {isPerekomendasiAcOpen && perekomendasiSuggestions.length > 0 && (
+                <div className="absolute left-0 right-0 top-[calc(100%+2px)] bg-white border border-slate-200 rounded-sm shadow-xl z-50 py-1 max-h-[260px] overflow-y-auto">
+                  {perekomendasiSuggestions.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onMouseDown={() => {
+                        onChangeFilter('perekomendasiQuery', item.label);
+                        onChangeFilter('perekomendasiId', item.id);
+                        setIsPerekomendasiAcOpen(false);
+                      }}
+                      className={`w-full text-left px-3 py-2 text-[12.5px] transition-colors cursor-pointer truncate block ${
+                        idx === 0
+                          ? 'bg-[#0088cc] text-white'
+                          : 'text-slate-700 hover:bg-[#0088cc] hover:text-white'
+                      }`}
+                    >
+                      {renderHighlightedLabel(item.label, filters.perekomendasiQuery)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
-        )}
+        );
 
-        {/* PEMBERI REKOMENDASI */}
-        {hasField('rekomendasi') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
-            <label className="text-[13px] font-semibold text-[#5271a8]">Pemberi Rekomendasi</label>
-            <select
-              value={filters.rekomendasi}
-              onChange={(e) => onChangeFilter('rekomendasi', e.target.value)}
-              className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white outline-none focus:border-[#00a65a] cursor-pointer"
-            >
-              {options.rekomendasi.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
+      case 'penerimaAutocomplete': {
+        const isMhs = (filters.penerimaUkt || 'Mahasiswa') === 'Mahasiswa';
+        const labelTxt = isMhs ? 'Mahasiswa' : 'Pendaftar';
+        const placeholderTxt = isMhs ? 'Cari Mahasiswa' : 'Cari Pendaftar';
+        return (
+          <div
+            key={field}
+            className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+          >
+            <label className="text-[13px] font-semibold text-[#5271a8]">{labelTxt}</label>
+            <div className="relative w-full">
+              <input
+                type="text"
+                placeholder={placeholderTxt}
+                value={filters.pendaftar}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  onChangeFilter('pendaftar', val);
+                  onChangeFilter('pendaftarId', '');
+                  setIsPendaftarAcOpen(val.trim().length > 0);
+                }}
+                onFocus={() => {
+                  if ((filters.pendaftar || '').trim().length > 0 && !filters.pendaftarId) {
+                    setIsPendaftarAcOpen(true);
+                  }
+                }}
+                onBlur={() => setTimeout(() => setIsPendaftarAcOpen(false), 160)}
+                className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white placeholder:text-slate-400 outline-none focus:border-[#00a65a]"
+              />
+              {isPendaftarAcOpen && pendaftarSuggestions.length > 0 && (
+                <div className="absolute left-0 right-0 top-[calc(100%+2px)] bg-white border border-slate-200 rounded-sm shadow-xl z-50 py-1 max-h-[260px] overflow-y-auto">
+                  {pendaftarSuggestions.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onMouseDown={() => {
+                        onChangeFilter('pendaftar', item.label);
+                        onChangeFilter('pendaftarId', item.id);
+                        setIsPendaftarAcOpen(false);
+                      }}
+                      className={`w-full text-left px-3 py-2 text-[12.5px] transition-colors cursor-pointer truncate block ${
+                        idx === 0
+                          ? 'bg-[#0088cc] text-white'
+                          : 'text-slate-700 hover:bg-[#0088cc] hover:text-white'
+                      }`}
+                    >
+                      {renderHighlightedLabel(item.label, filters.pendaftar)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
-        )}
+        );
+      }
 
-        {/* PROVINSI */}
-        {hasField('provinsi') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
-            <label className="text-[13px] font-semibold text-[#5271a8]">Provinsi</label>
-            <select
-              value={filters.provinsi}
-              onChange={(e) => onChangeFilter('provinsi', e.target.value)}
-              className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white outline-none focus:border-[#00a65a] cursor-pointer"
-            >
-              {options.provinsi.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {/* PENDAFTAR */}
-        {hasField('pendaftar') && (
-          <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
+      case 'pendaftar':
+        return (
+          <div
+            key={field}
+            className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+          >
             <label className="text-[13px] font-semibold text-[#5271a8]">Pendaftar</label>
             <input
               type="text"
@@ -434,10 +827,20 @@ const FormParameterLaporan = ({
               className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white placeholder:text-slate-400 outline-none focus:border-[#00a65a]"
             />
           </div>
-        )}
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] overflow-visible mb-6">
+      <form onSubmit={onSubmit} className="divide-y divide-slate-100">
+        {fields.map(renderField)}
 
         {/* FORMAT */}
-        <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
           <label className="text-[13px] font-semibold text-[#5271a8]">Format</label>
           <select
             value={formatLaporan}
@@ -453,7 +856,7 @@ const FormParameterLaporan = ({
         </div>
 
         {/* KOP */}
-        <div className="grid grid-cols-1 sm:grid-cols-[175px_1fr] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2">
           <label className="text-[13px] font-semibold text-[#5271a8]">KOP</label>
           <div className="flex items-center gap-2">
             <input
@@ -472,7 +875,7 @@ const FormParameterLaporan = ({
           </div>
         </div>
 
-        {/* FOOTER ACTIONS PERSIS GAMBAR 2 & 4 SIAKAD */}
+        {/* FOOTER ACTIONS */}
         <div className="px-4 py-3.5 bg-white flex flex-wrap justify-end gap-1.5">
           <button
             type="submit"
@@ -511,7 +914,6 @@ const FormParameterLaporan = ({
               onClick={(e) => e.stopPropagation()}
               className="bg-white rounded-xl shadow-2xl w-full max-w-[660px] overflow-hidden flex flex-col max-h-[90vh]"
             >
-              {/* HEADER MODAL */}
               <div className="px-6 pt-5 pb-3 flex items-center justify-between">
                 <h3 className="text-[20px] font-bold text-slate-800 tracking-tight">
                   Pilih Kolom Pivot
@@ -528,9 +930,7 @@ const FormParameterLaporan = ({
                 </button>
               </div>
 
-              {/* BODY MODAL */}
               <div className="px-6 pb-4 space-y-4 overflow-y-auto">
-                {/* BANNER INFO KUNING */}
                 <div className="bg-[#fef7e0] rounded-md px-4 py-3 flex items-center gap-2.5 text-[13px] text-[#7a5c1d]">
                   <span className="w-5 h-5 rounded-full bg-[#f59e0b] text-white text-[12px] font-bold inline-flex items-center justify-center shrink-0">
                     i
@@ -538,7 +938,6 @@ const FormParameterLaporan = ({
                   <span>Pilih data yang ingin ditampilkan pada laporan biodata pendaftar</span>
                 </div>
 
-                {/* INPUT PENCARIAN KOLOM */}
                 <div>
                   <input
                     type="text"
@@ -549,7 +948,6 @@ const FormParameterLaporan = ({
                   />
                 </div>
 
-                {/* TABEL CHECKLIST KOLOM PIVOT */}
                 <div className="border border-slate-200 rounded-xs overflow-hidden">
                   <div className="max-h-[340px] overflow-y-auto">
                     <table className="w-full text-left text-[13px] border-collapse">
@@ -608,7 +1006,6 @@ const FormParameterLaporan = ({
                 </div>
               </div>
 
-              {/* FOOTER MODAL: COUNTER + TOMBOL HIJAU SIMPAN */}
               <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between bg-white">
                 <span className="text-[13px] text-slate-600 font-medium">
                   {draftPivotKeys.length} Kolom dipilih

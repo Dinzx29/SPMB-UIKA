@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 import SearchableSelect from '../../components/ui/SearchableSelect';
+import Select2Dropdown from '../../components/ui/Select2Dropdown';
 import {
   useGelombangOptions,
   useJalurOptions,
@@ -916,15 +917,13 @@ const Dashboard = () => {
                 <label className="text-[13px] font-bold text-[#1b4f9c] block">
                   Jalur Pendaftaran
                 </label>
-                <select
+                <Select2Dropdown
                   value={tempJalur}
-                  onChange={(e) => setTempJalur(e.target.value)}
-                  className="w-full border border-gray-300 rounded-sm px-3 py-2 text-[13px] text-gray-700 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all duration-200 cursor-pointer"
-                >
-                  {jalurOptions.map((opt) => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
+                  options={jalurOptions}
+                  onChange={setTempJalur}
+                  emptyText="Jalur tidak ditemukan"
+                  buttonClassName="h-[38px]"
+                />
               </div>
 
               {/* Kolom 1, Baris 2: Jenis Pendaftaran */}

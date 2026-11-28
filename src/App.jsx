@@ -16,10 +16,10 @@ import KesiapanRpl from './pages/admin/rpl/KesiapanRpl';
 import DetailKesiapanRpl from './pages/admin/rpl/DetailKesiapanRpl';
 import MasterAsesorRpl from './pages/admin/rpl/MasterAsesorRpl';
 import SeleksiRpl from './pages/admin/rpl/SeleksiRpl';
-import RekapPendaftarRpl from './pages/admin/rpl/RekapPendaftarRpl';
-import SierraRpl from './pages/admin/rpl/SierraRpl';
-import SkPenerimaanRpl from './pages/admin/rpl/SkPenerimaanRpl';
-import HasilPenilaianRpl from './pages/admin/rpl/HasilPenilaianRpl';
+import RekapPendaftarRpl from './pages/admin/rpl/laporan/RekapPendaftarRpl';
+import SierraRpl from './pages/admin/rpl/laporan/SierraRpl';
+import SkPenerimaanRpl from './pages/admin/rpl/laporan/SkPenerimaanRpl';
+import HasilPenilaianRpl from './pages/admin/rpl/laporan/HasilPenilaianRpl';
 
 // 🔥 Import Modul Pengaturan SPMB
 import PeriodePendaftaran from './pages/admin/pengaturan/PeriodePendaftaran';
@@ -46,50 +46,88 @@ import RegistrasiUlang from './pages/admin/kelulusan/RegistrasiUlang';
 import GenerateMahasiswa from './pages/admin/kelulusan/GenerateMahasiswa';
 import PembatalanNim from './pages/admin/kelulusan/PembatalanNim';
 
-// 🔥 Import Modul Referensi SPMB
-import Gelombang from './pages/admin/referensi/Gelombang';
-import JalurPendaftaran from './pages/admin/referensi/JalurPendaftaran';
-import SistemKuliah from './pages/admin/referensi/SistemKuliah';
-import JenisProgram from './pages/admin/referensi/JenisProgram';
-import JenisPendaftaran from './pages/admin/referensi/JenisPendaftaran';
-import PengumumanInformasi from './pages/admin/referensi/PengumumanInformasi';
-import DetailPengumuman from './pages/admin/referensi/DetailPengumuman';
-import TautanLink from './pages/admin/referensi/TautanLink';
-import Broadcast from './pages/admin/referensi/Broadcast';
-import DetailBroadcast from './pages/admin/referensi/DetailBroadcast';
-import JenisSeleksi from './pages/admin/referensi/JenisSeleksi';
-import DetailJenisSeleksi from './pages/admin/referensi/DetailJenisSeleksi';
-import KomposisiSeleksi from './pages/admin/referensi/KomposisiSeleksi';
-import JenisSyarat from './pages/admin/referensi/JenisSyarat';
-import Syarat from './pages/admin/referensi/Syarat';
-import DetailSyarat from './pages/admin/referensi/DetailSyarat';
-import MataPelajaran from './pages/admin/referensi/MataPelajaran';
-import PenilaianRapor from './pages/admin/referensi/PenilaianRapor';
-import JenisInstitusi from './pages/admin/referensi/JenisInstitusi';
-import Sekolah from './pages/admin/referensi/Sekolah';
-import DetailSekolah from './pages/admin/referensi/DetailSekolah';
-import PerguruanTinggi from './pages/admin/referensi/PerguruanTinggi';
-import ProdiPerguruanTinggi from './pages/admin/referensi/ProdiPerguruanTinggi';
-import Negara from './pages/admin/referensi/Negara';
-import Provinsi from './pages/admin/referensi/Provinsi';
-import KotaKabupaten from './pages/admin/referensi/KotaKabupaten';
-import Kecamatan from './pages/admin/referensi/Kecamatan';
-import Agama from './pages/admin/referensi/Agama';
-import Pekerjaan from './pages/admin/referensi/Pekerjaan';
-import Penghasilan from './pages/admin/referensi/Penghasilan';
-import JasAlmamater from './pages/admin/referensi/JasAlmamater';
-import Ruang from './pages/admin/referensi/Ruang';
-import Rekomendasi from './pages/admin/referensi/Rekomendasi';
-import DetailRekomendasi from './pages/admin/referensi/DetailRekomendasi';
-import PertanyaanKuesioner from './pages/admin/referensi/PertanyaanKuesioner';
-import DetailKuesioner from './pages/admin/referensi/DetailKuesioner';
-import ReferensiWebsite from './pages/admin/referensi/ReferensiWebsite';
+// 🔥 Import Modul Referensi SPMB (Terpisah & Rapi per Kategori)
+import Gelombang from './pages/admin/referensi/pendaftaran/Gelombang';
+import JalurPendaftaran from './pages/admin/referensi/pendaftaran/JalurPendaftaran';
+import SistemKuliah from './pages/admin/referensi/pendaftaran/SistemKuliah';
+import JenisProgram from './pages/admin/referensi/pendaftaran/JenisProgram';
+import JenisPendaftaran from './pages/admin/referensi/pendaftaran/JenisPendaftaran';
+
+import PengumumanInformasi from './pages/admin/referensi/berita/PengumumanInformasi';
+import DetailPengumuman from './pages/admin/referensi/berita/DetailPengumuman';
+import TautanLink from './pages/admin/referensi/berita/TautanLink';
+import Broadcast from './pages/admin/referensi/berita/Broadcast';
+import DetailBroadcast from './pages/admin/referensi/berita/DetailBroadcast';
+
+import JenisSeleksi from './pages/admin/referensi/seleksi/JenisSeleksi';
+import DetailJenisSeleksi from './pages/admin/referensi/seleksi/DetailJenisSeleksi';
+import KomposisiSeleksi from './pages/admin/referensi/seleksi/KomposisiSeleksi';
+import JenisSyarat from './pages/admin/referensi/seleksi/JenisSyarat';
+import Syarat from './pages/admin/referensi/seleksi/Syarat';
+import DetailSyarat from './pages/admin/referensi/seleksi/DetailSyarat';
+import MataPelajaran from './pages/admin/referensi/seleksi/MataPelajaran';
+import PenilaianRapor from './pages/admin/referensi/seleksi/PenilaianRapor';
+
+import JenisInstitusi from './pages/admin/referensi/pendidikan/JenisInstitusi';
+import Sekolah from './pages/admin/referensi/pendidikan/Sekolah';
+import DetailSekolah from './pages/admin/referensi/pendidikan/DetailSekolah';
+import PerguruanTinggi from './pages/admin/referensi/pendidikan/PerguruanTinggi';
+import ProdiPerguruanTinggi from './pages/admin/referensi/pendidikan/ProdiPerguruanTinggi';
+
+import Negara from './pages/admin/referensi/wilayah/Negara';
+import Provinsi from './pages/admin/referensi/wilayah/Provinsi';
+import KotaKabupaten from './pages/admin/referensi/wilayah/KotaKabupaten';
+import Kecamatan from './pages/admin/referensi/wilayah/Kecamatan';
+
+import Agama from './pages/admin/referensi/biodata/Agama';
+import Pekerjaan from './pages/admin/referensi/biodata/Pekerjaan';
+import Penghasilan from './pages/admin/referensi/biodata/Penghasilan';
+import JasAlmamater from './pages/admin/referensi/biodata/JasAlmamater';
+
+import Ruang from './pages/admin/referensi/pelengkap/Ruang';
+import Rekomendasi from './pages/admin/referensi/pelengkap/Rekomendasi';
+import DetailRekomendasi from './pages/admin/referensi/pelengkap/DetailRekomendasi';
+import PertanyaanKuesioner from './pages/admin/referensi/pelengkap/PertanyaanKuesioner';
+import DetailKuesioner from './pages/admin/referensi/pelengkap/DetailKuesioner';
+import ReferensiWebsite from './pages/admin/referensi/pelengkap/ReferensiWebsite';
+
 import JenisDokumenRpl from './pages/admin/referensi/JenisDokumenRpl';
 
-// 🔥 Import Modul Laporan SPMB
-import LaporanGenerator from './pages/admin/laporan/LaporanGenerator';
+// 🔥 Import Modul Laporan SPMB (Terpisah & Rapi per Kategori)
+import LaporanBiodata from './pages/admin/laporan/pendaftar/LaporanBiodata';
+import LaporanUkt from './pages/admin/laporan/pendaftar/LaporanUkt';
+import LaporanBidikmisi from './pages/admin/laporan/pendaftar/LaporanBidikmisi';
+import LaporanPerTahap from './pages/admin/laporan/pendaftar/LaporanPerTahap';
+import LaporanBuktiPendaftaran from './pages/admin/laporan/pendaftar/LaporanBuktiPendaftaran';
+import LaporanPilihanProdi from './pages/admin/laporan/pendaftar/LaporanPilihanProdi';
+import LaporanPerekomendasi from './pages/admin/laporan/pendaftar/LaporanPerekomendasi';
+import LaporanPerhitunganUkt from './pages/admin/laporan/pendaftar/LaporanPerhitunganUkt';
+
+import LaporanJadwalSeleksi from './pages/admin/laporan/seleksi/LaporanJadwalSeleksi';
+import LaporanDaftarHadir from './pages/admin/laporan/seleksi/LaporanDaftarHadir';
+import LaporanKartuUjian from './pages/admin/laporan/seleksi/LaporanKartuUjian';
+import LaporanNilaiSeleksi from './pages/admin/laporan/seleksi/LaporanNilaiSeleksi';
+import LaporanPresensiRuangUjian from './pages/admin/laporan/seleksi/LaporanPresensiRuangUjian';
+import LaporanSyaratSeleksi from './pages/admin/laporan/seleksi/LaporanSyaratSeleksi';
+import LaporanRaporPendaftar from './pages/admin/laporan/seleksi/LaporanRaporPendaftar';
+
+import LaporanRekomendasiProdi from './pages/admin/laporan/kelulusan/LaporanRekomendasiProdi';
+import LaporanKelulusanPendaftar from './pages/admin/laporan/kelulusan/LaporanKelulusanPendaftar';
+import LaporanDaftarUlang from './pages/admin/laporan/kelulusan/LaporanDaftarUlang';
+import LaporanCetakKtm from './pages/admin/laporan/kelulusan/LaporanCetakKtm';
+import LaporanLoa from './pages/admin/laporan/kelulusan/LaporanLoa';
+import LaporanSuratPernyataan from './pages/admin/laporan/kelulusan/LaporanSuratPernyataan';
+import LaporanDiterimaPerProdi from './pages/admin/laporan/kelulusan/LaporanDiterimaPerProdi';
+import LaporanPembatalanNim from './pages/admin/laporan/kelulusan/LaporanPembatalanNim';
+
+import LaporanRekapPendaftar from './pages/admin/laporan/rekapitulasi/LaporanRekapPendaftar';
+import LaporanRekapSekolah from './pages/admin/laporan/rekapitulasi/LaporanRekapSekolah';
+import LaporanRekapKota from './pages/admin/laporan/rekapitulasi/LaporanRekapKota';
+import LaporanRekapProdi from './pages/admin/laporan/rekapitulasi/LaporanRekapProdi';
+import LaporanRekapKuesioner from './pages/admin/laporan/rekapitulasi/LaporanRekapKuesioner';
+import LaporanRekapRekomendasi from './pages/admin/laporan/rekapitulasi/LaporanRekapRekomendasi';
+
 import LaporanManual from './pages/admin/laporan/LaporanManual';
-import { LAPORAN_CONFIGS } from './data/laporanData';
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAuth();
@@ -287,33 +325,79 @@ function App() {
           <Route path="/admin/referensi/jenis-dokumen-rpl" element={<ProtectedRoute><DashboardLayout><JenisDokumenRpl /></DashboardLayout></ProtectedRoute>} />
           <Route path="/admin/ms_dokumenrpl" element={<ProtectedRoute><DashboardLayout><JenisDokumenRpl /></DashboardLayout></ProtectedRoute>} />
 
-          {/* 🔥 Rute Menu Laporan SPMB (Pendaftar, Seleksi, Kelulusan, Rekapitulasi, & Laporan Manual) */}
-          {Object.keys(LAPORAN_CONFIGS).map((reportKey) => (
-            <Route
-              key={`lap-${reportKey}`}
-              path={`/admin/laporan/${reportKey}`}
-              element={
-                <ProtectedRoute>
-                  <DashboardLayout>
-                    <LaporanGenerator reportKey={reportKey} />
-                  </DashboardLayout>
-                </ProtectedRoute>
-              }
-            />
-          ))}
-          {Object.entries(LAPORAN_CONFIGS).map(([reportKey, cfg]) => (
-            <Route
-              key={`lap-alias-${cfg.siakadPath}`}
-              path={`/admin/${cfg.siakadPath}`}
-              element={
-                <ProtectedRoute>
-                  <DashboardLayout>
-                    <LaporanGenerator reportKey={reportKey} />
-                  </DashboardLayout>
-                </ProtectedRoute>
-              }
-            />
-          ))}
+          {/* 🔥 Rute Menu Laporan SPMB — Pendaftar */}
+          <Route path="/admin/laporan/pendaftar/biodata" element={<ProtectedRoute><DashboardLayout><LaporanBiodata /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_pendaftar" element={<ProtectedRoute><DashboardLayout><LaporanBiodata /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/pendaftar/ukt" element={<ProtectedRoute><DashboardLayout><LaporanUkt /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_uktpendaftar" element={<ProtectedRoute><DashboardLayout><LaporanUkt /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/pendaftar/bidikmisi" element={<ProtectedRoute><DashboardLayout><LaporanBidikmisi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_pendaftarbidikmisi" element={<ProtectedRoute><DashboardLayout><LaporanBidikmisi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_bidikmisi" element={<ProtectedRoute><DashboardLayout><LaporanBidikmisi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/pendaftar/per-tahap" element={<ProtectedRoute><DashboardLayout><LaporanPerTahap /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_tahappendaftar" element={<ProtectedRoute><DashboardLayout><LaporanPerTahap /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/pendaftar/bukti-pendaftaran" element={<ProtectedRoute><DashboardLayout><LaporanBuktiPendaftaran /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_cetakformulir" element={<ProtectedRoute><DashboardLayout><LaporanBuktiPendaftaran /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_buktipendaftaran" element={<ProtectedRoute><DashboardLayout><LaporanBuktiPendaftaran /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/pendaftar/pilihan-prodi" element={<ProtectedRoute><DashboardLayout><LaporanPilihanProdi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_prodipendaftar" element={<ProtectedRoute><DashboardLayout><LaporanPilihanProdi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_pilihanprodi" element={<ProtectedRoute><DashboardLayout><LaporanPilihanProdi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/pendaftar/perekomendasi" element={<ProtectedRoute><DashboardLayout><LaporanPerekomendasi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_perekomendasi" element={<ProtectedRoute><DashboardLayout><LaporanPerekomendasi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/pendaftar/perhitungan-ukt" element={<ProtectedRoute><DashboardLayout><LaporanPerhitunganUkt /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_hitunguktpendaftar" element={<ProtectedRoute><DashboardLayout><LaporanPerhitunganUkt /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_hitungukt" element={<ProtectedRoute><DashboardLayout><LaporanPerhitunganUkt /></DashboardLayout></ProtectedRoute>} />
+
+          {/* 🔥 Rute Menu Laporan SPMB — Seleksi */}
+          <Route path="/admin/laporan/seleksi/jadwal-seleksi" element={<ProtectedRoute><DashboardLayout><LaporanJadwalSeleksi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_jadwalseleksi" element={<ProtectedRoute><DashboardLayout><LaporanJadwalSeleksi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/seleksi/daftar-hadir" element={<ProtectedRoute><DashboardLayout><LaporanDaftarHadir /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_daftarhadir" element={<ProtectedRoute><DashboardLayout><LaporanDaftarHadir /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_absensiujian" element={<ProtectedRoute><DashboardLayout><LaporanDaftarHadir /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/seleksi/kartu-ujian" element={<ProtectedRoute><DashboardLayout><LaporanKartuUjian /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_kartuujian" element={<ProtectedRoute><DashboardLayout><LaporanKartuUjian /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/seleksi/nilai-seleksi" element={<ProtectedRoute><DashboardLayout><LaporanNilaiSeleksi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_nilaiseleksi" element={<ProtectedRoute><DashboardLayout><LaporanNilaiSeleksi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/seleksi/presensi-ruang-ujian" element={<ProtectedRoute><DashboardLayout><LaporanPresensiRuangUjian /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_presensiruang" element={<ProtectedRoute><DashboardLayout><LaporanPresensiRuangUjian /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/seleksi/syarat-seleksi" element={<ProtectedRoute><DashboardLayout><LaporanSyaratSeleksi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_syaratseleksi" element={<ProtectedRoute><DashboardLayout><LaporanSyaratSeleksi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/seleksi/rapor-pendaftar" element={<ProtectedRoute><DashboardLayout><LaporanRaporPendaftar /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_raporpendaftar" element={<ProtectedRoute><DashboardLayout><LaporanRaporPendaftar /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_nilairapor" element={<ProtectedRoute><DashboardLayout><LaporanRaporPendaftar /></DashboardLayout></ProtectedRoute>} />
+
+          {/* 🔥 Rute Menu Laporan SPMB — Kelulusan */}
+          <Route path="/admin/laporan/kelulusan/rekomendasi-prodi" element={<ProtectedRoute><DashboardLayout><LaporanRekomendasiProdi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_rekomprodi" element={<ProtectedRoute><DashboardLayout><LaporanRekomendasiProdi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/kelulusan/daftar-ulang" element={<ProtectedRoute><DashboardLayout><LaporanDaftarUlang /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_daftarulang" element={<ProtectedRoute><DashboardLayout><LaporanDaftarUlang /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/kelulusan/cetak-ktm" element={<ProtectedRoute><DashboardLayout><LaporanCetakKtm /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_cetakktm" element={<ProtectedRoute><DashboardLayout><LaporanCetakKtm /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/kelulusan/loa" element={<ProtectedRoute><DashboardLayout><LaporanLoa /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_loa" element={<ProtectedRoute><DashboardLayout><LaporanLoa /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/kelulusan/surat-pernyataan" element={<ProtectedRoute><DashboardLayout><LaporanSuratPernyataan /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_suratpernyataan" element={<ProtectedRoute><DashboardLayout><LaporanSuratPernyataan /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/kelulusan/kelulusan-pendaftar" element={<ProtectedRoute><DashboardLayout><LaporanKelulusanPendaftar /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_kelulusan" element={<ProtectedRoute><DashboardLayout><LaporanKelulusanPendaftar /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/kelulusan/diterima-per-prodi" element={<ProtectedRoute><DashboardLayout><LaporanDiterimaPerProdi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_diterimaprodi" element={<ProtectedRoute><DashboardLayout><LaporanDiterimaPerProdi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/kelulusan/pembatalan-nim" element={<ProtectedRoute><DashboardLayout><LaporanPembatalanNim /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_batalnim" element={<ProtectedRoute><DashboardLayout><LaporanPembatalanNim /></DashboardLayout></ProtectedRoute>} />
+
+          {/* 🔥 Rute Menu Laporan SPMB — Rekapitulasi */}
+          <Route path="/admin/laporan/rekapitulasi/rekap-pendaftar" element={<ProtectedRoute><DashboardLayout><LaporanRekapPendaftar /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_rekappendaftar" element={<ProtectedRoute><DashboardLayout><LaporanRekapPendaftar /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/rekapitulasi/rekap-sekolah" element={<ProtectedRoute><DashboardLayout><LaporanRekapSekolah /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_rekapsekolah" element={<ProtectedRoute><DashboardLayout><LaporanRekapSekolah /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/rekapitulasi/rekap-kota" element={<ProtectedRoute><DashboardLayout><LaporanRekapKota /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_rekapkota" element={<ProtectedRoute><DashboardLayout><LaporanRekapKota /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/rekapitulasi/rekap-prodi" element={<ProtectedRoute><DashboardLayout><LaporanRekapProdi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_rekapprodi" element={<ProtectedRoute><DashboardLayout><LaporanRekapProdi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/rekapitulasi/rekap-kuesioner" element={<ProtectedRoute><DashboardLayout><LaporanRekapKuesioner /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_rekapkuesioner" element={<ProtectedRoute><DashboardLayout><LaporanRekapKuesioner /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/laporan/rekapitulasi/rekap-rekomendasi" element={<ProtectedRoute><DashboardLayout><LaporanRekapRekomendasi /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/admin/repp_rekaprekomendasi" element={<ProtectedRoute><DashboardLayout><LaporanRekapRekomendasi /></DashboardLayout></ProtectedRoute>} />
+
+          {/* 🔥 Rute Menu Laporan SPMB — Laporan Manual */}
           <Route path="/admin/laporan/manual" element={<ProtectedRoute><DashboardLayout><LaporanManual /></DashboardLayout></ProtectedRoute>} />
           <Route path="/admin/list_laporanmanual" element={<ProtectedRoute><DashboardLayout><LaporanManual /></DashboardLayout></ProtectedRoute>} />
 

@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import logoUika from '../../assets/img/logo.jpg';
+import { getActivePrinterRole } from '../../data/laporanData';
 
 /** Alamat: /admin/laporan/* | Komponen UI: Halaman Penuh Pratinjau Laporan SIAKAD (Mode Tampilkan) */
 
@@ -28,6 +29,13 @@ const getPrintTimestamp = () => {
 const PreviewLaporan = ({
   headerTitle,
   title,
+  underlineTitle = false,
+  groupedHeader = null,
+  showCampusSignature = false,
+  emptyBannerAboveKop = false,
+  hideEmptyBanner = false,
+  hideDocumentTitle = false,
+  emptyRowText = 'Data tidak ditemukan',
   columns,
   rows,
   metaGrid,
@@ -51,7 +59,7 @@ const PreviewLaporan = ({
       <div>
         {/* TOP HEADER BAR PERSIS GAMBAR 5 SIAKAD rep_pendaftar */}
         <div className="bg-[#f5f6f8] border-b border-slate-200 px-6 sm:px-10 py-3.5 flex flex-wrap justify-between items-center gap-3 print:hidden">
-          <div className="text-[17px] text-slate-600 font-normal">
+          <div className="text-[17px] text-slate-600 font-normal whitespace-pre-line leading-snug">
             {headerTitle || title}
           </div>
           <div className="flex items-center gap-1.5">
@@ -81,6 +89,13 @@ const PreviewLaporan = ({
 
         {/* ISI DOKUMEN LAPORAN */}
         <div className="px-4 sm:px-8 py-5">
+          {/* BANNER KUNING DI ATAS KOP (MODE rep_nilaiseleksi) */}
+          {!hideEmptyBanner && emptyBannerAboveKop && rows.length === 0 && (
+            <div className="bg-[#fcf8e3] border border-[#faebcc] text-[#8a6d3b] text-center py-3 text-[12.5px] font-bold rounded-[2px] mb-5">
+              Tidak ada data yang ditemukan
+            </div>
+          )}
+
           {/* KOP SURAT RESMI UIKA PERSIS GAMBAR 5 & 6 */}
           {gunakanKop && (
             <div className="mb-4">
@@ -107,16 +122,22 @@ const PreviewLaporan = ({
           )}
 
           {/* BANNER KUNING DATA KOSONG PERSIS GAMBAR 5 & 6 */}
-          {rows.length === 0 && (
+          {!hideEmptyBanner && !emptyBannerAboveKop && rows.length === 0 && (
             <div className="bg-[#fcf8e3] border border-[#faebcc] text-[#8a6d3b] text-center py-3 text-[12.5px] font-bold rounded-[2px] mb-5">
               Tidak ada data yang ditemukan
             </div>
           )}
 
           {/* JUDUL TENGAH LAPORAN */}
-          <h1 className="text-center text-[13.5px] font-bold text-slate-900 uppercase tracking-tight mb-5">
-            {title}
-          </h1>
+          {!hideDocumentTitle && (
+            <h1
+              className={`text-center text-[13.5px] font-bold text-slate-900 uppercase tracking-tight leading-snug whitespace-pre-line mb-5 ${
+                underlineTitle ? 'underline underline-offset-2' : ''
+              }`}
+            >
+              {title}
+            </h1>
+          )}
 
           {/* METADATA FILTER 2 KOLOM PERSIS GAMBAR 5 & 6 */}
           {(leftMeta.length > 0 || rightMeta.length > 0) && (
@@ -148,29 +169,57 @@ const PreviewLaporan = ({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-[12px] border border-slate-700">
               <thead>
-                <tr className="bg-white text-slate-900 font-bold">
-                  <th className="py-2 px-2.5 border border-slate-700 w-[44px] text-center">No.</th>
-                  {columns.map((col) => (
-                    <th
-                      key={col.key}
-                      className="py-2 px-3 border border-slate-700 text-center"
-                    >
-                      {col.label}
-                    </th>
-                  ))}
-                </tr>
+                {groupedHeader ? (
+                  <>
+                    <tr className="bg-white text-slate-900 font-bold">
+                      {groupedHeader.topRow.map((cell) => (
+                        <th
+                          key={cell.label}
+                          rowSpan={cell.rowSpan || 1}
+                          colSpan={cell.colSpan || 1}
+                          style={cell.width ? { width: cell.width } : undefined}
+                          className="py-2 px-3 border border-slate-700 text-center align-top"
+                        >
+                          {cell.label}
+                        </th>
+                      ))}
+                    </tr>
+                    <tr className="bg-white text-slate-900 font-bold">
+                      {groupedHeader.subRow.map((cell) => (
+                        <th
+                          key={cell.label}
+                          className="py-2 px-3 border border-slate-700 text-center"
+                        >
+                          {cell.label}
+                        </th>
+                      ))}
+                    </tr>
+                  </>
+                ) : (
+                  <tr className="bg-white text-slate-900 font-bold">
+                    <th className="py-2 px-2.5 border border-slate-700 w-[44px] text-center">No.</th>
+                    {columns.map((col) => (
+                      <th
+                        key={col.key}
+                        className="py-2 px-3 border border-slate-700 text-center"
+                      >
+                        {col.label}
+                      </th>
+                    ))}
+                  </tr>
+                )}
               </thead>
               <tbody>
                 {rows.length > 0 ? (
                   rows.map((row, rIdx) => (
                     <tr key={row.id || `${rIdx}`} className="bg-white hover:bg-slate-50">
-                      <td className="py-2 px-2.5 border border-slate-700 text-center tabular-nums">
+                      <td className="py-2 px-2.5 border border-slate-700 text-center tabular-nums align-top">
                         {rIdx + 1}
                       </td>
                       {columns.map((col) => (
                         <td
                           key={col.key}
-                          className={`py-2 px-3 border border-slate-700 ${
+                          className={`py-2 px-3 border border-slate-700 align-top whitespace-pre-line leading-relaxed ${
                             col.align === 'center'
                               ? 'text-center'
                               : col.align === 'right'
@@ -199,19 +248,35 @@ const PreviewLaporan = ({
                       colSpan={columns.length + 1}
                       className="py-2.5 text-center text-slate-800 border border-slate-700"
                     >
-                      Data tidak ditemukan
+                      {emptyRowText}
                     </td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
+
+          {showCampusSignature && (
+            <div className="mt-10 flex justify-end pr-6 sm:pr-16">
+              <div className="text-center text-[12px] text-slate-800 leading-relaxed">
+                <div>
+                  Bogor,{' '}
+                  {new Date().toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })}
+                </div>
+                <div>Universitas Ibn Khaldun</div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
       {/* FOOTER WATERMARK CETAK KECIL DI KIRI BAWAH PERSIS GAMBAR 5 & 6 */}
       <div className="px-4 sm:px-8 py-3 text-[9px] text-slate-500 font-mono">
-        Dicetak oleh: MUHAMMAD BAEDILLAH, pada {getPrintTimestamp()} | siakad.uika-bogor.ac.id/spmb/
+        Dicetak oleh: {getActivePrinterRole()}, pada {getPrintTimestamp()} | siakad.uika-bogor.ac.id/spmb/
         {repPath}
       </div>
     </div>

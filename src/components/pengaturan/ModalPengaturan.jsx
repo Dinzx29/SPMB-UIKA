@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import Select2Dropdown from '../ui/Select2Dropdown';
 
 /** Alamat: /admin/pengaturan/periode | Page: PeriodePendaftaran.jsx & DetailPeriodePendaftaran.jsx | Modal konfirmasi hapus */
 export const ModalKonfirmasiHapus = ({ confirmModal, onClose }) => {
@@ -261,17 +262,14 @@ export const ModalSalinSyaratSeleksi = ({
             <label className="sm:w-48 text-[#337ab7] font-bold shrink-0">
               Jalur Pendaftaran Asal
             </label>
-            <select
-              value={salinForm.jalurAsal}
-              onChange={(e) => setSalinForm((f) => ({ ...f, jalurAsal: e.target.value }))}
-              className="flex-1 min-w-0 border border-gray-300 rounded-sm px-3 py-1.5 bg-white text-gray-700 outline-none focus:border-[#004b87]"
-            >
-              {jalurOptions.map((opt) => (
-                <option key={`j-asal-${opt}`} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
+            <div className="flex-1 min-w-0">
+              <Select2Dropdown
+                value={salinForm.jalurAsal}
+                options={jalurOptions}
+                onChange={(val) => setSalinForm((f) => ({ ...f, jalurAsal: val }))}
+                emptyText="Jalur tidak ditemukan"
+              />
+            </div>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4">

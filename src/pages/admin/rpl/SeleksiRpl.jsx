@@ -6,6 +6,7 @@ import {
   useSistemKuliahOptions,
   useJenisPendaftaranOptions,
 } from '../../../hooks/useReferensi';
+import Select2Dropdown from '../../../components/ui/Select2Dropdown';
 
 const buildPendaftarPayload = (item) => {
   const words = (item.nama || '').trim().split(/\s+/).filter(Boolean);
@@ -712,15 +713,13 @@ const SeleksiRpl = () => {
                 <label className="block text-[13px] font-bold text-slate-900 mb-1.5">
                   Jalur Pendaftaran
                 </label>
-                <select
+                <Select2Dropdown
                   value={modalJalur}
-                  onChange={(e) => setModalJalur(e.target.value)}
-                  className="w-full h-[38px] px-3 border border-slate-300 rounded text-[13px] text-slate-700 bg-white focus:outline-none focus:ring-1 focus:ring-sky-500 cursor-pointer"
-                >
-                  {jalurModalOptions.map((opt) => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
+                  options={jalurModalOptions}
+                  onChange={setModalJalur}
+                  emptyText="Jalur tidak ditemukan"
+                  buttonClassName="h-[38px]"
+                />
               </div>
 
               {/* Gelombang Pendaftaran */}

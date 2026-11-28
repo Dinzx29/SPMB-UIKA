@@ -6,6 +6,7 @@ import {
   useJenisProgramOptions,
   useJenisPendaftaranOptions,
 } from '../../hooks/useReferensi';
+import Select2Dropdown from '../ui/Select2Dropdown';
 
 const JenisProgramOptionItems = () => {
   const options = useJenisProgramOptions();
@@ -69,16 +70,18 @@ export const FormDataPeriodeSection = ({
         <label className="sm:w-40 text-[#337ab7] font-bold shrink-0">
           Jalur Pendaftaran<span className="text-red-500">*</span>
         </label>
-        <select
-          value={form.jalurPendaftaran}
-          onChange={(e) => setForm((p) => ({ ...p, jalurPendaftaran: e.target.value }))}
-          className={`flex-1 border rounded-sm px-3 py-1.5 outline-none transition-colors ${getFieldBorderClass('jalurPendaftaran')}`}
-        >
-          <option value="">-- Pilih Jalur Pendaftaran --</option>
-          {jalurOptions.map((o) => (
-            <option key={o} value={o}>{o}</option>
-          ))}
-        </select>
+        <div className="flex-1 min-w-0">
+          <Select2Dropdown
+            value={form.jalurPendaftaran}
+            options={[
+              { value: '', label: '-- Pilih Jalur Pendaftaran --' },
+              ...jalurOptions.map((o) => ({ value: o, label: o })),
+            ]}
+            onChange={(val) => setForm((p) => ({ ...p, jalurPendaftaran: val }))}
+            emptyText="Jalur tidak ditemukan"
+            hasError={isFieldError('jalurPendaftaran')}
+          />
+        </div>
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3">
