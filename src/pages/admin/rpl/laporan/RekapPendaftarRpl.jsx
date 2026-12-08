@@ -2,7 +2,7 @@ import { useState, useMemo, useRef } from 'react';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
 import { REKAP_PENDAFTAR_RPL_DATA } from '../../../../data/rplData';
-import { getActivePrinterRole } from '../../../../data/laporanData';
+import { getActivePrinterRole, stripJenjangProdi } from '../../../../data/laporanData';
 import logoUika from '../../../../assets/img/Logo.jpg';
 import {
   useGelombangOptions,
@@ -162,7 +162,7 @@ const RekapPendaftarRpl = () => {
             ${filteredData.map((item, idx) => `
               <tr>
                 <td>${idx + 1}</td>
-                <td>${item.prodi}</td>
+                <td>${stripJenjangProdi(item.prodi)}</td>
                 <td>${item.fakultas}</td>
                 <td>${item.jenjang}</td>
                 <td>${item.dayaTampung}</td>
@@ -497,7 +497,7 @@ const RekapPendaftarRpl = () => {
                 <tr>
                   <td style="text-align: center;">${idx + 1}</td>
                   <td style="text-align: center; font-family: monospace;">2621107${idx}00${idx + 1}</td>
-                  <td><strong>${item.prodi}</strong></td>
+                  <td><strong>${stripJenjangProdi(item.prodi)}</strong></td>
                   <td>${item.fakultas}</td>
                   <td style="text-align: center;">${jalurPendaftar !== '-- Pilih Jalur Pendaftar --' ? jalurPendaftar : 'RPL PEROLEHAN SKS'}</td>
                   <td style="text-align: center;">${gelombang !== '-- Pilih Gelombang --' ? gelombang : 'Gelombang 1'}</td>
@@ -920,7 +920,7 @@ const RekapPendaftarRpl = () => {
                         <tr key={item.id}>
                           <td className="py-1.5 px-2 text-center border-r border-black">{idx + 1}</td>
                           <td className="py-1.5 px-3 text-center border-r border-black font-mono">2621107{idx}00{idx + 1}</td>
-                          <td className="py-1.5 px-3 border-r border-black font-semibold">{item.prodi}</td>
+                          <td className="py-1.5 px-3 border-r border-black font-semibold">{stripJenjangProdi(item.prodi)}</td>
                           <td className="py-1.5 px-3 border-r border-black">{item.fakultas}</td>
                           <td className="py-1.5 px-2 text-center border-r border-black">{jalurPendaftar !== '-- Pilih Jalur Pendaftar --' ? jalurPendaftar : 'RPL PEROLEHAN SKS'}</td>
                           <td className="py-1.5 px-2 text-center border-r border-black">{gelombang !== '-- Pilih Gelombang --' ? gelombang : 'Gelombang 1'}</td>
@@ -1069,7 +1069,7 @@ const RekapPendaftarRpl = () => {
                   <tr key={item.id}>
                     <td style={{ border: '1px solid #000000', padding: '4px', textAlign: 'center' }}>${idx + 1}</td>
                     <td style={{ border: '1px solid #000000', padding: '4px 6px', textAlign: 'center', fontFamily: 'monospace' }}>2621107${idx}00${idx + 1}</td>
-                    <td style={{ border: '1px solid #000000', padding: '4px 6px', fontWeight: 'bold' }}>${item.prodi}</td>
+                    <td style={{ border: '1px solid #000000', padding: '4px 6px', fontWeight: 'bold' }}>{stripJenjangProdi(item.prodi)}</td>
                     <td style={{ border: '1px solid #000000', padding: '4px 6px' }}>${item.fakultas}</td>
                     <td style={{ border: '1px solid #000000', padding: '4px', textAlign: 'center' }}>${jalurPendaftar !== '-- Pilih Jalur Pendaftar --' ? jalurPendaftar : 'RPL PEROLEHAN SKS'}</td>
                     <td style={{ border: '1px solid #000000', padding: '4px', textAlign: 'center' }}>${gelombang !== '-- Pilih Gelombang --' ? gelombang : 'Gelombang 1'}</td>

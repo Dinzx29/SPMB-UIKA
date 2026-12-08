@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { jsPDF } from 'jspdf';
@@ -15,6 +15,9 @@ import {
   LAPORAN_PROGRAM_STUDI_PILIH_OPTIONS,
   LAPORAN_PILIHAN_SEMUA_OPTIONS,
   LAPORAN_STATUS_REKOMENDASI_OPTIONS,
+  LAPORAN_STATUS_REKAP_REKOM_OPTIONS,
+  LAPORAN_STATUS_ALMAMATER_OPTIONS,
+  getLaporanUkuranJasOptions,
   LAPORAN_STATUS_DAFTAR_ULANG_OPTIONS,
   getPeriodePendaftaranByFilter,
   LAPORAN_UNIT_KAMPUS_OPTIONS,
@@ -40,7 +43,18 @@ import {
   buildBuktiPendaftaranHtml,
   buildKartuUjianRecord,
   buildKartuUjianHtml,
+  buildKtmRecord,
+  buildKtmHtml,
+  buildLoaRecord,
+  buildLoaHtml,
+  buildSuratPernyataanRecord,
+  buildSuratPernyataanHtml,
+  buildKuesionerPendaftarRecord,
+  buildKuesionerPendaftarHtml,
+  buildPersentaseKuesionerSections,
+  buildPersentaseKuesionerHtml,
   getActivePrinterRole,
+  stripJenjangProdi,
 } from '../../data/laporanData';
 import {
   useGelombangOptions,
@@ -57,6 +71,11 @@ import FormParameterLaporan from './FormParameterLaporan';
 import PreviewLaporan from './PreviewLaporan';
 import PreviewBuktiPendaftaran from './PreviewBuktiPendaftaran';
 import PreviewKartuUjian from './PreviewKartuUjian';
+import PreviewKtm from './PreviewKtm';
+import PreviewLoa from './PreviewLoa';
+import PreviewSuratPernyataan from './PreviewSuratPernyataan';
+import PreviewKuesionerPendaftar from './PreviewKuesionerPendaftar';
+import PreviewPersentaseKuesioner from './PreviewPersentaseKuesioner';
 
 /** Komponen Dasar Bersama untuk Seluruh Halaman Laporan SPMB */
 
@@ -77,9 +96,12 @@ const createDefaultFilters = (config) => ({
   perguruanTinggi: config?.defaultPerguruanTinggi || 'Universitas Ibn Khaldun',
   pilihanSemua: config?.defaultPilihanSemua || '-- Semua Pilihan --',
   statusRekomendasi: config?.defaultStatusRekomendasi || '-- Semua Status --',
+  ukuranJasAlmamater: config?.defaultUkuranJas || '-- Pilih Ukuran Jas Almamater --',
+  statusAlmamater: config?.defaultStatusAlmamater || 'Diterima',
   statusDaftarUlang: config?.defaultStatusDaftarUlang || '-- Pilih Status --',
   tglDaftarUlangAwal: '',
   tglDaftarUlangAkhir: '',
+  berlakuSampai: '',
   unitKampus: config?.defaultUnit || 'Universitas Ibn Khaldun',
   penerimaUkt: config?.defaultPenerimaUkt || 'Mahasiswa',
   kelompokUkt: '-- Pilih Kelompok UKT --',
@@ -145,8 +167,21 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [pivotError, setPivotError] = useState(false);
   const [pendaftarError, setPendaftarError] = useState(false);
+  const [inlineErrorAlert, setInlineErrorAlert] = useState('');
+  const [isPendaftarCommitted, setIsPendaftarCommitted] = useState(false);
+  const committedAtRef = useRef(0);
+  const submitDelayRef = useRef(null);
   const [infoModal, setInfoModal] = useState({ isOpen: false, message: '' });
   const [toast, setToast] = useState(null);
+
+  useEffect(
+    () => () => {
+      if (submitDelayRef.current) {
+        clearTimeout(submitDelayRef.current);
+      }
+    },
+    []
+  );
 
   const showPreview = searchParams.get('preview') === '1';
 
@@ -156,6 +191,8 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
     setFormatLaporan('HTML');
     setPivotError(false);
     setPendaftarError(false);
+    setInlineErrorAlert('');
+    setIsPendaftarCommitted(false);
     setInfoModal({ isOpen: false, message: '' });
   }
 
@@ -279,6 +316,9 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
       perguruanTinggi: perguruanTinggiOptions,
       pilihanSemua: LAPORAN_PILIHAN_SEMUA_OPTIONS,
       statusRekomendasi: LAPORAN_STATUS_REKOMENDASI_OPTIONS,
+      statusRekapRekom: LAPORAN_STATUS_REKAP_REKOM_OPTIONS,
+      ukuranJasAlmamater: getLaporanUkuranJasOptions(),
+      statusAlmamater: LAPORAN_STATUS_ALMAMATER_OPTIONS,
       statusDaftarUlang: LAPORAN_STATUS_DAFTAR_ULANG_OPTIONS,
       unitKampus: LAPORAN_UNIT_KAMPUS_OPTIONS,
       penerimaUkt: LAPORAN_PENERIMA_UKT_OPTIONS,
@@ -344,6 +384,36 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
     return reportRows.map(buildKartuUjianRecord);
   }, [config.viewMode, reportRows]);
 
+  const ktmRecords = useMemo(() => {
+    if (config.viewMode !== 'cetak_ktm') return [];
+    return reportRows.map((item) => buildKtmRecord(item, filters.berlakuSampai));
+  }, [config.viewMode, reportRows, filters.berlakuSampai]);
+
+  const loaRecords = useMemo(() => {
+    if (config.viewMode !== 'loa') return [];
+    return reportRows.map(buildLoaRecord);
+  }, [config.viewMode, reportRows]);
+
+  const suratPernyataanRecords = useMemo(() => {
+    if (config.viewMode !== 'surat_pernyataan') return [];
+    return reportRows.map(buildSuratPernyataanRecord);
+  }, [config.viewMode, reportRows]);
+
+  const kuesionerPendaftarRecords = useMemo(() => {
+    if (config.viewMode !== 'kuesioner_pendaftar') return [];
+    return reportRows.map((item, idx) => buildKuesionerPendaftarRecord(item, idx));
+  }, [config.viewMode, reportRows]);
+
+  const persentaseKuesionerSections = useMemo(() => {
+    if (config.viewMode !== 'persentase_kuesioner') return [];
+    return buildPersentaseKuesionerSections(reportRows);
+  }, [config.viewMode, reportRows]);
+
+  const footerSummary = useMemo(
+    () => (typeof config.getFooterSummary === 'function' ? config.getFooterSummary(reportRows) : null),
+    [config, reportRows]
+  );
+
   const baseReportTitle = config.reportTitle || config.title;
   const periodeSuffix =
     !config.hidePeriodeInTitle && filters.periode && !filters.periode.startsWith('--')
@@ -355,9 +425,33 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
       : `${baseReportTitle}${periodeSuffix}`;
   const reportUppercaseTitle = reportHeaderTitle.toUpperCase();
 
+  const isProdiCol = (col) => {
+    const combined = `${col?.key || ''} ${col?.label || ''}`.toLowerCase();
+    if (combined.includes('kode prodi')) return false;
+    return combined.includes('prodi') || combined.includes('program studi');
+  };
+
+  const formatCellDisplay = (col, row) => {
+    const raw = row[col.key];
+    if (raw === undefined || raw === null) return '-';
+    if (isProdiCol(col) && typeof raw === 'string') return stripJenjangProdi(raw);
+    return raw;
+  };
+
   const metaGrid = useMemo(() => {
+    const sanitizeMetaList = (items = []) =>
+      items.map((m) =>
+        /(prodi|program studi|unit)/i.test(m.label || '')
+          ? { ...m, value: stripJenjangProdi(m.value) }
+          : m
+      );
+
     if (typeof config.getMetaGrid === 'function') {
-      return config.getMetaGrid(filters);
+      const raw = config.getMetaGrid(filters);
+      return {
+        left: sanitizeMetaList(raw?.left || []),
+        right: sanitizeMetaList(raw?.right || []),
+      };
     }
     const left = [];
     const right = [];
@@ -382,13 +476,22 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
     if (config.fields.includes('prodi')) {
       right.push({
         label: 'Unit / Program Studi',
-        value: filters.prodi.startsWith('--') ? 'Semua Prodi' : filters.prodi,
+        value: filters.prodi.startsWith('--') ? 'Semua Prodi' : stripJenjangProdi(filters.prodi),
       });
     }
-    return { left, right };
+    return { left: sanitizeMetaList(left), right: sanitizeMetaList(right) };
   }, [config, filters]);
 
   const handleChangeFilter = (key, value) => {
+    if (inlineErrorAlert) setInlineErrorAlert('');
+    if (key === 'pendaftar' || key === 'pendaftarId') {
+      if (submitDelayRef.current) {
+        clearTimeout(submitDelayRef.current);
+        submitDelayRef.current = null;
+      }
+      committedAtRef.current = 0;
+      setIsPendaftarCommitted(false);
+    }
     if (key === 'kolomPivot' && Array.isArray(value) && value.length > 0) {
       setPivotError(false);
     }
@@ -421,6 +524,15 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
       });
       return false;
     }
+    if (config.emptyInlineAlert && reportRows.length === 0) {
+      setInlineErrorAlert(config.emptyInlineAlert);
+      if (config.disableFiltersWhenPendaftarSelected && (filters.pendaftarId || filters.pendaftar)) {
+        setFilters((prev) => ({ ...prev, pendaftar: '', pendaftarId: '' }));
+        setIsPendaftarCommitted(false);
+      }
+      return false;
+    }
+    setInlineErrorAlert('');
     if (
       config.fields.includes('kolomPivot') &&
       filters.jenisLaporan === 'Custom' &&
@@ -444,7 +556,18 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
             .map(
               (row, idx) =>
                 `<tr><td>${idx + 1}</td>${activeColumns
-                  .map((c) => `<td>${c.isPhoto ? row.inisial : (row[c.key] ?? '-')}</td>`)
+                  .map(
+                    (c) =>
+                      `<td>${
+                        c.isPhoto
+                          ? row.inisial
+                          : c.isBoolMark
+                            ? row[c.key]
+                              ? 'Lulus'
+                              : 'Tidak'
+                            : formatCellDisplay(c, row)
+                      }</td>`
+                  )
                   .join('')}</tr>`
             )
             .join('')
@@ -527,7 +650,7 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
           }
           doc.text(String(rIdx + 1), 16, y + 4.5);
           activeColumns.forEach((col, i) => {
-            const val = String(col.isPhoto ? row.inisial : (row[col.key] ?? '-')).slice(0, 24);
+            const val = String(col.isPhoto ? row.inisial : formatCellDisplay(col, row)).slice(0, 24);
             doc.text(val, 24 + i * colW, y + 4.5);
           });
           y += 6.2;
@@ -542,19 +665,48 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
 
   const handleTampilkan = (e) => {
     e.preventDefault();
-    if (!validateBeforeSubmit()) return;
-    if (formatLaporan === 'PDF') {
-      downloadPdf();
-      return;
+    if (submitDelayRef.current) {
+      clearTimeout(submitDelayRef.current);
+      submitDelayRef.current = null;
     }
-    if (formatLaporan === 'Excel (XLS)') {
-      downloadExcel();
-      return;
+
+    const proceedSubmit = () => {
+      if (!validateBeforeSubmit()) return;
+      if (formatLaporan === 'PDF') {
+        downloadPdf();
+        return;
+      }
+      if (formatLaporan === 'Excel (XLS)') {
+        downloadExcel();
+        return;
+      }
+      navigate(`${location.pathname}?preview=1`, { state: { fromLaporanForm: true } });
+    };
+
+    if (config.disableFiltersWhenPendaftarSelected && filters.pendaftarId) {
+      const now = Date.now();
+      if (!isPendaftarCommitted) {
+        committedAtRef.current = now;
+        setIsPendaftarCommitted(true);
+      }
+      const elapsed = committedAtRef.current ? now - committedAtRef.current : 0;
+      const remainingDelay = elapsed < 450 ? Math.max(350, 450 - elapsed) : 0;
+      if (remainingDelay > 0) {
+        submitDelayRef.current = setTimeout(() => {
+          submitDelayRef.current = null;
+          proceedSubmit();
+        }, remainingDelay);
+        return;
+      }
     }
-    navigate(`${location.pathname}?preview=1`, { state: { fromLaporanForm: true } });
+
+    proceedSubmit();
   };
 
   const handleOpenNewTab = () => {
+    if (config.disableFiltersWhenPendaftarSelected && filters.pendaftarId) {
+      setIsPendaftarCommitted(true);
+    }
     if (!validateBeforeSubmit()) return;
     if (formatLaporan === 'PDF') {
       downloadPdf();
@@ -597,19 +749,97 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
       return;
     }
 
+    if (config.viewMode === 'cetak_ktm') {
+      reportWindow.document.open();
+      reportWindow.document.write(
+        buildKtmHtml({
+          records: ktmRecords,
+          gunakanKop,
+          logoAbsUrl: `${window.location.origin}${logoUika}`,
+        })
+      );
+      reportWindow.document.close();
+      return;
+    }
+
+    if (config.viewMode === 'loa') {
+      reportWindow.document.open();
+      reportWindow.document.write(
+        buildLoaHtml({
+          records: loaRecords,
+          gunakanKop,
+          logoAbsUrl: `${window.location.origin}${logoUika}`,
+        })
+      );
+      reportWindow.document.close();
+      return;
+    }
+
+    if (config.viewMode === 'surat_pernyataan') {
+      reportWindow.document.open();
+      reportWindow.document.write(
+        buildSuratPernyataanHtml({
+          records: suratPernyataanRecords,
+          gunakanKop,
+          logoAbsUrl: `${window.location.origin}${logoUika}`,
+        })
+      );
+      reportWindow.document.close();
+      return;
+    }
+
+    if (config.viewMode === 'kuesioner_pendaftar') {
+      reportWindow.document.open();
+      reportWindow.document.write(
+        buildKuesionerPendaftarHtml({
+          records: kuesionerPendaftarRecords,
+          metaGrid,
+          gunakanKop,
+          logoAbsUrl: `${window.location.origin}${logoUika}`,
+        })
+      );
+      reportWindow.document.close();
+      return;
+    }
+
+    if (config.viewMode === 'persentase_kuesioner') {
+      reportWindow.document.open();
+      reportWindow.document.write(
+        buildPersentaseKuesionerHtml({
+          sections: persentaseKuesionerSections,
+          gunakanKop,
+          logoAbsUrl: `${window.location.origin}${logoUika}`,
+        })
+      );
+      reportWindow.document.close();
+      return;
+    }
+
     const repPath = config.repPath || config.siakadPath;
+    const hideNoCol = Boolean(config.hideNoColumn);
+    const topBannerRow =
+      typeof config.getTopBannerRow === 'function' ? config.getTopBannerRow(filters) : '';
+    const isEmptyReport =
+      reportRows.length === 0 ||
+      (typeof config.isEmptyData === 'function' && config.isEmptyData(reportRows));
+    const totalColSpan = activeColumns.length + (hideNoCol ? 0 : 1);
+
     const theadHtml = config.groupedHeader
       ? `<tr>${config.groupedHeader.topRow
           .map(
             (c) =>
               `<th rowspan="${c.rowSpan || 1}" colspan="${c.colSpan || 1}" style="vertical-align:top;${
                 c.width ? `width:${c.width};` : ''
-              }">${c.label}</th>`
+              }">${String(c.label).replace(/\n/g, '<br/>')}</th>`
           )
           .join('')}</tr><tr>${config.groupedHeader.subRow
           .map((c) => `<th>${c.label}</th>`)
           .join('')}</tr>`
-      : `<tr><th style="width:42px;">No.</th>${activeColumns
+      : `${
+          topBannerRow
+            ? `<tr><th colspan="${totalColSpan}">${topBannerRow}</th></tr>`
+            : ''
+        }<tr>${hideNoCol ? '' : '<th style="width:42px;">No.</th>'}${activeColumns
           .map((c) => `<th>${c.label}</th>`)
           .join('')}</tr>`;
     const bodyRows =
@@ -617,19 +847,29 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
         ? reportRows
             .map(
               (row, idx) =>
-                `<tr><td style="text-align:center;">${idx + 1}</td>${activeColumns
-                  .map(
-                    (c) =>
-                      `<td style="text-align:${c.align || 'left'};">${
-                        c.isPhoto ? row.inisial : (row[c.key] ?? '-')
-                      }</td>`
-                  )
+                `<tr${row.rowBold ? ' style="font-weight:bold;"' : ''}>${
+                  hideNoCol ? '' : `<td style="text-align:center;">${idx + 1}</td>`
+                }${activeColumns
+                  .map((c, cIdx) => {
+                    const padLeft =
+                      cIdx === 0 && row.rowIndent === 2
+                        ? 'padding-left:34px;'
+                        : cIdx === 0 && row.rowIndent === 1
+                          ? 'padding-left:18px;'
+                          : '';
+                    const cellHtml = c.isPhoto
+                      ? row.inisial
+                      : c.isBoolMark
+                        ? row[c.key]
+                          ? '<span style="color:#00a65a;font-weight:bold;">&#10004;</span>'
+                          : '<span style="color:#dd4b39;font-weight:bold;">&#10006;</span>'
+                        : formatCellDisplay(c, row);
+                    return `<td style="text-align:${c.align || 'left'};${padLeft}">${cellHtml}</td>`;
+                  })
                   .join('')}</tr>`
             )
             .join('')
-        : `<tr><td colspan="${
-            activeColumns.length + 1
-          }" style="text-align:center;padding:8px;">${
+        : `<tr><td colspan="${totalColSpan}" style="text-align:center;padding:8px;">${
             config.emptyRowText || 'Data tidak ditemukan'
           }</td></tr>`;
 
@@ -688,7 +928,7 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
           </div>
           <div class="container">
             ${
-              !config.hideEmptyBanner && config.emptyBannerAboveKop && reportRows.length === 0
+              !config.hideEmptyBanner && config.emptyBannerAboveKop && isEmptyReport
                 ? '<div class="empty-alert">Tidak ada data yang ditemukan</div>'
                 : ''
             }
@@ -706,7 +946,7 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
                 : ''
             }
             ${
-              !config.hideEmptyBanner && !config.emptyBannerAboveKop && reportRows.length === 0
+              !config.hideEmptyBanner && !config.emptyBannerAboveKop && isEmptyReport
                 ? '<div class="empty-alert">Tidak ada data yang ditemukan</div>'
                 : ''
             }
@@ -741,6 +981,38 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
                         year: 'numeric',
                       })}</div>
                       <div>Universitas Ibn Khaldun</div>
+                    </div>
+                  </div>`
+                : ''
+            }
+            ${
+              footerSummary
+                ? `<div style="margin-top:18px;font-size:12px;color:#0f172a;">
+                    <div style="display:flex;gap:80px;flex-wrap:wrap;font-weight:bold;">
+                      <span>${footerSummary.leftTitle}</span>
+                      <span>${footerSummary.rightTitle}</span>
+                    </div>
+                    ${
+                      footerSummary.breakdown && footerSummary.breakdown.length > 0
+                        ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;">
+                            ${footerSummary.breakdown
+                              .map((b) => `<span><strong>${b.label}</strong>: ${b.count}</span>`)
+                              .join('')}
+                          </div>`
+                        : ''
+                    }
+                  </div>`
+                : ''
+            }
+            ${
+              config.showDateFooter
+                ? `<div style="margin-top:38px;display:flex;justify-content:flex-end;padding-right:72px;">
+                    <div style="font-size:12px;">
+                      Bogor, ${new Date().toLocaleDateString('id-ID', {
+                        day: '2-digit',
+                        month: 'long',
+                        year: 'numeric',
+                      })}
                     </div>
                   </div>`
                 : ''
@@ -784,6 +1056,20 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
           {config.title}
         </h1>
 
+        {inlineErrorAlert && (
+          <div className="relative bg-[#f2dede] border border-[#ebccd1] text-[#a94442] rounded-[3px] px-4 py-3 pr-9 text-[13px] mb-4 animate-fadeIn">
+            <span>{inlineErrorAlert}</span>
+            <button
+              type="button"
+              onClick={() => setInlineErrorAlert('')}
+              aria-label="Tutup peringatan"
+              className="absolute top-2.5 right-3 text-[#a94442]/60 hover:text-[#a94442] text-[16px] font-bold leading-none cursor-pointer"
+            >
+              ×
+            </button>
+          </div>
+        )}
+
         <FormParameterLaporan
           fields={config.fields}
           filters={filters}
@@ -798,6 +1084,17 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
           isGenerating={isGenerating}
           pivotError={pivotError}
           pendaftarError={pendaftarError}
+          isFilterLocked={Boolean(
+            config.disableFiltersWhenPendaftarSelected && filters.pendaftarId && isPendaftarCommitted
+          )}
+          onCommitPendaftar={() => {
+            if (config.disableFiltersWhenPendaftarSelected && filters.pendaftarId) {
+              if (!isPendaftarCommitted) {
+                committedAtRef.current = Date.now();
+              }
+              setIsPendaftarCommitted(true);
+            }
+          }}
         />
       </div>
 
@@ -844,13 +1141,53 @@ const LaporanBasePage = ({ reportKey, configOverride = null }) => {
             gunakanKop={gunakanKop}
             onClose={handleClosePreview}
           />
+        ) : config.viewMode === 'cetak_ktm' ? (
+          <PreviewKtm
+            records={ktmRecords}
+            gunakanKop={gunakanKop}
+            onClose={handleClosePreview}
+          />
+        ) : config.viewMode === 'loa' ? (
+          <PreviewLoa
+            records={loaRecords}
+            gunakanKop={gunakanKop}
+            onClose={handleClosePreview}
+          />
+        ) : config.viewMode === 'surat_pernyataan' ? (
+          <PreviewSuratPernyataan
+            records={suratPernyataanRecords}
+            gunakanKop={gunakanKop}
+            onClose={handleClosePreview}
+          />
+        ) : config.viewMode === 'kuesioner_pendaftar' ? (
+          <PreviewKuesionerPendaftar
+            records={kuesionerPendaftarRecords}
+            metaGrid={metaGrid}
+            gunakanKop={gunakanKop}
+            onClose={handleClosePreview}
+          />
+        ) : config.viewMode === 'persentase_kuesioner' ? (
+          <PreviewPersentaseKuesioner
+            sections={persentaseKuesionerSections}
+            gunakanKop={gunakanKop}
+            onClose={handleClosePreview}
+          />
         ) : (
           <PreviewLaporan
             headerTitle={reportHeaderTitle}
             title={reportUppercaseTitle}
             underlineTitle={Boolean(config.underlineTitle)}
             groupedHeader={config.groupedHeader || null}
+            topBannerRow={
+              typeof config.getTopBannerRow === 'function' ? config.getTopBannerRow(filters) : ''
+            }
+            hideNoColumn={Boolean(config.hideNoColumn)}
+            forceEmptyBanner={
+              typeof config.isEmptyData === 'function' ? config.isEmptyData(reportRows) : false
+            }
             showCampusSignature={Boolean(config.showCampusSignature)}
+            showDateFooter={Boolean(config.showDateFooter)}
+            footerSummary={footerSummary}
             emptyBannerAboveKop={Boolean(config.emptyBannerAboveKop)}
             hideEmptyBanner={Boolean(config.hideEmptyBanner)}
             hideDocumentTitle={Boolean(config.hideDocumentTitle)}

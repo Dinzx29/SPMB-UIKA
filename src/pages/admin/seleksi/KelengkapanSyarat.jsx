@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useLocation } from 'react-router-dom';
 import { buildKelengkapanSyaratPendaftarList } from '../../../data/seleksiData';
 import { PengisianNilaiSearchSection } from '../../../components/seleksi/FilterSeleksi';
 import { KelengkapanSyaratDetailSection } from '../../../components/seleksi/TabelSeleksi';
@@ -7,14 +8,42 @@ import { KelengkapanSyaratDetailSection } from '../../../components/seleksi/Tabe
 /** Alamat: /admin/seleksi/kelengkapan-syarat | Komponen UI: src/components/seleksi/ */
 
 const KelengkapanSyarat = () => {
+  const location = useLocation();
   const [pendaftarList, setPendaftarList] = useState(() => buildKelengkapanSyaratPendaftarList());
-  const [searchQuery, setSearchQuery] = useState('');
+
+  const initialMatched = useMemo(() => {
+    const st = location.state;
+    if (!st?.pendaftarId && !st?.pendaftarKode) return null;
+    return (
+      pendaftarList.find(
+        (item) =>
+          (st.pendaftarId && item.id === st.pendaftarId) ||
+          (st.pendaftarKode && item.kode === st.pendaftarKode)
+      ) || null
+    );
+  }, [location.state, pendaftarList]);
+
+  const [searchQuery, setSearchQuery] = useState(() =>
+    initialMatched ? `${initialMatched.kode} - ${initialMatched.nama}` : ''
+  );
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(() => initialMatched?.id || null);
+  const [lastNavKey, setLastNavKey] = useState(location.key);
   const [jenisSyaratFilter, setJenisSyaratFilter] = useState('--Semua Jenis Syarat');
   const [alertDismissed, setAlertDismissed] = useState(false);
   const [toast, setToast] = useState(null);
   const searchRef = useRef(null);
+
+  if (lastNavKey !== location.key) {
+    setLastNavKey(location.key);
+    if (initialMatched) {
+      setSelectedId(initialMatched.id);
+      setSearchQuery(`${initialMatched.kode} - ${initialMatched.nama}`);
+      setJenisSyaratFilter('--Semua Jenis Syarat');
+      setAlertDismissed(false);
+      setIsDropdownOpen(false);
+    }
+  }
 
   const showToast = (msg, type = 'success') => {
     setToast({ msg, type });
@@ -89,9 +118,17 @@ const KelengkapanSyarat = () => {
         return {
           ...p,
           berkasList: p.berkasList.map((b) => (b.id === berkasId ? updater(b) : b)),
+          extraSections: (p.extraSections || []).map((sec) => ({
+            ...sec,
+            rows: sec.rows.map((r) => (r.id === berkasId ? updater(r) : r)),
+          })),
         };
       })
     );
+  };
+
+  const handleUpdateSubOption = (berkasId, selectedSubOption) => {
+    updateBerkasRow(berkasId, (b) => ({ ...b, selectedSubOption }));
   };
 
   const handleDeleteFile = (berkasId) => {
@@ -189,6 +226,7 @@ const KelengkapanSyarat = () => {
           onUploadFile={handleUploadFile}
           onUpdateKeterangan={handleUpdateKeterangan}
           onUpdateStatus={handleUpdateStatus}
+          onUpdateSubOption={handleUpdateSubOption}
         />
       </div>
     </div>

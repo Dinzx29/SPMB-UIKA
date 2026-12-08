@@ -885,6 +885,7 @@ export const KelengkapanSyaratDetailSection = ({
   onUploadFile,
   onUpdateKeterangan,
   onUpdateStatus,
+  onUpdateSubOption,
 }) => (
   <div className="w-full bg-white rounded-sm shadow-2xs border border-slate-200 border-t-[3px] border-t-[#00a65a] p-5 relative z-10 space-y-5">
     {/* BIODATA PENDAFTAR (CENTERED PERSIS GAMBAR SIAKAD) */}
@@ -1038,7 +1039,20 @@ export const KelengkapanSyaratDetailSection = ({
               {berkasRows.map((row) => (
                 <tr key={row.id} className="bg-white hover:bg-slate-50/40">
                   <td className="py-3.5 px-4 text-slate-700 align-top leading-relaxed">
-                    {row.syarat}
+                    <div>{row.syarat}</div>
+                    {Array.isArray(row.subOptions) && row.subOptions.length > 0 && (
+                      <select
+                        value={row.selectedSubOption || row.subOptions[0]}
+                        onChange={(e) => onUpdateSubOption?.(row.id, e.target.value)}
+                        className="mt-2.5 w-full h-[34px] border border-slate-300 rounded-xs px-2.5 text-[13px] text-slate-700 bg-white outline-none focus:border-[#004b87] cursor-pointer"
+                      >
+                        {row.subOptions.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </td>
                   <td className="py-3.5 px-4 align-top">
                     {row.fileName && (
@@ -1098,32 +1112,134 @@ export const KelengkapanSyaratDetailSection = ({
           </table>
         </div>
 
-        {/* SECTION PENDIDIKAN BAWAH */}
-        <div className="pt-2 space-y-3">
-          <h3 className="text-[14px] font-bold text-slate-800">Pendidikan</h3>
-          <div className="bg-[#f5f6f8] border border-slate-200 px-4 py-2.5 text-[13px] font-bold text-slate-800">
-            {selectedPendaftar.pendidikanAsal}
+        {/* SECTION BAWAH: PENDIDIKAN, PENGALAMAN KERJA, & SERTIFIKAT PERSIS GAMBAR 3 SIAKAD */}
+        {(selectedPendaftar.extraSections && selectedPendaftar.extraSections.length > 0
+          ? selectedPendaftar.extraSections
+          : [
+              {
+                key: 'pendidikan',
+                sectionTitle: 'Pendidikan',
+                cardHeader: selectedPendaftar.pendidikanAsal,
+                rows: [],
+              },
+            ]
+        ).map((sec) => (
+          <div key={sec.key} className="pt-2 space-y-2.5">
+            <h3 className="text-[14px] font-bold text-slate-800">{sec.sectionTitle}</h3>
+            <div className="border border-slate-200 rounded-xs overflow-hidden bg-white">
+              <div className="bg-[#f5f6f8] border-b border-slate-200 px-4 py-2.5 text-[13px] font-bold text-slate-800">
+                {sec.cardHeader}
+              </div>
+              <div className="overflow-x-auto border-b-2 border-[#004b87]">
+                <table className="w-full text-left text-[13px] border-collapse min-w-[780px]">
+                  <thead>
+                    <tr className="bg-[#004b87] text-white font-semibold">
+                      <th className="py-2.5 px-4 text-center border-r border-white w-[20%]">
+                        Syarat
+                      </th>
+                      <th className="py-2.5 px-4 text-center border-r border-white w-[32%]">
+                        Dokumen
+                      </th>
+                      <th className="py-2.5 px-4 text-center border-r border-white w-[23%]">
+                        Keterangan
+                      </th>
+                      <th className="py-2.5 px-4 text-center w-[25%]">Sesuai?</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-slate-200">
+                    {sec.rows && sec.rows.length > 0 ? (
+                      sec.rows.map((row) => (
+                        <tr key={row.id} className="bg-white hover:bg-slate-50/40">
+                          <td className="py-3.5 px-4 text-slate-700 align-top">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span>{row.syarat}</span>
+                              {row.wajib && (
+                                <span className="inline-block px-1.5 py-0.5 rounded-[2px] bg-[#f0ad4e] text-white text-[10.5px] font-bold leading-none">
+                                  Wajib
+                                </span>
+                              )}
+                            </div>
+                            {row.subtitle && (
+                              <div className="mt-2.5 text-[12px] italic text-slate-500">
+                                {row.subtitle}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4 align-top">
+                            {row.fileName && (
+                              <div className="pb-2.5 mb-2.5 border-b border-slate-100">
+                                <div className="inline-flex items-center gap-1.5 text-[#00a65a] font-medium text-[13px] break-all">
+                                  <svg
+                                    className="w-3.5 h-3.5 shrink-0"
+                                    fill="currentColor"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
+                                  </svg>
+                                  <span>{row.fileName}</span>
+                                </div>
+                                <div>
+                                  <button
+                                    type="button"
+                                    onClick={() => onDeleteFile(row.id)}
+                                    className="mt-1 inline-flex items-center gap-1 text-[#c9302c] hover:text-red-700 text-[12px] font-medium cursor-pointer"
+                                  >
+                                    <span>✕</span>
+                                    <span>Hapus File</span>
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                            <div>
+                              <input
+                                type="file"
+                                accept=".jpg,.jpeg,.pdf,.doc,.docx"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) onUploadFile(row.id, file.name);
+                                }}
+                                className="w-full text-[12px] text-slate-700 file:mr-2 file:py-0.5 file:px-2 file:rounded-xs file:border file:border-slate-400 file:bg-slate-100 file:text-slate-800 file:text-[12px] hover:file:bg-slate-200 cursor-pointer"
+                              />
+                              <p className="text-[11.5px] text-[#337ab7] mt-1 ml-2">
+                                jpg, jpeg, pdf, doc, docx (maxsize: 2 MB)
+                              </p>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-3 align-top">
+                            <textarea
+                              rows={2}
+                              value={row.keterangan}
+                              onChange={(e) => onUpdateKeterangan(row.id, e.target.value)}
+                              className="w-full border border-slate-300 rounded-xs p-2 text-[12.5px] text-slate-700 bg-white outline-none focus:border-[#004b87] resize-none"
+                            />
+                          </td>
+                          <td className="py-3.5 px-3 align-top">
+                            <select
+                              value={row.status}
+                              onChange={(e) => onUpdateStatus(row.id, e.target.value)}
+                              className="w-full h-[34px] border border-slate-300 rounded-xs px-2.5 text-[13px] text-slate-700 bg-white outline-none focus:border-[#004b87] cursor-pointer"
+                            >
+                              <option value="Diproses">Diproses</option>
+                              <option value="Sesuai">Sesuai</option>
+                              <option value="Tidak Sesuai">Tidak Sesuai</option>
+                              <option value="Ditangguhkan">Ditangguhkan</option>
+                            </select>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4} className="py-3 text-center text-slate-600 bg-white">
+                          Belum ada syarat berkas untuk data ini
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
-          <div className="overflow-x-auto border-b-2 border-[#004b87]">
-            <table className="w-full text-left text-[13px] border-collapse min-w-[760px]">
-              <thead>
-                <tr className="bg-[#004b87] text-white font-semibold">
-                  <th className="py-2.5 px-4 text-center border-r border-white w-[22%]">Syarat</th>
-                  <th className="py-2.5 px-4 text-center border-r border-white w-[28%]">Dokumen</th>
-                  <th className="py-2.5 px-4 text-center border-r border-white w-[25%]">Keterangan</th>
-                  <th className="py-2.5 px-4 text-center w-[25%]">Sesuai?</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white">
-                <tr>
-                  <td colSpan={4} className="py-3 text-center text-slate-600 bg-white">
-                    Belum ada syarat berkas untuk data ini
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+        ))}
       </>
     )}
   </div>

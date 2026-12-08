@@ -18,11 +18,14 @@ const FormParameterLaporan = ({
   isGenerating,
   pivotError,
   pendaftarError,
+  isFilterLocked = false,
+  onCommitPendaftar,
 }) => {
   const [isPivotModalOpen, setIsPivotModalOpen] = useState(false);
   const [pivotSearch, setPivotSearch] = useState('');
   const [draftPivotKeys, setDraftPivotKeys] = useState([]);
   const [isPendaftarAcOpen, setIsPendaftarAcOpen] = useState(false);
+  const [hoveredPendaftarIdx, setHoveredPendaftarIdx] = useState(0);
   const [isPerekomendasiAcOpen, setIsPerekomendasiAcOpen] = useState(false);
 
   const selectedPivotKeys = Array.isArray(filters.kolomPivot) ? filters.kolomPivot : [];
@@ -128,18 +131,24 @@ const FormParameterLaporan = ({
     value,
     optList,
     filterKey,
-    emptyText = 'Data tidak ditemukan'
+    emptyText = 'No Results Found',
+    required = false,
+    disabled = false
   ) => (
     <div
       key={key}
       className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
     >
-      <label className="text-[13px] font-semibold text-[#5271a8]">{label}</label>
+      <label className="text-[13px] font-semibold text-[#5271a8]">
+        {label}
+        {required && <span className="text-[#f15a4a] ml-0.5">*</span>}
+      </label>
       <Select2Dropdown
         value={value}
         options={optList}
         onChange={(val) => onChangeFilter(filterKey, val)}
         emptyText={emptyText}
+        disabled={disabled}
       />
     </div>
   );
@@ -196,13 +205,44 @@ const FormParameterLaporan = ({
         );
 
       case 'periodeRequired':
-        return renderSelectRow(field, 'Periode', filters.periode, options.periodeRequired, 'periode', true);
+        return renderSearchableSelectRow(
+          field,
+          'Periode',
+          filters.periode,
+          options.periodeRequired,
+          'periode',
+          'Periode tidak ditemukan',
+          true
+        );
       case 'periodeNoPrefix':
-        return renderSelectRow(field, 'Periode', filters.periode, options.periodeRequired, 'periode');
+        return renderSearchableSelectRow(
+          field,
+          'Periode',
+          filters.periode,
+          options.periodeRequired,
+          'periode',
+          'Periode tidak ditemukan',
+          false,
+          isFilterLocked
+        );
       case 'periodePilih':
-        return renderSelectRow(field, 'Periode', filters.periode, options.periodePilih, 'periode');
+        return renderSearchableSelectRow(
+          field,
+          'Periode',
+          filters.periode,
+          options.periodePilih,
+          'periode',
+          'Periode tidak ditemukan'
+        );
       case 'periode':
-        return renderSelectRow(field, 'Periode', filters.periode, options.periode, 'periode');
+        return renderSearchableSelectRow(
+          field,
+          'Periode',
+          filters.periode,
+          options.periode,
+          'periode',
+          'Periode tidak ditemukan'
+        );
       case 'jalurUktNoPrefix':
         return renderSearchableSelectRow(
           field,
@@ -246,7 +286,9 @@ const FormParameterLaporan = ({
           filters.jalur,
           options.jalur,
           'jalur',
-          'Jalur tidak ditemukan'
+          'Jalur tidak ditemukan',
+          false,
+          isFilterLocked
         );
       case 'unitKampus':
         return renderSearchableSelectRow(
@@ -260,7 +302,14 @@ const FormParameterLaporan = ({
       case 'penerimaUkt':
         return renderSelectRow(field, 'Penerima', filters.penerimaUkt, options.penerimaUkt, 'penerimaUkt');
       case 'pilihanProdiKe':
-        return renderSelectRow(field, 'Pilihan', filters.pilihanProdiKe, options.pilihanProdiKe, 'pilihanProdiKe');
+        return renderSearchableSelectRow(
+          field,
+          'Pilihan',
+          filters.pilihanProdiKe,
+          options.pilihanProdiKe,
+          'pilihanProdiKe',
+          'No Results Found'
+        );
       case 'urutkanBerdasarkan':
         return renderSelectRow(
           field,
@@ -270,19 +319,65 @@ const FormParameterLaporan = ({
           'urutkanBerdasarkan'
         );
       case 'gelombangNoPrefix':
-        return renderSelectRow(field, 'Gelombang', filters.gelombang, options.gelombangNoPrefix, 'gelombang');
+        return renderSearchableSelectRow(
+          field,
+          'Gelombang',
+          filters.gelombang,
+          options.gelombangNoPrefix,
+          'gelombang',
+          'Gelombang tidak ditemukan'
+        );
       case 'gelombang':
-        return renderSelectRow(field, 'Gelombang', filters.gelombang, options.gelombang, 'gelombang');
+        return renderSearchableSelectRow(
+          field,
+          'Gelombang',
+          filters.gelombang,
+          options.gelombang,
+          'gelombang',
+          'Gelombang tidak ditemukan',
+          false,
+          isFilterLocked
+        );
       case 'sistemKuliahNoPrefix':
-        return renderSelectRow(field, 'Sistem Kuliah', filters.sistemKuliah, options.sistemKuliahNoPrefix, 'sistemKuliah');
+        return renderSearchableSelectRow(
+          field,
+          'Sistem Kuliah',
+          filters.sistemKuliah,
+          options.sistemKuliahNoPrefix,
+          'sistemKuliah',
+          'Sistem kuliah tidak ditemukan'
+        );
       case 'sistemKuliah':
-        return renderSelectRow(field, 'Sistem Kuliah', filters.sistemKuliah, options.sistemKuliah, 'sistemKuliah');
+        return renderSearchableSelectRow(
+          field,
+          'Sistem Kuliah',
+          filters.sistemKuliah,
+          options.sistemKuliah,
+          'sistemKuliah',
+          'Sistem kuliah tidak ditemukan',
+          false,
+          isFilterLocked
+        );
       case 'status':
-        return renderSelectRow(field, 'Status', filters.status, options.status, 'status');
+        return renderSearchableSelectRow(
+          field,
+          'Status',
+          filters.status,
+          options.status,
+          'status',
+          'No Results Found'
+        );
       case 'statusAktif':
         return renderSelectRow(field, 'Status', filters.status, options.statusAktif, 'status');
       case 'statusBidikmisi':
-        return renderSelectRow(field, 'Status', filters.statusBidikmisi, options.statusBidikmisi, 'statusBidikmisi');
+        return renderSearchableSelectRow(
+          field,
+          'Status',
+          filters.statusBidikmisi,
+          options.statusBidikmisi,
+          'statusBidikmisi',
+          'No Results Found'
+        );
       case 'statusSeleksi':
         return renderSelectRow(field, 'Status', filters.statusSeleksi, options.statusSeleksi, 'statusSeleksi');
       case 'jenisProgram':
@@ -372,7 +467,9 @@ const FormParameterLaporan = ({
           filters.programStudiTree,
           options.programStudiTree,
           'programStudiTree',
-          'Program studi tidak ditemukan'
+          'Program studi tidak ditemukan',
+          false,
+          isFilterLocked
         );
       case 'statusRekomendasi':
         return renderSearchableSelectRow(
@@ -382,6 +479,31 @@ const FormParameterLaporan = ({
           options.statusRekomendasi,
           'statusRekomendasi',
           'No Results Found'
+        );
+      case 'statusRekapRekom':
+        return renderSelectRow(
+          field,
+          'Status',
+          filters.statusRekomendasi,
+          options.statusRekapRekom,
+          'statusRekomendasi'
+        );
+      case 'ukuranJasAlmamater':
+        return renderSearchableSelectRow(
+          field,
+          'Ukuran Jas Almamater',
+          filters.ukuranJasAlmamater,
+          options.ukuranJasAlmamater,
+          'ukuranJasAlmamater',
+          'No Results Found'
+        );
+      case 'statusAlmamater':
+        return renderSelectRow(
+          field,
+          'Status Pendaftar',
+          filters.statusAlmamater,
+          options.statusAlmamater,
+          'statusAlmamater'
         );
       case 'programStudiPilih':
         return renderSearchableSelectRow(
@@ -478,7 +600,14 @@ const FormParameterLaporan = ({
           'Program studi tidak ditemukan'
         );
       case 'kelompokUkt':
-        return renderSelectRow(field, 'Kelompok UKT', filters.kelompokUkt, options.kelompokUkt, 'kelompokUkt');
+        return renderSearchableSelectRow(
+          field,
+          'Kelompok UKT',
+          filters.kelompokUkt,
+          options.kelompokUkt,
+          'kelompokUkt',
+          'No Results Found'
+        );
       case 'prodi':
         return renderSearchableSelectRow(
           field,
@@ -489,17 +618,59 @@ const FormParameterLaporan = ({
           'Program studi tidak ditemukan'
         );
       case 'tahap':
-        return renderSelectRow(field, 'Tahap Pendaftar', filters.tahap, options.tahap, 'tahap');
+        return renderSearchableSelectRow(
+          field,
+          'Tahap Pendaftar',
+          filters.tahap,
+          options.tahap,
+          'tahap',
+          'No Results Found'
+        );
       case 'ruang':
-        return renderSelectRow(field, 'Ruang Ujian', filters.ruang, options.ruang, 'ruang');
+        return renderSearchableSelectRow(
+          field,
+          'Ruang Ujian',
+          filters.ruang,
+          options.ruang,
+          'ruang',
+          'Ruang tidak ditemukan'
+        );
       case 'statusKelulusan':
-        return renderSelectRow(field, 'Status Kelulusan', filters.statusKelulusan, options.statusKelulusan, 'statusKelulusan');
+        return renderSearchableSelectRow(
+          field,
+          'Status Kelulusan',
+          filters.statusKelulusan,
+          options.statusKelulusan,
+          'statusKelulusan',
+          'No Results Found'
+        );
       case 'rekomendasi':
-        return renderSelectRow(field, 'Pemberi Rekomendasi', filters.rekomendasi, options.rekomendasi, 'rekomendasi');
+        return renderSearchableSelectRow(
+          field,
+          'Pemberi Rekomendasi',
+          filters.rekomendasi,
+          options.rekomendasi,
+          'rekomendasi',
+          'No Results Found'
+        );
       case 'provinsi':
-        return renderSelectRow(field, 'Provinsi', filters.provinsi, options.provinsi, 'provinsi');
+        return renderSearchableSelectRow(
+          field,
+          'Provinsi',
+          filters.provinsi,
+          options.provinsi,
+          'provinsi',
+          'Provinsi tidak ditemukan'
+        );
       case 'urutan':
-        return renderSelectRow(field, 'Urutan', filters.urutan, options.urutan, 'urutan');
+        return renderSearchableSelectRow(
+          field,
+          'Urutan',
+          filters.urutan,
+          options.urutan,
+          'urutan',
+          'No Results Found'
+        );
 
       case 'tampilkanTanggal':
         return (
@@ -580,6 +751,164 @@ const FormParameterLaporan = ({
                 onChange={(e) => onChangeFilter('tampilkanFoto', e.target.checked)}
                 className="w-4 h-4 accent-[#004b87] border-slate-300 rounded cursor-pointer"
               />
+            </div>
+          </div>
+        );
+
+      case 'berlakuSampai':
+        return (
+          <div
+            key={field}
+            className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+          >
+            <label className="text-[13px] font-semibold text-[#5271a8]">Berlaku Sampai</label>
+            <div className="flex items-center h-[34px] border border-slate-300 rounded-xs overflow-hidden bg-white focus-within:border-[#00a65a]">
+              <span className="h-full px-2.5 bg-slate-100 border-r border-slate-300 text-slate-500 flex items-center justify-center shrink-0">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  />
+                </svg>
+              </span>
+              <input
+                type="date"
+                value={filters.berlakuSampai}
+                onChange={(e) => onChangeFilter('berlakuSampai', e.target.value)}
+                className="flex-1 min-w-0 h-full px-2.5 text-[13px] text-slate-700 bg-white outline-none"
+              />
+            </div>
+          </div>
+        );
+
+      case 'pendaftarAutocompleteLoa':
+        return (
+          <div
+            key={field}
+            className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-start px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+          >
+            <label className="text-[13px] font-semibold text-[#5271a8] sm:pt-2">Pendaftar</label>
+            <div className="w-full min-w-0">
+              <div className="relative w-full min-w-0">
+                <input
+                  type="text"
+                  autoComplete="off"
+                  placeholder="Cari Pendaftar"
+                  value={filters.pendaftar}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    onChangeFilter('pendaftar', val);
+                    onChangeFilter('pendaftarId', '');
+                    setHoveredPendaftarIdx(0);
+                    setIsPendaftarAcOpen(val.trim().length > 0);
+                  }}
+                  onFocus={() => {
+                    if ((filters.pendaftar || '').trim().length > 0 && !filters.pendaftarId) {
+                      setIsPendaftarAcOpen(true);
+                    }
+                  }}
+                  onBlur={() => {
+                    setIsPendaftarAcOpen(false);
+                    if (typeof onCommitPendaftar === 'function') {
+                      onCommitPendaftar();
+                    }
+                  }}
+                  className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white placeholder:text-slate-400 outline-none focus:border-[#00a65a]"
+                />
+                {isPendaftarAcOpen && (filters.pendaftar || '').trim().length > 0 && (
+                  <div className="absolute left-0 right-0 top-[calc(100%+2px)] bg-white border border-slate-200 rounded-sm shadow-xl z-50 py-1 max-h-[260px] overflow-y-auto">
+                    {pendaftarSuggestions.length > 0 ? (
+                      pendaftarSuggestions.map((item, idx) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onMouseEnter={() => setHoveredPendaftarIdx(idx)}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            onChangeFilter('pendaftar', item.label);
+                            onChangeFilter('pendaftarId', item.id);
+                            setIsPendaftarAcOpen(false);
+                          }}
+                          className={`w-full text-left px-3.5 py-2 text-[12.5px] transition-colors cursor-pointer block leading-snug ${
+                            hoveredPendaftarIdx === idx
+                              ? 'bg-[#0099cc] text-slate-900'
+                              : 'text-slate-700 hover:bg-[#0099cc] hover:text-slate-900'
+                          }`}
+                        >
+                          {renderHighlightedLabel(item.label, filters.pendaftar)}
+                        </button>
+                      ))
+                    ) : (
+                      <div className="px-3.5 py-2 text-[12.5px] text-slate-500">
+                        Pendaftar tidak ditemukan
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+              <p className="mt-1.5 text-[11.5px] text-[#5271a8] leading-snug flex items-start gap-1">
+                <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#5271a8] text-white text-[9px] font-bold shrink-0 mt-0.5">
+                  i
+                </span>
+                <span>Isi Jika hanya ingin menampilkan 1 pendaftar yang dipilih</span>
+              </p>
+            </div>
+          </div>
+        );
+
+      case 'pendaftarAutocompleteClean':
+        return (
+          <div
+            key={field}
+            className="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] items-center px-4 py-3 hover:bg-slate-50/40 transition-colors gap-2"
+          >
+            <label className="text-[13px] font-semibold text-[#5271a8]">Pendaftar</label>
+            <div className="relative w-full min-w-0">
+              <input
+                type="text"
+                autoComplete="off"
+                placeholder="Cari Pendaftar"
+                value={filters.pendaftar}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  onChangeFilter('pendaftar', val);
+                  onChangeFilter('pendaftarId', '');
+                  setIsPendaftarAcOpen(val.trim().length > 0);
+                }}
+                onFocus={() => {
+                  if ((filters.pendaftar || '').trim().length > 0 && !filters.pendaftarId) {
+                    setIsPendaftarAcOpen(true);
+                  }
+                }}
+                onBlur={() => setTimeout(() => setIsPendaftarAcOpen(false), 160)}
+                className="w-full h-[34px] px-3 border border-slate-300 rounded-xs text-[13px] text-slate-700 bg-white placeholder:text-slate-400 outline-none focus:border-[#00a65a]"
+              />
+              {isPendaftarAcOpen && (filters.pendaftar || '').trim().length > 0 && (
+                <div className="absolute left-0 right-0 top-[calc(100%+2px)] bg-white border border-slate-200 rounded-sm shadow-xl z-50 py-1.5 max-h-[260px] overflow-y-auto">
+                  {pendaftarSuggestions.length > 0 ? (
+                    pendaftarSuggestions.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onMouseDown={() => {
+                          onChangeFilter('pendaftar', item.label);
+                          onChangeFilter('pendaftarId', item.id);
+                          setIsPendaftarAcOpen(false);
+                        }}
+                        className="w-full text-left px-3.5 py-2 text-[13px] text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer block leading-snug"
+                      >
+                        {renderHighlightedLabel(item.label, filters.pendaftar)}
+                      </button>
+                    ))
+                  ) : (
+                    <div className="px-3.5 py-2 text-[12.5px] text-slate-500">
+                      Pendaftar tidak ditemukan
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         );

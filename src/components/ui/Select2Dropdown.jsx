@@ -12,6 +12,7 @@ const Select2Dropdown = ({
   disabled = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [openUpward, setOpenUpward] = useState(false);
   const [query, setQuery] = useState('');
   const wrapRef = useRef(null);
 
@@ -60,17 +61,22 @@ const Select2Dropdown = ({
         disabled={disabled}
         onClick={() => {
           if (disabled) return;
+          if (!isOpen && wrapRef.current && typeof window !== 'undefined') {
+            const rect = wrapRef.current.getBoundingClientRect();
+            const spaceBelow = window.innerHeight - rect.bottom;
+            setOpenUpward(spaceBelow < 290 && rect.top > 260);
+          }
           setIsOpen((prev) => !prev);
           setQuery('');
         }}
-        className={`w-full min-w-0 overflow-hidden h-[34px] px-3 rounded-xs text-[13px] bg-white flex items-center justify-between gap-2 transition-all outline-none border ${
+        className={`w-full min-w-0 overflow-hidden h-[34px] px-3 rounded-xs text-[13px] flex items-center justify-between gap-2 transition-all outline-none border ${
           disabled
-            ? 'cursor-not-allowed opacity-60 bg-slate-50 border-slate-300 text-slate-500'
+            ? 'cursor-not-allowed bg-[#eeeeee] border-[#cccccc] text-[#555555]'
             : hasError
-            ? 'cursor-pointer border-red-400 ring-1 ring-red-200 text-slate-700'
+            ? 'cursor-pointer bg-white border-red-400 ring-1 ring-red-200 text-slate-700'
             : isOpen
-            ? 'cursor-pointer border-[#66afe9] ring-2 ring-[#66afe9]/35 text-slate-700'
-            : 'cursor-pointer border-slate-300 hover:border-slate-400 text-slate-700'
+            ? 'cursor-pointer bg-white border-[#66afe9] ring-2 ring-[#66afe9]/35 text-slate-700'
+            : 'cursor-pointer bg-white border-slate-300 hover:border-slate-400 text-slate-700'
         } ${buttonClassName}`}
       >
         <span className="flex-1 min-w-0 truncate text-left min-h-[18px]">{displayLabel}</span>
@@ -90,7 +96,11 @@ const Select2Dropdown = ({
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 right-0 top-[calc(100%+2px)] bg-white border border-slate-300 rounded-xs shadow-xl z-50 overflow-hidden">
+        <div
+          className={`absolute left-0 right-0 ${
+            openUpward ? 'bottom-[calc(100%+2px)]' : 'top-[calc(100%+2px)]'
+          } bg-white border border-slate-300 rounded-xs shadow-xl z-50 overflow-hidden`}
+        >
           <div className="p-2 border-b border-slate-200 bg-white">
             <input
               type="text"

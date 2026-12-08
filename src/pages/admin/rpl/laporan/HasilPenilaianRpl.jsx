@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef } from 'react';
 import { jsPDF } from 'jspdf';
 import { HASIL_PENILAIAN_RPL_DATA } from '../../../../data/rplData';
+import { stripJenjangProdi } from '../../../../data/laporanData';
 import logoUika from '../../../../assets/img/logo.jpg';
 import {
   useGelombangOptions,
@@ -115,7 +116,7 @@ const HasilPenilaianRpl = () => {
                 <td>${idx + 1}</td>
                 <td>${item.noPeserta}</td>
                 <td>${item.nama}</td>
-                <td>${item.prodi}</td>
+                <td>${stripJenjangProdi(item.prodi)}</td>
                 <td>${item.asesor}</td>
                 <td>${item.nilaiPortofolio}</td>
                 <td>${item.nilaiWawancara}</td>
@@ -193,7 +194,7 @@ const HasilPenilaianRpl = () => {
       doc.text(String(idx + 1), 18, tableY + 5);
       doc.text(item.noPeserta, 26, tableY + 5);
       doc.text(item.nama.substring(0, 24), 55, tableY + 5);
-      doc.text(item.prodi.substring(0, 26), 110, tableY + 5);
+      doc.text(stripJenjangProdi(item.prodi).substring(0, 26), 110, tableY + 5);
       doc.text(item.asesor.substring(0, 22), 165, tableY + 5);
       doc.text(String(item.nilaiPortofolio), 205, tableY + 5);
       doc.text(String(item.nilaiWawancara), 220, tableY + 5);
@@ -402,7 +403,7 @@ const HasilPenilaianRpl = () => {
                 <td class="text-center">${idx + 1}</td>
                 <td class="text-center" style="font-family: monospace; font-weight: bold;">${item.noPeserta}</td>
                 <td><strong>${item.nama}</strong></td>
-                <td>${item.prodi}</td>
+                <td>${stripJenjangProdi(item.prodi)}</td>
                 <td>${item.asesor}</td>
                 <td class="text-center">${item.nilaiPortofolio}</td>
                 <td class="text-center">${item.nilaiWawancara}</td>
@@ -789,7 +790,7 @@ const HasilPenilaianRpl = () => {
                       <td className="py-2.5 px-3 text-center font-mono">{idx + 1}</td>
                       <td className="py-2.5 px-3 text-center font-mono font-bold text-slate-900">{item.noPeserta}</td>
                       <td className="py-2.5 px-3 font-semibold text-slate-900">{item.nama}</td>
-                      <td className="py-2.5 px-3 text-slate-700">{item.prodi}</td>
+                      <td className="py-2.5 px-3 text-slate-700">{stripJenjangProdi(item.prodi)}</td>
                       <td className="py-2.5 px-3 text-slate-600 text-[11.5px]">{item.asesor}</td>
                       <td className="py-2.5 px-2 text-center font-mono">{item.nilaiPortofolio}</td>
                       <td className="py-2.5 px-2 text-center font-mono">{item.nilaiWawancara}</td>

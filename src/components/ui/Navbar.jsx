@@ -51,6 +51,101 @@ const NAVBAR_LABELS = {
   },
 };
 
+const USER_GUIDE_ITEMS = [
+  {
+    id: 'release-notes',
+    title: 'Release Notes',
+    subtitle: 'Riwayat pembaruan dan fitur terbaru SEVIMA Platform',
+    iconType: 'release',
+    content: [
+      {
+        heading: 'Pembaruan Modul Laporan & Rekapitulasi SPMB',
+        desc: 'Penambahan pratinjau penuh & cetak tab baru untuk Letter of Acceptance (LoA), Surat Pernyataan Mahasiswa Baru, Rekap Prodi Pendaftar, Kuota UKT, Bidikmisi, Rekomendasi Prodi, Sekolah, Kota, Daftar Kuesioner, Persentase Kuesioner, Ukuran Jas Almamater, dan Laporan Manual.',
+      },
+      {
+        heading: 'Notifikasi Real-Time & Verifikasi Kelengkapan Syarat',
+        desc: 'Halaman Daftar Notifikasi kini terhubung langsung ke verifikasi Kelengkapan Syarat pendaftar beserta filter per periode & jalur.',
+      },
+      {
+        heading: 'Standardisasi Dropdown Pencarian Select2',
+        desc: 'Seluruh filter periode, jalur, gelombang, sistem kuliah, dan program studi menggunakan komponen pencarian terpadu bergaya SIAKAD.',
+      },
+    ],
+  },
+  {
+    id: 'tutorial',
+    title: 'Tutorial SEVIMA Platform',
+    subtitle: 'tutorial dan tips sistem informasi akademik',
+    iconType: 'tutorial',
+    content: [
+      {
+        heading: '1. Konfigurasi Periode & Jalur Pendaftaran',
+        desc: 'Buka menu Pengaturan › Periode Pendaftaran untuk menambahkan periode baru, menentukan gelombang, jalur, kuota, dan jadwal seleksi.',
+      },
+      {
+        heading: '2. Verifikasi Berkas & Penilaian Seleksi',
+        desc: 'Gunakan menu Seleksi › Kelengkapan Syarat untuk memeriksa dokumen pendaftar, lalu lanjutkan ke Pengisian Nilai dan Rekomendasi Prodi.',
+      },
+      {
+        heading: '3. Daftar Ulang & Generate NIM',
+        desc: 'Setelah pendaftar dinyatakan lulus, verifikasi syarat daftar ulang dan lakukan Generate Mahasiswa / NIM pada menu Kelulusan.',
+      },
+    ],
+  },
+  {
+    id: 'faq',
+    title: 'Frequently Asked Questions',
+    subtitle: 'Pertanyaan yang sering diajukan',
+    iconType: 'faq',
+    content: [
+      {
+        heading: 'Bagaimana cara mencetak Letter of Acceptance (LoA)?',
+        desc: 'Buka Laporan › Kelulusan › Letter of Acceptance (LoA), pilih 1 pendaftar di kolom Pendaftar (atau pilih periode/prodi), lalu klik Tampilkan atau Lihat di Tab Baru.',
+      },
+      {
+        heading: 'Mengapa data tidak muncul pada periode 2027 Genap?',
+        desc: 'Periode 2027 Genap merupakan periode mendatang yang belum memiliki pendaftar. Pilih periode 2026 Ganjil, 2026 Genap, atau -- Semua Periode -- untuk melihat data pendaftar.',
+      },
+      {
+        heading: 'Bagaimana cara masuk sebagai pendaftar (Login As)?',
+        desc: 'Buka menu Login As, cari kode/nama pendaftar, klik Cari untuk melihat detail pendaftar, lalu klik tombol hijau Login As.',
+      },
+    ],
+  },
+  {
+    id: 'guide-admin',
+    title: 'User Guide SIM Seleksi Penerimaan Mahasiswa Baru (Admin)',
+    subtitle: 'User Guide SIM PMB untuk admin',
+    iconType: 'doc',
+    content: [
+      {
+        heading: 'Panduan Operator & Admin PMB UIKA',
+        desc: 'Mencakup pengelolaan Dashboard PMB, Data Pendaftar, One Day Service (ODS), Rekognisi Pembelajaran Lampau (RPL), Pengaturan Periode, Seleksi, Kelulusan, Referensi Master, hingga pencetakan seluruh Laporan resmi.',
+      },
+      {
+        heading: 'Alur Harian Verifikator',
+        desc: 'Pantau halaman Daftar Notifikasi untuk pendaftar yang baru melakukan Pengumpulan Data atau Perbaikan Data, klik pesan untuk langsung memverifikasi berkas pada menu Kelengkapan Syarat.',
+      },
+    ],
+  },
+  {
+    id: 'guide-pendaftar',
+    title: 'User Guide Pendaftar',
+    subtitle: 'User Guide SIM PMB untuk pendaftar',
+    iconType: 'doc',
+    content: [
+      {
+        heading: 'Panduan Calon Mahasiswa Baru UIKA',
+        desc: 'Langkah registrasi akun, pemilihan jalur & program studi, pembayaran formulir, pengisian biodata & unggah berkas syarat, cetak kartu ujian, hingga daftar ulang setelah pengumuman kelulusan.',
+      },
+      {
+        heading: 'Pengunduhan LoA & Surat Pernyataan',
+        desc: 'Calon mahasiswa yang dinyatakan lulus dapat melihat jadwal daftar ulang, rincian tagihan, serta mencetak Letter of Acceptance (LoA) dan Surat Pernyataan Mahasiswa Baru.',
+      },
+    ],
+  },
+];
+
 const FlagIndonesiaCircle = ({ sizeClass = 'w-8 h-8' }) => (
   <span
     className={`${sizeClass} rounded-full overflow-hidden border border-slate-200 flex flex-col shrink-0 shadow-2xs`}
@@ -82,6 +177,11 @@ const Navbar = () => {
 
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [guidePos, setGuidePos] = useState({ top: 72, right: 100 });
+  const [activeGuideDoc, setActiveGuideDoc] = useState(null);
+  const guideRef = useRef(null);
   const profileRef = useRef(null);
   const [profilePos, setProfilePos] = useState({ top: 0, right: 0 });
   const [avatarUrl, setAvatarUrl] = useState(() => {
@@ -841,22 +941,64 @@ const Navbar = () => {
           
           <div className="flex items-center gap-2 text-white/90">
             
-            <button className="p-2.5 rounded-full hover:bg-white/20 hover:text-white transition-all duration-200">
+            <button
+              type="button"
+              title="Notifikasi"
+              onClick={() => {
+                setIsProfileOpen(false);
+                setIsAnimating(false);
+                setIsGuideOpen(false);
+                setIsNotifOpen((prev) => !prev);
+              }}
+              className={`p-2.5 rounded-full transition-all duration-200 cursor-pointer ${
+                isNotifOpen
+                  ? 'bg-white/25 text-white ring-2 ring-white/30'
+                  : 'hover:bg-white/20 hover:text-white'
+              }`}
+            >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
                 <path fillRule="evenodd" d="M5.25 9a6.75 6.75 0 0113.5 0v.75c0 2.123.8 4.057 2.118 5.52a.75.75 0 01-.297 1.206c-1.544.57-3.16.99-4.831 1.243a3.75 3.75 0 11-7.48 0 24.585 24.585 0 01-4.831-1.244.75.75 0 01-.298-1.205A8.217 8.217 0 005.25 9.75V9zm4.502 8.9a2.25 2.25 0 104.496 0 25.057 25.057 0 01-4.496 0z" clipRule="evenodd" />
               </svg>
             </button>
 
-            <button className="p-2.5 rounded-full hover:bg-white/20 hover:text-white transition-all duration-200">
+            <button
+              type="button"
+              title="Dashboard"
+              onClick={() => navigate('/admin/dashboard')}
+              className="p-2.5 rounded-full hover:bg-white/20 hover:text-white transition-all duration-200 cursor-pointer"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
                 <path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z" />
                 <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z" />
               </svg>
             </button>
 
-            <button className="p-2.5 rounded-full hover:bg-white/20 hover:text-white transition-all duration-200">
+            <button
+              ref={guideRef}
+              type="button"
+              title="User Guide & Dokumen Pendukung"
+              onClick={() => {
+                if (guideRef.current) {
+                  const rect = guideRef.current.getBoundingClientRect();
+                  setGuidePos({
+                    top: rect.bottom + 12,
+                    right: Math.max(16, window.innerWidth - rect.right - 20),
+                  });
+                }
+                setIsProfileOpen(false);
+                setIsAnimating(false);
+                setIsNotifOpen(false);
+                setIsGuideOpen((prev) => !prev);
+              }}
+              className={`p-2.5 rounded-full transition-all duration-200 cursor-pointer ${
+                isGuideOpen
+                  ? 'bg-white/25 text-white ring-2 ring-white/30'
+                  : 'hover:bg-white/20 hover:text-white'
+              }`}
+            >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
-                <path fillRule="evenodd" d="M4.804 21.644A6.707 6.707 0 006 21.75a6.721 6.721 0 003.583-1.029c.774.182 1.584.279 2.417.279 5.322 0 9.75-3.97 9.75-9 0-5.03-4.428-9-9.75-9s-9.75 3.97-9.75 9c0 2.409 1.025 4.587 2.674 6.192.232.226.277.428.254.543a3.73 3.73 0 01-.814 1.686.75.75 0 00.44 1.223zM8.25 10.875a1.125 1.125 0 100 2.25 1.125 1.125 0 000-2.25zM10.875 12a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0zm4.875-1.125a1.125 1.125 0 100 2.25 1.125 1.125 0 000-2.25z" clipRule="evenodd" />
+                <path d="M5.625 1.5c-1.036 0-1.875.84-1.875 1.875v17.25c0 1.035.84 1.875 1.875 1.875h12.75c1.035 0 1.875-.84 1.875-1.875V12.75A3.75 3.75 0 0016.5 9h-1.875a1.875 1.875 0 01-1.875-1.875V5.25A3.75 3.75 0 009 1.5H5.625z" />
+                <path d="M12.971 1.816A5.23 5.23 0 0114.25 5.25v1.875c0 .207.168.375.375.375H16.5a5.23 5.23 0 013.434 1.279 9.768 9.768 0 00-6.963-6.963z" />
               </svg>
             </button>
 
@@ -1818,6 +1960,223 @@ const Navbar = () => {
         })(),
         document.body
       )}
+      {/* 🔥 PORTAL POPUP NOTIFIKASI SIAKAD */}
+      {isNotifOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[110] bg-slate-900/40 flex items-center justify-center p-4 animate-fadeIn"
+            onClick={() => setIsNotifOpen(false)}
+          >
+            <div
+              className="w-full max-w-[430px] bg-white rounded-lg shadow-2xl border border-slate-200 overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-6 pt-5 pb-2 flex items-center justify-between">
+                <h3 className="text-[15px] font-bold text-slate-800">Notifikasi</h3>
+              </div>
+
+              <div className="px-8 pt-4 pb-7 flex flex-col items-center text-center">
+                {/* ILUSTRASI INBOX + LONCENG + AMPLOP PERSIS SIAKAD */}
+                <svg
+                  viewBox="0 0 180 140"
+                  className="w-[165px] h-[130px] mb-4"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle cx="88" cy="70" r="52" fill="#E8EAF6" opacity="0.7" />
+                  <rect x="64" y="34" width="48" height="44" rx="4" fill="#D5DAEB" />
+                  <rect x="58" y="42" width="60" height="44" rx="4" fill="#E2E6F3" />
+                  <rect x="52" y="52" width="72" height="42" rx="4" fill="#EEF1FA" />
+                  <path
+                    d="M44 68 H70 C72 76 78 80 88 80 C98 80 104 76 106 68 H132 V112 C132 115 129.5 118 126 118 H50 C46.5 118 44 115 44 112 V68 Z"
+                    fill="#FFFFFF"
+                    stroke="#E2E8F0"
+                    strokeWidth="2"
+                  />
+                  {/* Amplop Merah Muda */}
+                  <rect x="38" y="96" width="38" height="26" rx="4" fill="#EC407A" />
+                  <path
+                    d="M40 99 L57 112 L74 99"
+                    stroke="#F8BBD0"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  {/* Lingkaran Lonceng Biru */}
+                  <circle cx="122" cy="46" r="22" fill="#3B6998" />
+                  <path
+                    d="M122 36 C117.8 36 114.5 39.3 114.5 43.5 V48 L112.5 51 H131.5 L129.5 48 V43.5 C129.5 39.3 126.2 36 122 36 Z"
+                    fill="#FFFFFF"
+                  />
+                  <circle cx="122" cy="54" r="2.4" fill="#FFFFFF" />
+                </svg>
+
+                <h4 className="text-[16px] font-bold text-slate-900">
+                  Hooray! You&apos;re up to date
+                </h4>
+                <p className="text-[13.5px] text-slate-600 mt-1.5 leading-relaxed max-w-[280px]">
+                  Kami akan segera memberi tahu Anda apabila ada informasi baru
+                </p>
+              </div>
+
+              <div className="border-t border-slate-100 py-4 text-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsNotifOpen(false);
+                    navigate('/admin/daftar-notifikasi');
+                  }}
+                  className="text-[13px] font-semibold text-[#1d5b96] hover:text-[#003b6f] hover:underline transition-colors cursor-pointer"
+                >
+                  Lihat semua notifikasi
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* 🔥 PORTAL POPOVER USER GUIDE & DOKUMEN PENDUKUNG PERSIS SIAKAD */}
+      {isGuideOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[110] bg-slate-900/40 animate-fadeIn"
+            onClick={() => setIsGuideOpen(false)}
+          >
+            <div
+              style={{ top: `${guidePos.top}px`, right: `${guidePos.right}px` }}
+              className="fixed w-[385px] max-w-[calc(100vw-24px)] bg-white rounded-xl shadow-2xl border border-slate-100 overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-5 pt-5 pb-3">
+                <h3 className="text-[14.5px] font-bold text-slate-800">
+                  User Guide &amp; Dokumen Pendukung
+                </h3>
+              </div>
+
+              <div className="divide-y divide-slate-100 px-2 pb-2">
+                {USER_GUIDE_ITEMS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setIsGuideOpen(false);
+                      setActiveGuideDoc(item);
+                    }}
+                    className="w-full flex items-center gap-3.5 px-3 py-3.5 text-left hover:bg-slate-50 rounded-lg transition-colors cursor-pointer"
+                  >
+                    {/* IKON LINGKARAN PERSIS GAMBAR SIAKAD */}
+                    {item.iconType === 'release' && (
+                      <span className="w-10 h-10 rounded-full bg-[#6d8ce8] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"
+                          />
+                        </svg>
+                      </span>
+                    )}
+                    {item.iconType === 'tutorial' && (
+                      <span className="w-10 h-10 rounded-full bg-[#fee2e2] flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-full bg-[#ef4444] text-white flex items-center justify-center">
+                          <svg className="w-3 h-3 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z" />
+                          </svg>
+                        </span>
+                      </span>
+                    )}
+                    {item.iconType === 'faq' && (
+                      <span className="w-10 h-10 rounded-full bg-[#f3e8ff] text-[#9333ea] flex items-center justify-center shrink-0">
+                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                          <path
+                            fillRule="evenodd"
+                            d="M4.804 21.644A6.707 6.707 0 006 21.75a6.721 6.721 0 003.583-1.029c.774.182 1.584.279 2.417.279 5.322 0 9.75-3.97 9.75-9 0-5.03-4.428-9-9.75-9s-9.75 3.97-9.75 9c0 2.409 1.025 4.587 2.674 6.192.232.226.277.428.254.543a3.73 3.73 0 01-.814 1.686.75.75 0 00.44 1.223zM12 7.5a2.25 2.25 0 00-2.25 2.25.75.75 0 01-1.5 0 3.75 3.75 0 115.656 3.226c-.626.37-.906.79-.906 1.274a.75.75 0 01-1.5 0c0-1.15.66-2.022 1.642-2.602A2.25 2.25 0 0012 7.5zm0 9a1 1 0 100-2 1 1 0 000 2z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      </span>
+                    )}
+                    {item.iconType === 'doc' && (
+                      <span className="w-10 h-10 rounded-full bg-[#dcfce7] text-[#16a34a] flex items-center justify-center shrink-0">
+                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M5.625 1.5c-1.036 0-1.875.84-1.875 1.875v17.25c0 1.035.84 1.875 1.875 1.875h12.75c1.035 0 1.875-.84 1.875-1.875V12.75A3.75 3.75 0 0016.5 9h-1.875a1.875 1.875 0 01-1.875-1.875V5.25A3.75 3.75 0 009 1.5H5.625z" />
+                          <path d="M12.971 1.816A5.23 5.23 0 0114.25 5.25v1.875c0 .207.168.375.375.375H16.5a5.23 5.23 0 013.434 1.279 9.768 9.768 0 00-6.963-6.963z" />
+                        </svg>
+                      </span>
+                    )}
+
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[13.5px] font-bold text-slate-900 leading-snug">
+                        {item.title}
+                      </div>
+                      <div className="text-[12px] text-slate-500 mt-0.5 leading-snug">
+                        {item.subtitle}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* 🔥 MODAL BACA DOKUMEN PANDUAN SAAT SALAH SATU ITEM DIKLIK */}
+      {activeGuideDoc &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[120] bg-slate-900/50 flex items-center justify-center p-4 animate-fadeIn"
+            onClick={() => setActiveGuideDoc(null)}
+          >
+            <div
+              className="w-full max-w-[560px] bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-6 py-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-[#f8fafc]">
+                <div>
+                  <h3 className="text-[16px] font-bold text-slate-900">{activeGuideDoc.title}</h3>
+                  <p className="text-[12.5px] text-slate-500 mt-0.5">{activeGuideDoc.subtitle}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveGuideDoc(null)}
+                  className="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none cursor-pointer px-1"
+                  aria-label="Tutup"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="px-6 py-5 space-y-4 max-h-[65vh] overflow-y-auto">
+                {activeGuideDoc.content.map((sec, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80"
+                  >
+                    <h4 className="text-[13.5px] font-bold text-[#004b87]">{sec.heading}</h4>
+                    <p className="text-[13px] text-slate-600 mt-1 leading-relaxed">{sec.desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="px-6 py-3.5 border-t border-slate-100 flex justify-end bg-white">
+                <button
+                  type="button"
+                  onClick={() => setActiveGuideDoc(null)}
+                  className="px-4 py-2 rounded-md bg-[#004b87] hover:bg-[#003b6b] text-white text-[13px] font-semibold transition-colors cursor-pointer"
+                >
+                  Tutup
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

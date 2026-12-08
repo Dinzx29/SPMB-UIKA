@@ -1,8 +1,14 @@
 import { createPortal } from 'react-dom';
 import logoUika from '../../assets/img/logo.jpg';
-import { getActivePrinterRole } from '../../data/laporanData';
+import { getActivePrinterRole, stripJenjangProdi } from '../../data/laporanData';
 
 /** Alamat: /admin/laporan/* | Komponen UI: Halaman Penuh Pratinjau Laporan SIAKAD (Mode Tampilkan) */
+
+const isProdiField = (key = '', label = '') => {
+  const combined = `${key} ${label}`.toLowerCase();
+  if (combined.includes('kode prodi')) return false;
+  return combined.includes('prodi') || combined.includes('program studi');
+};
 
 const getPrintTimestamp = () => {
   const months = [
@@ -31,7 +37,12 @@ const PreviewLaporan = ({
   title,
   underlineTitle = false,
   groupedHeader = null,
+  topBannerRow = '',
+  hideNoColumn = false,
+  forceEmptyBanner = false,
   showCampusSignature = false,
+  showDateFooter = false,
+  footerSummary = null,
   emptyBannerAboveKop = false,
   hideEmptyBanner = false,
   hideDocumentTitle = false,
@@ -47,6 +58,7 @@ const PreviewLaporan = ({
 }) => {
   const leftMeta = metaGrid?.left || metaItems;
   const rightMeta = metaGrid?.right || [];
+  const shouldShowEmptyBanner = !hideEmptyBanner && (rows.length === 0 || forceEmptyBanner);
 
   const content = (
     <div
@@ -89,8 +101,8 @@ const PreviewLaporan = ({
 
         {/* ISI DOKUMEN LAPORAN */}
         <div className="px-4 sm:px-8 py-5">
-          {/* BANNER KUNING DI ATAS KOP (MODE rep_nilaiseleksi) */}
-          {!hideEmptyBanner && emptyBannerAboveKop && rows.length === 0 && (
+          {/* BANNER KUNING DI ATAS KOP (MODE rep_nilaiseleksi / rep_uktpendaftar) */}
+          {shouldShowEmptyBanner && emptyBannerAboveKop && (
             <div className="bg-[#fcf8e3] border border-[#faebcc] text-[#8a6d3b] text-center py-3 text-[12.5px] font-bold rounded-[2px] mb-5">
               Tidak ada data yang ditemukan
             </div>
@@ -122,7 +134,7 @@ const PreviewLaporan = ({
           )}
 
           {/* BANNER KUNING DATA KOSONG PERSIS GAMBAR 5 & 6 */}
-          {!hideEmptyBanner && !emptyBannerAboveKop && rows.length === 0 && (
+          {shouldShowEmptyBanner && !emptyBannerAboveKop && (
             <div className="bg-[#fcf8e3] border border-[#faebcc] text-[#8a6d3b] text-center py-3 text-[12.5px] font-bold rounded-[2px] mb-5">
               Tidak ada data yang ditemukan
             </div>
@@ -147,7 +159,11 @@ const PreviewLaporan = ({
                   <div key={m.label} className="flex items-start gap-2">
                     <span className="font-bold text-slate-800 w-[150px] shrink-0">{m.label}</span>
                     <span className="text-slate-800">:</span>
-                    <span className="text-slate-800">{m.value}</span>
+                    <span className="text-slate-800">
+                      {isProdiField('', m.label) || /unit/i.test(m.label || '')
+                        ? stripJenjangProdi(m.value)
+                        : m.value}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -157,7 +173,11 @@ const PreviewLaporan = ({
                     <div key={m.label} className="flex items-start gap-2">
                       <span className="font-bold text-slate-800 w-[150px] shrink-0">{m.label}</span>
                       <span className="text-slate-800">:</span>
-                      <span className="text-slate-800">{m.value}</span>
+                      <span className="text-slate-800">
+                        {isProdiField('', m.label) || /unit/i.test(m.label || '')
+                          ? stripJenjangProdi(m.value)
+                          : m.value}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -172,23 +192,23 @@ const PreviewLaporan = ({
                 {groupedHeader ? (
                   <>
                     <tr className="bg-white text-slate-900 font-bold">
-                      {groupedHeader.topRow.map((cell) => (
+                      {groupedHeader.topRow.map((cell, idx) => (
                         <th
-                          key={cell.label}
+                          key={`${cell.label}-${idx}`}
                           rowSpan={cell.rowSpan || 1}
                           colSpan={cell.colSpan || 1}
                           style={cell.width ? { width: cell.width } : undefined}
-                          className="py-2 px-3 border border-slate-700 text-center align-top"
+                          className="py-2 px-2.5 border border-slate-700 text-center align-top whitespace-pre-line leading-snug"
                         >
                           {cell.label}
                         </th>
                       ))}
                     </tr>
                     <tr className="bg-white text-slate-900 font-bold">
-                      {groupedHeader.subRow.map((cell) => (
+                      {groupedHeader.subRow.map((cell, idx) => (
                         <th
-                          key={cell.label}
-                          className="py-2 px-3 border border-slate-700 text-center"
+                          key={`${cell.label}-${idx}`}
+                          className="py-1.5 px-2 border border-slate-700 text-center whitespace-nowrap"
                         >
                           {cell.label}
                         </th>
@@ -196,56 +216,94 @@ const PreviewLaporan = ({
                     </tr>
                   </>
                 ) : (
-                  <tr className="bg-white text-slate-900 font-bold">
-                    <th className="py-2 px-2.5 border border-slate-700 w-[44px] text-center">No.</th>
-                    {columns.map((col) => (
-                      <th
-                        key={col.key}
-                        className="py-2 px-3 border border-slate-700 text-center"
-                      >
-                        {col.label}
-                      </th>
-                    ))}
-                  </tr>
+                  <>
+                    {topBannerRow && (
+                      <tr className="bg-white text-slate-900 font-bold">
+                        <th
+                          colSpan={columns.length + (hideNoColumn ? 0 : 1)}
+                          className="py-2 px-3 border border-slate-700 text-center"
+                        >
+                          {topBannerRow}
+                        </th>
+                      </tr>
+                    )}
+                    <tr className="bg-white text-slate-900 font-bold">
+                      {!hideNoColumn && (
+                        <th className="py-2 px-2.5 border border-slate-700 w-[44px] text-center">
+                          No.
+                        </th>
+                      )}
+                      {columns.map((col) => (
+                        <th
+                          key={col.key}
+                          className="py-2 px-3 border border-slate-700 text-center"
+                        >
+                          {col.label}
+                        </th>
+                      ))}
+                    </tr>
+                  </>
                 )}
               </thead>
               <tbody>
                 {rows.length > 0 ? (
                   rows.map((row, rIdx) => (
-                    <tr key={row.id || `${rIdx}`} className="bg-white hover:bg-slate-50">
-                      <td className="py-2 px-2.5 border border-slate-700 text-center tabular-nums align-top">
-                        {rIdx + 1}
-                      </td>
-                      {columns.map((col) => (
-                        <td
-                          key={col.key}
-                          className={`py-2 px-3 border border-slate-700 align-top whitespace-pre-line leading-relaxed ${
-                            col.align === 'center'
-                              ? 'text-center'
-                              : col.align === 'right'
-                                ? 'text-right tabular-nums'
-                                : 'text-left'
-                          }`}
-                        >
-                          {col.isPhoto ? (
-                            <span
-                              className={`inline-flex w-8 h-8 rounded-full items-center justify-center text-white text-[11px] font-bold ${
-                                row.warna || 'bg-sky-700'
-                              }`}
-                            >
-                              {row.inisial || 'PN'}
-                            </span>
-                          ) : (
-                            (row[col.key] ?? '-')
-                          )}
+                    <tr
+                      key={row.id || `${rIdx}`}
+                      className={`bg-white hover:bg-slate-50 ${row.rowBold ? 'font-bold' : ''}`}
+                    >
+                      {!hideNoColumn && (
+                        <td className="py-2 px-2.5 border border-slate-700 text-center tabular-nums align-top">
+                          {rIdx + 1}
                         </td>
-                      ))}
+                      )}
+                      {columns.map((col, cIdx) => {
+                        const indentClass =
+                          cIdx === 0 && row.rowIndent === 2
+                            ? 'pl-9 pr-3'
+                            : cIdx === 0 && row.rowIndent === 1
+                              ? 'pl-5 pr-3'
+                              : 'px-3';
+                        return (
+                          <td
+                            key={col.key}
+                            className={`py-2 ${indentClass} border border-slate-700 align-top whitespace-pre-line leading-relaxed ${
+                              col.align === 'center'
+                                ? 'text-center'
+                                : col.align === 'right'
+                                  ? 'text-right tabular-nums'
+                                  : 'text-left'
+                            }`}
+                          >
+                            {col.isPhoto ? (
+                              <span
+                                className={`inline-flex w-8 h-8 rounded-full items-center justify-center text-white text-[11px] font-bold ${
+                                  row.warna || 'bg-sky-700'
+                                }`}
+                              >
+                                {row.inisial || 'PN'}
+                              </span>
+                            ) : col.isBoolMark ? (
+                              row[col.key] ? (
+                                <span className="text-[#00a65a] font-bold text-[13px]">✔</span>
+                              ) : (
+                                <span className="text-[#dd4b39] font-bold text-[12px]">✖</span>
+                              )
+                            ) : isProdiField(col.key, col.label) &&
+                              typeof row[col.key] === 'string' ? (
+                              stripJenjangProdi(row[col.key])
+                            ) : (
+                              (row[col.key] ?? '-')
+                            )}
+                          </td>
+                        );
+                      })}
                     </tr>
                   ))
                 ) : (
                   <tr>
                     <td
-                      colSpan={columns.length + 1}
+                      colSpan={columns.length + (hideNoColumn ? 0 : 1)}
                       className="py-2.5 text-center text-slate-800 border border-slate-700"
                     >
                       {emptyRowText}
@@ -255,6 +313,24 @@ const PreviewLaporan = ({
               </tbody>
             </table>
           </div>
+
+          {footerSummary && (
+            <div className="mt-5 text-[12px] text-slate-900">
+              <div className="flex flex-wrap items-center gap-x-20 gap-y-1 font-bold">
+                <span>{footerSummary.leftTitle}</span>
+                <span>{footerSummary.rightTitle}</span>
+              </div>
+              {Array.isArray(footerSummary.breakdown) && footerSummary.breakdown.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[11.5px] text-slate-800">
+                  {footerSummary.breakdown.map((b) => (
+                    <span key={b.label} className="tabular-nums">
+                      <strong className="font-semibold">{b.label}</strong>: {b.count}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {showCampusSignature && (
             <div className="mt-10 flex justify-end pr-6 sm:pr-16">
@@ -268,6 +344,19 @@ const PreviewLaporan = ({
                   })}
                 </div>
                 <div>Universitas Ibn Khaldun</div>
+              </div>
+            </div>
+          )}
+
+          {showDateFooter && (
+            <div className="mt-10 flex justify-end pr-6 sm:pr-20">
+              <div className="text-left text-[12px] text-slate-800">
+                Bogor,{' '}
+                {new Date().toLocaleDateString('id-ID', {
+                  day: '2-digit',
+                  month: 'long',
+                  year: 'numeric',
+                })}
               </div>
             </div>
           )}

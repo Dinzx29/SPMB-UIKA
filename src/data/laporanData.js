@@ -7,12 +7,30 @@ import {
 } from './seleksiData';
 import { buildInitialRekomendasiProdiRows } from './kelulusanData';
 import { PERIODE_PENDAFTARAN_DATA } from './pengaturanData';
+import { baseSekolahData } from './sekolahData';
+import { basePerguruanTinggiData } from './perguruanTinggiData';
+import { baseWilayahData } from './wilayahData';
 import {
   getRekomendasiList,
   getKuesionerList,
   getRuangList,
-  getSekolahList,
+  getJasAlmamaterOptions,
 } from './referensiData';
+
+export const stripJenjangProdi = (prodiName = '') => {
+  if (!prodiName) return '';
+  return String(prodiName)
+    .split('\n')
+    .map((line) => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('--')) return trimmed;
+      return trimmed
+        .replace(/^(D\d|S1|S2|S3|Prof)\s*[-–]?\s+/i, '')
+        .replace(/,\s*(D\d|S1|S2|S3|Prof)\s*[-–]?\s+/gi, ', ')
+        .trim();
+    })
+    .join('\n');
+};
 
 export const LAPORAN_MENU_GROUPS = [
   {
@@ -60,19 +78,22 @@ export const LAPORAN_MENU_GROUPS = [
     label: 'Rekapitulasi',
     heading: 'REKAPITULASI',
     items: [
-      { label: 'Rekap Pendaftar', to: '/admin/laporan/rekapitulasi/rekap-pendaftar' },
-      { label: 'Rekap Sekolah', to: '/admin/laporan/rekapitulasi/rekap-sekolah' },
-      { label: 'Rekap Kota / Kabupaten', to: '/admin/laporan/rekapitulasi/rekap-kota' },
-      { label: 'Rekap Prodi', to: '/admin/laporan/rekapitulasi/rekap-prodi' },
-      { label: 'Rekap Kuesioner', to: '/admin/laporan/rekapitulasi/rekap-kuesioner' },
-      { label: 'Rekap Rekomendasi', to: '/admin/laporan/rekapitulasi/rekap-rekomendasi' },
+      { label: 'Prodi Pendaftar', to: '/admin/laporan/rekapitulasi/rekap-prodi' },
+      { label: 'Kuota UKT', to: '/admin/laporan/rekapitulasi/kuota-ukt' },
+      { label: 'Bidikmisi', to: '/admin/laporan/rekapitulasi/bidikmisi' },
+      { label: 'Rekomendasi Prodi', to: '/admin/laporan/rekapitulasi/rekomendasi-prodi' },
+      { label: 'Sekolah Pendaftar', to: '/admin/laporan/rekapitulasi/rekap-sekolah' },
+      { label: 'Rekap Kota Pendaftar', to: '/admin/laporan/rekapitulasi/rekap-kota' },
+      { label: 'Laporan Daftar Kuesioner', to: '/admin/laporan/rekapitulasi/rekap-kuesioner' },
+      { label: 'Rekap Persentase Kuesioner', to: '/admin/laporan/rekapitulasi/persentase-kuesioner' },
+      { label: 'Rekap Ukuran Jas Almamater', to: '/admin/laporan/rekapitulasi/ukuran-jas' },
     ],
   },
   {
     key: 'manual',
     label: 'Laporan Manual',
     heading: 'LAPORAN MANUAL',
-    items: [{ label: 'Laporan Manual', to: '/admin/laporan/manual' }],
+    items: [{ label: 'Cetak Laporan Manual', to: '/admin/laporan/manual' }],
   },
 ];
 
@@ -90,11 +111,6 @@ const ALL_DUMMY_PRODI_NAMES = Array.from(
 )
   .filter(Boolean)
   .sort((a, b) => a.localeCompare(b, 'id'));
-
-export const LAPORAN_PRODI_OPTIONS = [
-  '-- Pilih Unit / Program Studi --',
-  ...ALL_DUMMY_PRODI_NAMES,
-];
 
 export const LAPORAN_PRODI_DITERIMA_OPTIONS = [
   '-- Pilih Prodi Diterima --',
@@ -121,6 +137,11 @@ export const LAPORAN_PRODI_DITERIMA_TREE_OPTIONS = [
 export const LAPORAN_PROGRAM_STUDI_TREE_OPTIONS = LAPORAN_PRODI_DITERIMA_TREE_OPTIONS.filter(
   (opt) => opt.value !== '-- Pilih Prodi Diterima --'
 );
+
+export const LAPORAN_PRODI_OPTIONS = [
+  { value: '-- Pilih Unit / Program Studi --', label: '-- Pilih Unit / Program Studi --', indent: 0 },
+  ...LAPORAN_PROGRAM_STUDI_TREE_OPTIONS,
+];
 
 export const LAPORAN_PROGRAM_STUDI_PILIH_OPTIONS = [
   { value: '-- Pilih Program Studi --', label: '-- Pilih Program Studi --', indent: 0 },
@@ -149,6 +170,23 @@ export const LAPORAN_STATUS_REKOMENDASI_OPTIONS = [
   'Afirmasi Disetujui',
   'Ditolak',
 ];
+
+export const LAPORAN_STATUS_REKAP_REKOM_OPTIONS = [
+  '-- Semua Status --',
+  'Rekomendasi',
+  'Diterima',
+  'Afirmasi',
+  'Afirmasi Disetujui',
+];
+
+export const LAPORAN_STATUS_ALMAMATER_OPTIONS = [
+  'Diterima',
+  'Diterima & Sudah Daftar Ulang',
+  'Diterima & Belum Daftar Ulang',
+];
+
+export const getLaporanUkuranJasOptions = () =>
+  getJasAlmamaterOptions('-- Pilih Ukuran Jas Almamater --');
 
 export const getPeriodePendaftaranByFilter = (filters = {}) => {
   let list = PERIODE_PENDAFTARAN_DATA;
@@ -209,10 +247,7 @@ export const getPeriodePendaftaranByFilter = (filters = {}) => {
   );
 };
 
-export const LAPORAN_UNIT_KAMPUS_OPTIONS = [
-  'Universitas Ibn Khaldun',
-  ...ALL_DUMMY_PRODI_NAMES,
-];
+export const LAPORAN_UNIT_KAMPUS_OPTIONS = LAPORAN_PROGRAM_STUDI_TREE_OPTIONS;
 
 export const LAPORAN_PENERIMA_UKT_OPTIONS = ['Mahasiswa', 'Pendaftar'];
 
@@ -426,18 +461,18 @@ export const BIODATA_DEFAULT_COLUMNS = [
 ];
 
 export const BIODATA_PIVOT_COLUMNS = [
-  { key: 'kode', label: 'Kode Pendaftar', align: 'center' },
+  { key: 'kode', label: 'Kode Pendaftar' },
   { key: 'nama', label: 'Nama Pendaftar' },
-  { key: 'noUjian', label: 'No. Ujian', align: 'center' },
-  { key: 'nim', label: 'NIM', align: 'center' },
+  { key: 'noUjian', label: 'No. Ujian' },
+  { key: 'telepon', label: 'No. HP' },
+  { key: 'prodiPilihan', label: 'Prodi Pilihan' },
+  { key: 'prodiDiterima', label: 'Prodi Diterima' },
+  { key: 'nim', label: 'NIM' },
   { key: 'periode', label: 'Periode', align: 'center' },
   { key: 'jalur', label: 'Jalur Pendaftaran' },
   { key: 'gelombang', label: 'Gelombang', align: 'center' },
   { key: 'sistemKuliah', label: 'Sistem Kuliah', align: 'center' },
   { key: 'kodeProdiDiterima', label: 'Kode Prodi Diterima', align: 'center' },
-  { key: 'prodiPilihan', label: 'Prodi Pilihan' },
-  { key: 'prodiDiterima', label: 'Prodi Diterima' },
-  { key: 'telepon', label: 'No. HP' },
   { key: 'email', label: 'Email' },
   { key: 'jenisKelamin', label: 'Jenis Kelamin', align: 'center' },
   { key: 'identitas', label: 'Identitas' },
@@ -605,8 +640,9 @@ export const buildBuktiPendaftaranRecord = (normalizedItem) => {
     gelombang: detail.gelombang || normalizedItem.gelombang,
     periode: detail.periodeShort || normalizedItem.periode,
     sistemKuliah: detail.sistemKuliah || normalizedItem.sistemKuliah,
-    pilihanProdi1: detail.prodiChoices[0] || normalizedItem.prodi1,
-    prodiDiterima: normalizedItem.prodiDiterima !== '-' ? normalizedItem.prodiDiterima : '-',
+    pilihanProdi1: stripJenjangProdi(detail.prodiChoices[0] || normalizedItem.prodi1),
+    prodiDiterima:
+      normalizedItem.prodiDiterima !== '-' ? stripJenjangProdi(normalizedItem.prodiDiterima) : '-',
     nik: f.nik || '-',
     agama: f.agama || 'Islam',
     alamatKtp: alamatFull || normalizedItem.domisili,
@@ -876,10 +912,11 @@ export const buildKartuUjianRecord = (normalizedItem) => {
     .join(' ')
     .toUpperCase();
 
-  const prodiList =
+  const prodiList = (
     Array.isArray(sourceItem?.prodi) && sourceItem.prodi.length > 0
       ? sourceItem.prodi
-      : [normalizedItem.prodi1].filter(Boolean);
+      : [normalizedItem.prodi1].filter(Boolean)
+  ).map((p) => stripJenjangProdi(p));
 
   return {
     kode: f.kodePendaftar || normalizedItem.kode,
@@ -1029,6 +1066,1117 @@ export const buildKartuUjianHtml = ({ records, gunakanKop, logoAbsUrl }) => {
   </body>
   </html>`;
 };
+
+const inferFakultasFromProdi = (prodiName = '') => {
+  const target = prodiName.trim().toLowerCase();
+  let currentFac = 'Fakultas Ekonomi dan Bisnis';
+  for (const item of SELEKSI_PRODI_DITERIMA_TREE) {
+    if (item.startsWith('-- ') && !item.startsWith('--- ')) {
+      currentFac = item.replace(/^--\s*/, '').trim();
+    } else if (item.startsWith('--- ')) {
+      const clean = item.replace(/^---\s*/, '').trim().toLowerCase();
+      if (clean === target || clean.includes(target) || target.includes(clean)) {
+        return currentFac;
+      }
+    }
+  }
+  return currentFac;
+};
+
+const DEKAN_BY_FAKULTAS = {
+  'Fakultas Ekonomi dan Bisnis': { nama: 'Immas Nurhayati', nip: '0416047301' },
+  'Fakultas Teknik dan Sains': { nama: 'FERIL HARIATI', nip: '0405047301' },
+  'Fakultas Keguruan dan Ilmu Pendidikan': { nama: 'Dr. H. Dedi Supriadi, M.Pd', nip: '0412057201' },
+  'Fakultas Hukum': { nama: 'Dr. H. M. Zaki Mubarak, S.H., M.H.', nip: '0418067101' },
+  'Fakultas Agama Islam': { nama: 'Dr. H. Koko Adya Winata, M.Pd.I', nip: '0411037401' },
+  'Fakultas Ilmu Kesehatan': { nama: 'Dr. Siti Khodijah Parinduri, M.K.M', nip: '0421087501' },
+  'Sekolah Pascasarjana': { nama: 'Prof. Dr. H. Ending Bahruddin, M.Ag', nip: '0409026801' },
+};
+
+export const buildKtmRecord = (normalizedItem, berlakuSampai = '') => {
+  const sourceItem =
+    basePendaftarList.find(
+      (b) => b.id === normalizedItem.id || b.kode === normalizedItem.kode
+    ) || basePendaftarList[0];
+  const detail = buildPendaftarDetail(sourceItem);
+  const f = detail.formData || {};
+  const prodiRaw =
+    normalizedItem.prodiDiterima && normalizedItem.prodiDiterima !== '-'
+      ? normalizedItem.prodiDiterima
+      : normalizedItem.prodi1 || sourceItem?.prodi?.[0] || 'S1 - Manajemen';
+  const fakultas = inferFakultasFromProdi(prodiRaw);
+  const dekan = DEKAN_BY_FAKULTAS[fakultas] || DEKAN_BY_FAKULTAS['Fakultas Ekonomi dan Bisnis'];
+  const yearNum = Number((normalizedItem.periode || '2026').slice(0, 4)) || 2026;
+  const tahunAkademik = `${yearNum}/${yearNum + 1}`;
+  const tanggalCetak = new Date().toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+  let berlakuText = 'Berlaku selama menjadi mahasiswa';
+  if (berlakuSampai) {
+    const parsedDate = new Date(berlakuSampai);
+    if (!Number.isNaN(parsedDate.getTime())) {
+      berlakuText = `Berlaku s/d ${parsedDate.toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })}`;
+    }
+  }
+
+  const fallbackNim = `261106${String(normalizedItem.kode || '00001').slice(-6).padStart(6, '0')}`;
+
+  return {
+    kode: f.kodePendaftar || normalizedItem.kode,
+    nama: f.nama || normalizedItem.nama,
+    nim: normalizedItem.nim && normalizedItem.nim !== '-' ? normalizedItem.nim : fallbackNim,
+    inisial:
+      normalizedItem.inisial ||
+      sourceItem?.inisial ||
+      (normalizedItem.nama || 'PN').slice(0, 2).toUpperCase(),
+    warna: normalizedItem.warna || sourceItem?.warna || 'bg-sky-700',
+    isFoto: Boolean(sourceItem?.isFoto),
+    ttl: `${(f.tempatLahir || 'BOGOR').toUpperCase()}, ${detail.tanggalLahirLabel || '23 September 2004'}`,
+    alamat: f.alamat || f.kota || normalizedItem.kota || 'Bogor',
+    fakultas,
+    fakultasUpper: fakultas.toUpperCase(),
+    prodiClean: stripJenjangProdi(prodiRaw),
+    tahunAkademik,
+    noHp: f.noHp || normalizedItem.telepon || '-',
+    berlakuText,
+    tanggalCetak,
+    pejabatNama: dekan.nama,
+    pejabatNip: dekan.nip,
+  };
+};
+
+export const buildKtmHtml = ({ records = [], gunakanKop = true, logoAbsUrl = '' }) => {
+  const isError = records.length === 0;
+  const docTitle = isError ? 'errorktm' : 'rep_ktm';
+  const bodyHtml = isError
+    ? `<div class="ktm-empty">Data tidak ditemukan</div>`
+    : records
+        .map(
+          (rec) => `
+          <div class="ktm-card ktm-back">
+            <div>
+              <h2>IDENTITAS PEMEGANG KARTU</h2>
+              <table class="bio">
+                <tr><td class="lbl">Nama</td><td class="sep">:</td><td>${rec.nama}</td></tr>
+                <tr><td class="lbl">N I M</td><td class="sep">:</td><td>${rec.nim}</td></tr>
+                <tr><td class="lbl">Tempat, Tgl. Lahir</td><td class="sep">:</td><td>${rec.ttl}</td></tr>
+                <tr><td class="lbl">Alamat</td><td class="sep">:</td><td>${rec.alamat}</td></tr>
+                <tr><td class="lbl">Jurusan</td><td class="sep">:</td><td>${rec.fakultas}</td></tr>
+                <tr><td class="lbl">Program Studi</td><td class="sep">:</td><td>${rec.prodiClean}</td></tr>
+                <tr><td class="lbl">Tahun Akademik</td><td class="sep">:</td><td>${rec.tahunAkademik}</td></tr>
+                <tr><td class="lbl">HP</td><td class="sep">:</td><td>${rec.noHp}</td></tr>
+              </table>
+            </div>
+            <div>
+              <div class="ttd">Tanda Tangan</div>
+              <div class="back-foot"><span>${rec.berlakuText}</span><span>${rec.nama}</span></div>
+            </div>
+          </div>
+          <div class="ktm-card ktm-front">
+            <div class="front-inner">
+              ${
+                gunakanKop
+                  ? `<div class="kop">
+                      <img src="${logoAbsUrl}" alt="Logo UIKA" onerror="this.style.display='none'" />
+                      <div class="kop-txt">
+                        <div class="u-name">UNIVERSITAS IBN KHALDUN</div>
+                        <div class="f-name">${rec.fakultasUpper}</div>
+                        <div class="addr">Jl KH Sholeh Iskandar KM 2 Kedung Badak Bogor</div>
+                        <div class="addr">Telp. 0251-8356884 Fax</div>
+                      </div>
+                    </div>`
+                  : ''
+              }
+              <div class="banner">KARTU MAHASISWA</div>
+              <div class="mid">
+                <div class="photo-col">
+                  <div class="avatar" style="background:${resolveAvatarHex(rec.warna)};">
+                    <div class="init">${rec.inisial}</div>
+                    <div class="sub">${rec.isFoto ? 'FOTO MHS' : 'PROFIL MHS'}</div>
+                  </div>
+                  <div class="m-name">${rec.nama}</div>
+                  <div class="m-nim">NIM : ${rec.nim}</div>
+                </div>
+                <div class="sign-col">
+                  <div>Bogor, ${rec.tanggalCetak}</div>
+                  <div style="height:44px;"></div>
+                  <div class="pejabat">${rec.pejabatNama}</div>
+                  <div>NIP. ${rec.pejabatNip}</div>
+                </div>
+              </div>
+              <div class="foot-bar">Bawalah selalu kartu ini dalam menghadiri setiap kegiatan Akademik</div>
+            </div>
+          </div>`
+        )
+        .join('');
+
+  return `<!DOCTYPE html>
+  <html lang="id">
+  <head>
+    <meta charset="UTF-8">
+    <title>${docTitle}</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #323639; color: #e2e8f0; min-height: 100vh; }
+      .bar { height: 50px; background: #2a2d30; border-bottom: 1px solid #181a1c; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+      .bar-title { font-size: 14px; font-weight: 500; color: #f1f5f9; }
+      .btn { background: #5bc0de; color: #fff; border: none; border-radius: 3px; padding: 7px 14px; font-size: 12.5px; cursor: pointer; }
+      .canvas { padding: 32px 16px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+      .ktm-empty { width: 460px; height: 290px; background: #ffffff; color: #111827; display: flex; align-items: center; justify-content: center; font-size: 15px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
+      .ktm-card { width: 460px; min-height: 292px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); color: #0f172a; }
+      .ktm-back { background: #f3fcff; border: 1px solid #cbd5e1; padding: 16px 20px; display: flex; flex-direction: column; justify-content: space-between; }
+      .ktm-back h2 { margin: 0 0 10px 0; text-align: center; font-size: 15px; color: #008000; }
+      .bio { width: 100%; border-collapse: collapse; font-size: 11px; line-height: 1.5; }
+      .bio .lbl { width: 122px; }
+      .bio .sep { width: 12px; }
+      .ttd { text-align: right; padding-right: 44px; font-size: 11px; margin: 10px 0 22px 0; }
+      .back-foot { display: flex; justify-content: space-between; font-size: 10.5px; }
+      .ktm-front { background: #ffffff; border: 1px solid #94a3b8; padding: 6px; }
+      .front-inner { border: 1px solid #64748b; background: #f8fdfb; min-height: 278px; display: flex; flex-direction: column; justify-content: space-between; }
+      .kop { display: flex; align-items: center; gap: 10px; padding: 8px 12px 6px 12px; }
+      .kop img { width: 46px; height: 46px; object-fit: contain; }
+      .kop-txt { flex: 1; text-align: center; padding-right: 28px; line-height: 1.25; }
+      .u-name { font-size: 13px; font-weight: bold; }
+      .f-name { font-size: 11.5px; font-weight: bold; }
+      .addr { font-size: 8.5px; color: #334155; }
+      .banner { background: #008000; color: #ffffff; text-align: center; font-weight: bold; font-size: 15px; padding: 4px 0; letter-spacing: 0.6px; }
+      .mid { display: flex; justify-content: space-between; align-items: flex-end; padding: 12px 24px; }
+      .photo-col { text-align: center; }
+      .avatar { width: 86px; height: 104px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 6px auto; }
+      .avatar .init { font-size: 28px; font-weight: bold; }
+      .avatar .sub { font-size: 7px; opacity: 0.85; margin-top: 2px; }
+      .m-name { font-size: 10.5px; font-weight: bold; }
+      .m-nim { font-size: 10px; margin-top: 2px; }
+      .sign-col { text-align: center; font-size: 10px; padding-right: 8px; }
+      .pejabat { font-weight: bold; text-decoration: underline; }
+      .foot-bar { background: #008000; color: #ffffff; text-align: center; font-size: 9.5px; padding: 4px 8px; }
+      @media print { body { background: #fff; } .bar { display: none; } .ktm-card, .ktm-empty { box-shadow: none; } }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <div class="bar-title">${docTitle}</div>
+      <button class="btn" onclick="window.print()">&#128424; Cetak</button>
+    </div>
+    <div class="canvas">${bodyHtml}</div>
+  </body>
+  </html>`;
+};
+
+const formatNominalId = (num) =>
+  `${Number(num || 0).toLocaleString('id-ID')},00`;
+
+export const buildLoaRecord = (normalizedItem) => {
+  const sourceItem =
+    basePendaftarList.find(
+      (b) => b.id === normalizedItem.id || b.kode === normalizedItem.kode
+    ) || basePendaftarList[0];
+  const detail = buildPendaftarDetail(sourceItem);
+  const f = detail.formData || {};
+  const [yearStr = '2026', semStr = 'Genap'] = (normalizedItem.periode || '2026 Genap').split(' ');
+  const yearNum = Number(yearStr) || 2026;
+  const tahunAkademikLabel = `${yearNum - 1}/${yearNum} ${semStr}`;
+  const prodiRaw =
+    normalizedItem.prodiDiterima && normalizedItem.prodiDiterima !== '-'
+      ? normalizedItem.prodiDiterima
+      : normalizedItem.prodi1 || sourceItem?.prodi?.[0] || 'S1 - Bisnis Digital';
+  const prodiDisplay = stripJenjangProdi(prodiRaw);
+  const jalurUpper = (normalizedItem.jalur || '').toUpperCase();
+  const statuses = normalizedItem.statuses || [];
+  const isPaidAll =
+    statuses.includes('Sudah Daftar Ulang') || statuses.includes('Sudah Memiliki NIM');
+  // Jalur beasiswa/PPG/prestasi tidak menampilkan rincian tagihan biaya kuliah (sesuai Gambar 6 SIAKAD)
+  const isBebasTagihan =
+    jalurUpper.includes('PPG') ||
+    jalurUpper.includes('KIP') ||
+    jalurUpper.includes('PRESTASI') ||
+    jalurUpper.includes('DISABILITAS');
+  const hasPembayaran = !isBebasTagihan;
+
+  const rawTagihan = [
+    { nama: 'Formulir', jatuhTempo: `31 Jul ${yearNum}, 23:59 WIB`, nominal: 400000, alwaysPaid: true },
+    { nama: 'UPM (Uang Pembinaan Mahasiswa)', jatuhTempo: '', nominal: 200000 },
+    { nama: "Ta'aruf", jatuhTempo: '', nominal: 1000000 },
+    { nama: 'Wakaf Masjid Ibn Khaldun', jatuhTempo: '', nominal: 500000 },
+    { nama: 'SPP', jatuhTempo: '', nominal: 2500000 },
+    { nama: 'Sumbangan Fasilitas', jatuhTempo: '', nominal: 1000000 },
+    { nama: 'Uang Gedung Tahap 1', jatuhTempo: '', nominal: 2000000 },
+    { nama: 'Uang Gedung Tahap 2', jatuhTempo: '', nominal: 2000000 },
+    { nama: 'SKS Semester 1', jatuhTempo: '', nominal: 800000 },
+    { nama: 'Ujian Akhir Semester', jatuhTempo: '', nominal: 800000 },
+  ];
+
+  const tagihanList = hasPembayaran
+    ? rawTagihan.map((t) => {
+        const lunas = isPaidAll || Boolean(t.alwaysPaid);
+        return {
+          nama: t.nama,
+          jatuhTempo: t.jatuhTempo,
+          nominalTagihan: formatNominalId(t.nominal),
+          nominalPotongan: '0,00',
+          nominalBayar: lunas ? formatNominalId(t.nominal) : '0,00',
+          status: lunas ? 'Lunas' : 'Belum Lunas',
+          bayarValue: lunas ? t.nominal : 0,
+        };
+      })
+    : [];
+
+  const totalBayarNum = tagihanList.reduce((acc, r) => acc + r.bayarValue, 0);
+  const tanggalCetak = new Date().toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  return {
+    kode: f.kodePendaftar || normalizedItem.kode,
+    nama: f.nama || normalizedItem.nama,
+    jalur: normalizedItem.jalur || 'SELEKSI MANDIRI',
+    gelombang: normalizedItem.gelombang || 'Gelombang 1',
+    sistemKuliah: normalizedItem.sistemKuliah || 'Reguler',
+    tahunAkademikLabel,
+    prodiDisplay,
+    jadwalDaftarUlang: `1 Agustus ${yearNum} s/d 30 September ${yearNum}`,
+    hasPembayaran,
+    tagihanList,
+    totalBayar: formatNominalId(totalBayarNum),
+    tanggalCetak,
+  };
+};
+
+export const buildLoaHtml = ({ records = [], gunakanKop = true, logoAbsUrl = '' }) => {
+  const lettersHtml =
+    records.length === 0
+      ? `<div style="max-width:780px;margin:0 auto;background:#fcf8e3;border:1px solid #faebcc;color:#8a6d3b;text-align:center;padding:12px 16px;font-size:13px;font-weight:bold;">Tidak ada data yang ditemukan</div>`
+      : records
+    .map(
+      (rec) => `
+      <article class="letter">
+        ${
+          gunakanKop
+            ? `<div class="kop">
+                <img src="${logoAbsUrl}" alt="Logo UIKA" onerror="this.style.display='none'" />
+                <div class="kop-text">
+                  <h2>UNIVERSITAS IBN KHALDUN BOGOR</h2>
+                  <p>Jl KH Sholeh Iskandar KM 2 Kedung Badak Bogor</p>
+                  <p>Website :uika-bogor.ac.id/ e-Mail :mail@uika-bogor.ac.id / Telepon :0251-8356884</p>
+                </div>
+              </div>
+              <div class="double-line"></div>`
+            : ''
+        }
+        <div class="title-wrap">
+          <h1>Letter of Acceptance (LoA)</h1>
+          <div class="no-surat">NO : ${rec.kode}</div>
+        </div>
+        <p><strong>Perihal :</strong> Penerimaan Mahasiswa Baru Tahun Akademik ${rec.tahunAkademikLabel}</p>
+        <p style="margin-bottom:10px;">Kepada Penerima.<br/><strong>${rec.nama}</strong></p>
+        <p class="indent">
+          Berdasarkan hasil seleksi penerimaan mahasiswa baru jalur ${rec.jalur} ${rec.gelombang}, sistem kuliah ${rec.sistemKuliah}, dengan hasil , Anda telah dinyatakan <strong>LULUS</strong> sebagai mahasiswa baru pada tahun akademik ${rec.tahunAkademikLabel}. Dengan keterangan sebagai berikut:
+        </p>
+        <table class="info-tbl">
+          <tr><td style="width:115px;">Nama</td><td style="width:14px;">:</td><td>${rec.nama}</td></tr>
+          <tr><td>Kode Pendaftar</td><td>:</td><td>${rec.kode}</td></tr>
+          <tr><td>Program Studi</td><td>:</td><td>${rec.prodiDisplay}</td></tr>
+        </table>
+        ${
+          rec.hasPembayaran && rec.tagihanList.length > 0
+            ? `<p class="indent">
+                Selanjutnya Saudara/i diwajibkan untuk melakukan proses daftar ulang yang akan dilaksanakan pada tanggal <strong>${rec.jadwalDaftarUlang}</strong>. Untuk informasi lebih lanjut silahkan hubungi bagian Administrasi.
+              </p>
+              <p>Berikut kami lampirkan rincian biaya kuliah. Apabila terdapat tagihan yang belum lunas, harap diselesaikan sebelum jatuh tempo.</p>
+              <table class="fee-tbl">
+                <thead>
+                  <tr>
+                    <th>Tagihan</th>
+                    <th style="width:135px;">Tanggal Jatuh Tempo</th>
+                    <th style="width:115px;">Nominal Tagihan</th>
+                    <th style="width:100px;">Nominal Potongan</th>
+                    <th style="width:115px;">Nominal Bayar</th>
+                    <th style="width:110px;">Status Pembayaran</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rec.tagihanList
+                    .map(
+                      (r) =>
+                        `<tr><td>${r.nama}</td><td>${r.jatuhTempo}</td><td style="text-align:right;">${r.nominalTagihan}</td><td style="text-align:right;">${r.nominalPotongan}</td><td style="text-align:right;">${r.nominalBayar}</td><td style="text-align:center;">${r.status}</td></tr>`
+                    )
+                    .join('')}
+                  <tr style="font-weight:bold;">
+                    <td colspan="4">Total</td>
+                    <td style="text-align:right;">${rec.totalBayar}</td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>`
+            : ''
+        }
+        <p class="indent">
+          Demikian surat ini, atas perhatian dan kerjasamanya kami ucapkan terima kasih atas kepercayaan saudara/i dalam memilih Universitas Ibn Khaldun sebagai tempat menuntut ilmu.
+        </p>
+        <div class="sign-wrap">
+          <div class="sign-box">
+            <div>Bogor, ${rec.tanggalCetak}</div>
+            <div>Wakil Rektor Bidang Akademik</div>
+            <div style="height:46px;"></div>
+            <div>Prof.Dr Hj. Maemunah Sa'diyah, S. Ag., M. Ag</div>
+            <div>NIDN. 0329116803</div>
+          </div>
+        </div>
+      </article>`
+    )
+    .join('');
+
+  return `<!DOCTYPE html>
+  <html lang="id">
+  <head>
+    <meta charset="UTF-8">
+    <title>Laporan Letter of Acceptance (LoA)</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 0; color: #0f172a; background: #ffffff; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; }
+      .top-bar { background: #f5f6f8; border-bottom: 1px solid #e2e8f0; padding: 13px 40px; display: flex; justify-content: space-between; align-items: center; }
+      .top-bar-title { font-size: 17px; color: #64748b; }
+      .btn-cetak { background: #5bc0de; color: #fff; border: none; border-radius: 3px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+      .wrap { padding: 24px 16px; }
+      .letter { max-width: 780px; margin: 0 auto 40px auto; font-size: 12px; line-height: 1.6; page-break-after: always; }
+      .letter:last-child { page-break-after: auto; }
+      .kop { display: flex; align-items: center; padding-bottom: 12px; }
+      .kop img { width: 82px; height: 82px; object-fit: contain; margin-left: 8px; margin-right: 16px; }
+      .kop-text { flex: 1; text-align: center; padding-right: 82px; }
+      .kop-text h2 { margin: 0; font-size: 20px; font-weight: bold; text-transform: uppercase; }
+      .kop-text p { margin: 3px 0 0 0; font-size: 12px; color: #334155; }
+      .double-line { border-top: 2px solid #64748b; border-bottom: 1px solid #64748b; height: 4px; margin-bottom: 20px; }
+      .title-wrap { text-align: center; margin-bottom: 24px; }
+      .title-wrap h1 { margin: 0; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
+      .no-surat { font-size: 11.5px; color: #334155; margin-top: 6px; }
+      p { margin: 0 0 10px 0; text-align: justify; }
+      .indent { text-indent: 38px; }
+      .info-tbl { border-collapse: collapse; margin: 8px 0 14px 0; font-size: 12px; }
+      .info-tbl td { padding: 2px 2px; vertical-align: top; }
+      .fee-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; margin: 10px 0 16px 0; }
+      .fee-tbl th, .fee-tbl td { border: 1px solid #1e293b; padding: 5px 8px; }
+      .fee-tbl th { text-align: center; font-weight: bold; }
+      .sign-wrap { display: flex; justify-content: flex-end; margin-top: 28px; }
+      .sign-box { text-align: right; font-size: 12px; line-height: 1.45; }
+      .watermark { padding: 12px 24px; font-size: 9px; color: #64748b; font-family: monospace; }
+      @media print { .top-bar { display: none; } .wrap { padding: 8mm; } }
+    </style>
+  </head>
+  <body>
+    <div>
+      <div class="top-bar">
+        <div class="top-bar-title">Laporan Letter of Acceptance (LoA)</div>
+        <button class="btn-cetak" onclick="window.print()">&#128424; Cetak</button>
+      </div>
+      <div class="wrap">${lettersHtml}</div>
+    </div>
+    <div class="watermark">
+      Dicetak oleh: ${getActivePrinterRole()}, pada ${getBuktiPrintTimestamp()} | siakad.uika-bogor.ac.id/spmb/rep_loa
+    </div>
+  </body>
+  </html>`;
+};
+
+export const buildSuratPernyataanRecord = (normalizedItem) => {
+  const sourceItem =
+    basePendaftarList.find(
+      (b) => b.id === normalizedItem.id || b.kode === normalizedItem.kode
+    ) || basePendaftarList[0];
+  const detail = buildPendaftarDetail(sourceItem);
+  const f = detail.formData || {};
+  const prodiRaw =
+    normalizedItem.prodiDiterima && normalizedItem.prodiDiterima !== '-'
+      ? normalizedItem.prodiDiterima
+      : normalizedItem.prodi1 || sourceItem?.prodi?.[0] || 'S1 - Bisnis Digital';
+  const prodiDisplay = stripJenjangProdi(prodiRaw);
+  const tanggalCetak = new Date().toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  return {
+    kode: f.kodePendaftar || normalizedItem.kode,
+    nama: (f.nama || normalizedItem.nama || '').toUpperCase(),
+    ttl: `${f.tempatLahir || 'Kota Bogor'}, ${detail.tanggalLahirLabel || '26 November 2007'}`,
+    alamat: (f.alamat || f.kota || normalizedItem.kota || 'Kota Bogor').toUpperCase(),
+    prodiDisplay,
+    email: f.email || normalizedItem.email || '-',
+    noHp: f.noHp || normalizedItem.telepon || '-',
+    tanggalCetak,
+  };
+};
+
+export const buildSuratPernyataanHtml = ({ records = [], gunakanKop = true, logoAbsUrl = '' }) => {
+  const lettersHtml =
+    records.length === 0
+      ? `<div style="max-width:780px;margin:0 auto;background:#fcf8e3;border:1px solid #faebcc;color:#8a6d3b;text-align:center;padding:12px 16px;font-size:13px;font-weight:bold;">Tidak ada data yang ditemukan</div>`
+      : records
+          .map(
+            (rec) => `
+      <article class="letter">
+        ${
+          gunakanKop
+            ? `<div class="kop">
+                <img src="${logoAbsUrl}" alt="Logo UIKA" onerror="this.style.display='none'" />
+                <div class="kop-text">
+                  <h2>UNIVERSITAS IBN KHALDUN BOGOR</h2>
+                  <p>Jl KH Sholeh Iskandar KM 2 Kedung Badak Bogor</p>
+                  <p>Website :uika-bogor.ac.id/ e-Mail :mail@uika-bogor.ac.id / Telepon :0251-8356884</p>
+                </div>
+              </div>
+              <div class="double-line"></div>`
+            : ''
+        }
+        <h1 class="doc-title">Surat Pernyataan Mahasiswa Baru</h1>
+        <p>Yang bertanda tangan dibawah ini saya :</p>
+        <table class="bio-tbl">
+          <tr><td class="lbl">Nama Lengkap</td><td class="sep">:</td><td>${rec.nama}</td></tr>
+          <tr><td class="lbl">Kode Pendaftar</td><td class="sep">:</td><td>${rec.kode}</td></tr>
+          <tr><td class="lbl">Tempat, Tanggal Lahir</td><td class="sep">:</td><td>${rec.ttl}</td></tr>
+          <tr><td class="lbl">Alamat</td><td class="sep">:</td><td>${rec.alamat}</td></tr>
+          <tr><td class="lbl">Program Studi</td><td class="sep">:</td><td>${rec.prodiDisplay}</td></tr>
+          <tr><td class="lbl">Email</td><td class="sep">:</td><td>${rec.email}</td></tr>
+          <tr><td class="lbl">No. Handphone</td><td class="sep">:</td><td>${rec.noHp}</td></tr>
+        </table>
+        <p>Dengan ini saya menyatakan :</p>
+        <ol class="points">
+          <li>Bersedia mematuhi semua ketentuan administrasi sebagaimana yang ditentukan oleh Universitas Ibn Khaldun</li>
+          <li>Bersedia mematuhi semua peraturan disiplin, tata tertib dan etika mahasiswa di lingkungan Universitas Ibn Khaldun</li>
+          <li>Bersedia mematuhi segala ketentuan berkenaan dengan hak dan kewajiban sebagai mahasiswa Universitas Ibn Khaldun</li>
+          <li>Bersedia menjaga nama baik almamater Universitas Ibn Khaldun</li>
+        </ol>
+        <p>Demikian surat pernyataan ini dibuat dengan sesungguhnya tanpa ada paksaan dari pihak manapun, untuk dapat dipergunakan sebagaimana mestinya.</p>
+        <div class="sign-wrap">
+          <div class="sign-box">
+            <div>Bogor, ${rec.tanggalCetak}</div>
+            <div>yang Menyatakan,</div>
+            <div style="height:78px;"></div>
+            <div style="font-weight:bold;">${rec.nama}</div>
+          </div>
+        </div>
+      </article>`
+          )
+          .join('');
+
+  return `<!DOCTYPE html>
+  <html lang="id">
+  <head>
+    <meta charset="UTF-8">
+    <title>Laporan Surat Pernyataan Mahasiswa Baru</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 0; background: #ffffff; color: #0f172a; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; }
+      .top-bar { background: #f5f6f8; border-bottom: 1px solid #e2e8f0; padding: 13px 40px; display: flex; justify-content: space-between; align-items: center; }
+      .top-bar-title { font-size: 17px; color: #64748b; }
+      .btn-cetak { background: #5bc0de; color: #fff; border: none; border-radius: 3px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+      .wrap { padding: 24px 16px; }
+      .letter { max-width: 780px; margin: 0 auto 48px auto; font-size: 12.5px; line-height: 1.65; page-break-after: always; }
+      .kop { display: flex; align-items: center; gap: 16px; padding-bottom: 10px; }
+      .kop img { width: 82px; height: 82px; object-fit: contain; margin-left: 8px; }
+      .kop-text { flex: 1; text-align: center; padding-right: 60px; }
+      .kop-text h2 { margin: 0; font-size: 20px; letter-spacing: 0.4px; }
+      .kop-text p { margin: 2px 0 0 0; font-size: 11.5px; color: #334155; }
+      .double-line { border-top: 2px solid #64748b; border-bottom: 1px solid #64748b; height: 4px; margin-bottom: 22px; }
+      .doc-title { text-align: center; font-size: 21px; font-weight: bold; margin: 0 0 24px 0; }
+      p { margin: 0 0 12px 0; }
+      .bio-tbl { width: 100%; border-collapse: collapse; margin: 0 0 16px 0; font-size: 12.5px; }
+      .bio-tbl td { padding: 2px 2px; vertical-align: top; }
+      .bio-tbl .lbl { width: 165px; }
+      .bio-tbl .sep { width: 14px; }
+      .points { margin: 0 0 16px 0; padding-left: 20px; }
+      .points li { margin-bottom: 4px; }
+      .sign-wrap { display: flex; justify-content: flex-end; margin-top: 28px; padding-right: 48px; }
+      .sign-box { width: 220px; text-align: left; font-size: 12.5px; line-height: 1.6; }
+      .watermark { padding: 12px 24px; font-size: 9px; color: #64748b; font-family: monospace; }
+      @media print { .top-bar { display: none; } .wrap { padding: 8mm; } }
+    </style>
+  </head>
+  <body>
+    <div>
+      <div class="top-bar">
+        <div class="top-bar-title">Laporan Surat Pernyataan Mahasiswa Baru</div>
+        <button class="btn-cetak" onclick="window.print()">&#128424; Cetak</button>
+      </div>
+      <div class="wrap">${lettersHtml}</div>
+    </div>
+    <div class="watermark">
+      Dicetak oleh: ${getActivePrinterRole()}, pada ${getBuktiPrintTimestamp()} | siakad.uika-bogor.ac.id/spmb/rep_pernyataan
+    </div>
+  </body>
+  </html>`;
+};
+
+export const buildKuesionerPendaftarRecord = (normalizedItem, idx = 0) => {
+  const allQuestions = getKuesionerList();
+  const preferredIds = ['11', '12', '14', '13', '15'];
+  const picked = preferredIds
+    .map((id) => allQuestions.find((q) => String(q.id) === id || String(q.kode) === id))
+    .filter(Boolean);
+  const questions = picked.length > 0 ? picked : allQuestions.slice(0, 5);
+  const seed = Number(String(normalizedItem.kode || idx).slice(-4)) || idx;
+
+  const items = questions.map((q, qIdx) => {
+    const opts = Array.isArray(q.jawaban) ? q.jawaban : [];
+    const ans =
+      opts.length > 0
+        ? opts[(seed + qIdx) % opts.length]?.nama || '-'
+        : 'Sangat Puas';
+    return {
+      pertanyaan: q.nama,
+      jawaban: ans,
+    };
+  });
+
+  return {
+    kode: normalizedItem.kode,
+    nama: (normalizedItem.nama || '').toUpperCase(),
+    items,
+  };
+};
+
+export const buildKuesionerPendaftarHtml = ({
+  records = [],
+  metaGrid = { left: [], right: [] },
+  gunakanKop = true,
+  logoAbsUrl = '',
+}) => {
+  const leftMetaHtml = (metaGrid?.left || [])
+    .map(
+      (m) =>
+        `<tr><td style="width:160px;padding:2px 4px;">${m.label}</td><td style="padding:2px 6px;">:</td><td style="padding:2px 4px;">${m.value}</td></tr>`
+    )
+    .join('');
+  const rightMetaHtml = (metaGrid?.right || [])
+    .map(
+      (m) =>
+        `<tr><td style="width:160px;padding:2px 4px;">${m.label}</td><td style="padding:2px 6px;">:</td><td style="padding:2px 4px;">${m.value}</td></tr>`
+    )
+    .join('');
+
+  const bodyHtml =
+    records.length === 0
+      ? `<div class="empty-banner">Tidak ada data yang ditemukan</div>`
+      : `
+        <h1 class="doc-title">LAPORAN DAFTAR KUESIONER PENDAFTAR</h1>
+        <div class="meta-wrap">
+          <table>${leftMetaHtml}</table>
+          <table>${rightMetaHtml}</table>
+        </div>
+        <table class="data-tbl">
+          <thead>
+            <tr>
+              <th style="width:38px;">No</th>
+              <th style="width:96px;">Kode Pendaftar</th>
+              <th style="width:180px;">Nama Pendaftar</th>
+              <th>Pertanyaan</th>
+              <th style="width:170px;">Jawaban</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${records
+              .map((rec, rIdx) =>
+                rec.items
+                  .map(
+                    (qa, qIdx) => `
+                  <tr>
+                    ${
+                      qIdx === 0
+                        ? `<td rowspan="${rec.items.length}" style="text-align:center;">${rIdx + 1}</td>
+                           <td rowspan="${rec.items.length}" style="text-align:center;">${rec.kode}</td>
+                           <td rowspan="${rec.items.length}">${rec.nama}</td>`
+                        : ''
+                    }
+                    <td>${qa.pertanyaan}</td>
+                    <td>${qa.jawaban}</td>
+                  </tr>`
+                  )
+                  .join('')
+              )
+              .join('')}
+          </tbody>
+        </table>`;
+
+  return `<!DOCTYPE html>
+  <html lang="id">
+  <head>
+    <meta charset="UTF-8">
+    <title>Laporan Daftar Kuesioner Pendaftar</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 0; background: #ffffff; color: #0f172a; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; }
+      .top-bar { background: #f5f6f8; border-bottom: 1px solid #e2e8f0; padding: 13px 40px; display: flex; justify-content: space-between; align-items: center; }
+      .top-bar-title { font-size: 17px; color: #64748b; }
+      .btn-cetak { background: #5bc0de; color: #fff; border: none; border-radius: 3px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+      .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px; width: 100%; }
+      .kop { display: flex; align-items: center; gap: 16px; padding-bottom: 10px; }
+      .kop img { width: 82px; height: 82px; object-fit: contain; margin-left: 8px; }
+      .kop-text { flex: 1; text-align: center; padding-right: 60px; }
+      .kop-text h2 { margin: 0; font-size: 20px; letter-spacing: 0.4px; }
+      .kop-text p { margin: 2px 0 0 0; font-size: 11.5px; color: #334155; }
+      .double-line { border-top: 2px solid #64748b; border-bottom: 1px solid #64748b; height: 4px; margin-bottom: 14px; }
+      .empty-banner { background: #fcf8e3; border: 1px solid #faebcc; color: #8a6d3b; text-align: center; padding: 14px; font-size: 13px; font-weight: bold; border-radius: 2px; }
+      .doc-title { text-align: center; font-size: 14px; font-weight: bold; margin: 14px 0 18px 0; text-transform: uppercase; }
+      .meta-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 12px; margin-bottom: 16px; }
+      .meta-wrap table { border-collapse: collapse; }
+      .data-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+      .data-tbl th, .data-tbl td { border: 1px solid #334155; padding: 6px 8px; vertical-align: top; }
+      .data-tbl th { text-align: center; font-weight: bold; }
+      .watermark { padding: 12px 24px; font-size: 9px; color: #64748b; font-family: monospace; }
+      @media print { .top-bar { display: none; } .wrap { padding: 8mm; } }
+    </style>
+  </head>
+  <body>
+    <div>
+      <div class="top-bar">
+        <div class="top-bar-title">Laporan Daftar Kuesioner Pendaftar</div>
+        <button class="btn-cetak" onclick="window.print()">&#128424; Cetak</button>
+      </div>
+      <div class="wrap">
+        ${
+          gunakanKop
+            ? `<div class="kop">
+                <img src="${logoAbsUrl}" alt="Logo UIKA" onerror="this.style.display='none'" />
+                <div class="kop-text">
+                  <h2>UNIVERSITAS IBN KHALDUN BOGOR</h2>
+                  <p>Jl KH Sholeh Iskandar KM 2 Kedung Badak Bogor</p>
+                  <p>Website :uika-bogor.ac.id/ e-Mail :mail@uika-bogor.ac.id / Telepon :0251-8356884</p>
+                </div>
+              </div>
+              <div class="double-line"></div>`
+            : ''
+        }
+        ${bodyHtml}
+      </div>
+    </div>
+    <div class="watermark">
+      Dicetak oleh: ${getActivePrinterRole()}, pada ${getBuktiPrintTimestamp()} | siakad.uika-bogor.ac.id/spmb/rep_kuisionerpendaftar
+    </div>
+  </body>
+  </html>`;
+};
+
+const PERSENTASE_KUESIONER_TEMPLATE = [
+  {
+    pertanyaan:
+      'Melalui media sosial atau kegiatan apa Anda pertama kali mengetahui informasi tentang Penerimaan Mahasiswa Baru (PMB) Universitas Ibn Khaldun Bogor?',
+    options: [
+      { label: 'Instagram', weight: 0.4 },
+      { label: 'Lainnya', weight: 0.366 },
+      { label: 'Facebook', weight: 0.007 },
+      { label: 'TikTok', weight: 0.104 },
+      { label: 'YouTube', weight: 0.009 },
+      { label: 'Website resmi Universitas Ibn Khaldun Bogor', weight: 0.027 },
+      { label: 'Kegiatan promosi/event yang diadakan UIKA', weight: 0.006 },
+      { label: 'Stand atau kunjungan UIKA ke sekolah', weight: 0.006 },
+      { label: 'Guru/BK sekolah', weight: 0.006 },
+      { label: 'Teman atau keluarga', weight: 0.069 },
+    ],
+  },
+  {
+    pertanyaan:
+      'Siapa yang paling berpengaruh dalam keputusan Anda untuk mendaftar ke Universitas Ibn Khaldun Bogor',
+    options: [
+      { label: 'Orang Tua', weight: 0.846 },
+      { label: 'Teman', weight: 0.081 },
+      { label: 'Guru', weight: 0.059 },
+      { label: 'Konsultan Pendidikan/Bimbel', weight: 0.014 },
+    ],
+  },
+  {
+    pertanyaan:
+      'Bagaimana tingkat kepuasan Anda terhadap layanan PMB Universitas Ibn Khaldun Bogor melalui WhatsApp',
+    options: [
+      { label: 'Sangat Puas', weight: 0.404 },
+      { label: 'Puas', weight: 0.448 },
+      { label: 'Cukup Puas', weight: 0.143 },
+      { label: 'Tidak Puas', weight: 0.005 },
+    ],
+  },
+  {
+    pertanyaan: 'Apakah Anda juga mendaftar di Perguruan Tinggi Swasta lain?',
+    options: [
+      { label: 'Ya', weight: 0.074 },
+      { label: 'Tidak', weight: 0.926 },
+    ],
+  },
+  {
+    pertanyaan:
+      'Bagaimana tingkat kepuasan Anda terhadap penggunaan Aplikasi PMB Universitas Ibn Khaldun Bogor',
+    options: [
+      { label: 'Sangat Puas', weight: 0.365 },
+      { label: 'Puas', weight: 0.512 },
+      { label: 'Cukup Puas', weight: 0.123 },
+      { label: 'Tidak Puas', weight: 0 },
+    ],
+  },
+];
+
+const distributeCounts = (total, options, seedOffset = 0) => {
+  if (total <= 0) {
+    return options.map((o) => ({ label: o.label, jumlah: 0, persentase: '0' }));
+  }
+  const adjustedWeights = options.map((o, idx) => {
+    if (o.weight <= 0) return 0;
+    const jitter = 1 + ((((seedOffset + idx * 7) % 9) - 4) * 0.03);
+    return Math.max(0.001, o.weight * jitter);
+  });
+  const weightSum = adjustedWeights.reduce((s, w) => s + w, 0) || 1;
+  const counts = adjustedWeights.map((w) => Math.floor((total * w) / weightSum));
+  let remainder = total - counts.reduce((s, c) => s + c, 0);
+  const topIdx = adjustedWeights
+    .map((w, idx) => ({ w, idx }))
+    .sort((a, b) => b.w - a.w);
+  let ptr = 0;
+  while (remainder > 0 && topIdx.length > 0) {
+    counts[topIdx[ptr % topIdx.length].idx] += 1;
+    remainder -= 1;
+    ptr += 1;
+  }
+  return options.map((o, idx) => {
+    const jumlah = counts[idx];
+    const pct = total > 0 ? Number(((jumlah / total) * 100).toFixed(2)) : 0;
+    return {
+      label: o.label,
+      jumlah,
+      persentase: String(pct),
+    };
+  });
+};
+
+export const buildPersentaseKuesionerSections = (matchedRows = []) => {
+  if (!Array.isArray(matchedRows) || matchedRows.length === 0) return [];
+
+  const groupsMap = new Map();
+  matchedRows.forEach((item) => {
+    const periode = item.periode || '2026 Ganjil';
+    const jalur = item.jalur || 'SELEKSI MANDIRI';
+    const gelombang = item.gelombang || 'Gelombang 1';
+    const sistemKuliah = item.sistemKuliah || 'Reguler';
+    const key = `${periode}||${jalur}||${gelombang}||${sistemKuliah}`;
+    const cur = groupsMap.get(key) || {
+      id: key.replace(/[^a-z0-9]+/gi, '-').toLowerCase(),
+      periode,
+      jalur,
+      gelombang,
+      sistemKuliah,
+      totalResponden: 0,
+    };
+    cur.totalResponden += 1;
+    groupsMap.set(key, cur);
+  });
+
+  const jalurPriority = (jalur = '') => {
+    const u = jalur.toUpperCase();
+    if (u.includes('SELEKSI MANDIRI')) return 0;
+    if (u.includes('DISABILITAS')) return 1;
+    if (u.includes('BEASISWA KIP')) return 2;
+    if (u.includes('PRESTASI')) return 3;
+    if (u.includes('PPG')) return 4;
+    if (u.includes('PASCASARJANA')) return 5;
+    return 6;
+  };
+
+  const sortedGroups = Array.from(groupsMap.values()).sort((a, b) => {
+    const pDiff = b.periode.localeCompare(a.periode);
+    if (pDiff !== 0) return pDiff;
+    const jDiff = jalurPriority(a.jalur) - jalurPriority(b.jalur);
+    if (jDiff !== 0) return jDiff;
+    const jNameDiff = a.jalur.localeCompare(b.jalur);
+    if (jNameDiff !== 0) return jNameDiff;
+    const gDiff = a.gelombang.localeCompare(b.gelombang);
+    if (gDiff !== 0) return gDiff;
+    if (a.sistemKuliah === 'Reguler' && b.sistemKuliah !== 'Reguler') return -1;
+    if (b.sistemKuliah === 'Reguler' && a.sistemKuliah !== 'Reguler') return 1;
+    return a.sistemKuliah.localeCompare(b.sistemKuliah);
+  });
+
+  return sortedGroups.map((grp, gIdx) => ({
+    ...grp,
+    questions: PERSENTASE_KUESIONER_TEMPLATE.map((q, qIdx) => ({
+      pertanyaan: q.pertanyaan,
+      options: distributeCounts(grp.totalResponden, q.options, gIdx * 11 + qIdx * 3),
+    })),
+  }));
+};
+
+export const buildPersentaseKuesionerHtml = ({
+  sections = [],
+  gunakanKop = true,
+  logoAbsUrl = '',
+}) => {
+  const kopHtml = gunakanKop
+    ? `<div class="kop">
+        <img src="${logoAbsUrl}" alt="Logo UIKA" onerror="this.style.display='none'" />
+        <div class="kop-text">
+          <h2>UNIVERSITAS IBN KHALDUN BOGOR</h2>
+          <p>Jl KH Sholeh Iskandar KM 2 Kedung Badak Bogor</p>
+          <p>Website :uika-bogor.ac.id/ e-Mail :mail@uika-bogor.ac.id / Telepon :0251-8356884</p>
+        </div>
+      </div>
+      <div class="double-line"></div>`
+    : '';
+
+  const contentHtml =
+    sections.length === 0
+      ? `${kopHtml}<div class="empty-banner">Tidak ada data yang ditemukan</div>`
+      : sections
+          .map(
+            (sec) => `
+        <section class="sec-page">
+          ${kopHtml}
+          <h1 class="doc-title">REKAP PERSENTASE KUESIONER</h1>
+          <div class="meta-wrap">
+            <table>
+              <tr><td style="width:160px;padding:2px 4px;">Periode Pendaftaran</td><td style="padding:2px 6px;">:</td><td style="padding:2px 4px;">${sec.periode}</td></tr>
+              <tr><td style="width:160px;padding:2px 4px;">Sistem Kuliah</td><td style="padding:2px 6px;">:</td><td style="padding:2px 4px;">${sec.sistemKuliah}</td></tr>
+            </table>
+            <table>
+              <tr><td style="width:160px;padding:2px 4px;">Jalur Pendaftaran</td><td style="padding:2px 6px;">:</td><td style="padding:2px 4px;text-transform:uppercase;">${sec.jalur}</td></tr>
+              <tr><td style="width:160px;padding:2px 4px;">Gelombang</td><td style="padding:2px 6px;">:</td><td style="padding:2px 4px;">${sec.gelombang}</td></tr>
+            </table>
+          </div>
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th style="width:36px;">No</th>
+                <th>Pertanyaan</th>
+                <th style="width:235px;">Pilihan Jawaban</th>
+                <th style="width:68px;">Jumlah</th>
+                <th style="width:96px;">Persentase (%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sec.questions
+                .map((q, qIdx) =>
+                  q.options
+                    .map(
+                      (opt, optIdx) => `
+                    <tr>
+                      ${
+                        optIdx === 0
+                          ? `<td rowspan="${q.options.length}" style="text-align:center;">${qIdx + 1}</td>
+                             <td rowspan="${q.options.length}">${q.pertanyaan}</td>`
+                          : ''
+                      }
+                      <td>${opt.label}</td>
+                      <td style="text-align:center;">${opt.jumlah}</td>
+                      <td style="text-align:center;">${opt.persentase}</td>
+                    </tr>`
+                    )
+                    .join('')
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </section>`
+          )
+          .join('');
+
+  return `<!DOCTYPE html>
+  <html lang="id">
+  <head>
+    <meta charset="UTF-8">
+    <title>Rekap Persentase Kuesioner</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 0; background: #ffffff; color: #0f172a; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; }
+      .top-bar { background: #f5f6f8; border-bottom: 1px solid #e2e8f0; padding: 13px 40px; display: flex; justify-content: space-between; align-items: center; }
+      .top-bar-title { font-size: 17px; color: #64748b; }
+      .btn-cetak { background: #5bc0de; color: #fff; border: none; border-radius: 3px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+      .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px; width: 100%; }
+      .sec-page { margin-bottom: 48px; page-break-after: always; }
+      .kop { display: flex; align-items: center; gap: 16px; padding-bottom: 10px; }
+      .kop img { width: 82px; height: 82px; object-fit: contain; margin-left: 8px; }
+      .kop-text { flex: 1; text-align: center; padding-right: 60px; }
+      .kop-text h2 { margin: 0; font-size: 20px; letter-spacing: 0.4px; }
+      .kop-text p { margin: 2px 0 0 0; font-size: 11.5px; color: #334155; }
+      .double-line { border-top: 2px solid #64748b; border-bottom: 1px solid #64748b; height: 4px; margin-bottom: 14px; }
+      .empty-banner { background: #fcf8e3; border: 1px solid #faebcc; color: #8a6d3b; text-align: center; padding: 14px; font-size: 13px; font-weight: bold; border-radius: 2px; }
+      .doc-title { text-align: center; font-size: 14px; font-weight: bold; margin: 14px 0 18px 0; text-transform: uppercase; }
+      .meta-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 12px; margin-bottom: 16px; }
+      .meta-wrap table { border-collapse: collapse; }
+      .data-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+      .data-tbl th, .data-tbl td { border: 1px solid #334155; padding: 5px 8px; vertical-align: top; }
+      .data-tbl th { text-align: center; font-weight: bold; }
+      .watermark { padding: 12px 24px; font-size: 9px; color: #64748b; font-family: monospace; }
+      @media print { .top-bar { display: none; } .wrap { padding: 8mm; } }
+    </style>
+  </head>
+  <body>
+    <div>
+      <div class="top-bar">
+        <div class="top-bar-title">Rekap Persentase Kuesioner</div>
+        <button class="btn-cetak" onclick="window.print()">&#128424; Cetak</button>
+      </div>
+      <div class="wrap">${contentHtml}</div>
+    </div>
+    <div class="watermark">
+      Dicetak oleh: ${getActivePrinterRole()}, pada ${getBuktiPrintTimestamp()} | siakad.uika-bogor.ac.id/spmb/rep_persentasekuesioner
+    </div>
+  </body>
+  </html>`;
+};
+
+export const LAPORAN_MANUAL_PERIODE_OPTIONS = [
+  '-- Semua Pilihan --',
+  '2027 Genap',
+  '2027 Ganjil',
+  '2026 Genap',
+  '2026 Ganjil',
+  '2025 Genap',
+  '2025 Ganjil',
+  '2024 Pendek',
+  '2024 Genap',
+  '2024 Ganjil',
+  '2023 Pendek',
+  '2023 Genap',
+  '2023 Ganjil',
+  '2022 Pendek',
+  '2022 Genap',
+  '2022 Ganjil',
+];
+
+export const LAPORAN_MANUAL_PRODI_OPTIONS = [
+  '-- Semua Pilihan --',
+  ...SELEKSI_PRODI_DITERIMA_TREE.filter((item) => item.startsWith('--- ')).map((item) =>
+    stripJenjangProdi(item.replace(/^---\s*/, '').trim())
+  ),
+];
+
+export const computePerbandinganPmbRows = (selectedPeriode = '', selectedProdi = '') => {
+  if (!selectedPeriode || selectedPeriode.startsWith('--')) return [];
+
+  const parts = selectedPeriode.trim().split(/\s+/);
+  const yearNum = Number(parts[0]) || 2027;
+  const semLabel = parts[1] || 'Genap';
+  const targetPeriods = [
+    `${yearNum} ${semLabel}`,
+    `${yearNum - 1} ${semLabel}`,
+    `${yearNum - 2} ${semLabel}`,
+  ];
+
+  const prodiFilterKey =
+    selectedProdi && !selectedProdi.startsWith('--') ? normalizeProdiKey(selectedProdi) : '';
+
+  const calcStatsForPeriod = (periodeStr) => {
+    const items = NORMALIZED_PENDAFTAR.filter((item) => {
+      if (item.periode !== periodeStr) return false;
+      if (prodiFilterKey) {
+        const hay = normalizeProdiKey(
+          stripJenjangProdi(
+            `${item.prodi1 || ''} ${item.prodi2 || ''} ${item.prodi3 || ''} ${item.prodiDiterima || ''}`
+          )
+        );
+        if (!hay.includes(prodiFilterKey)) return false;
+      }
+      return true;
+    });
+
+    let totalPeminat = items.length;
+    let totalPendaftar = 0;
+    let lengkapAdm = 0;
+    let belumLengkapAdm = 0;
+    let lulusMandiri = 0;
+    let prosesBeasiswa = 0;
+    let lulusBeasiswa = 0;
+    let tidakLulusBeasiswa = 0;
+    let daftarUlangMandiri = 0;
+    let regulerDiterima = 0;
+    let pascaDiterima = 0;
+
+    items.forEach((item) => {
+      const st = item.statuses || [];
+      const isAktif =
+        st.includes('Akun Aktif (Pendaftar)') || !st.includes('Akun Belum Aktif (Peminat)');
+      const isFinal = st.includes('Sudah Finalisasi');
+      const isNim = st.includes('Sudah Memiliki NIM') || (item.nim && item.nim !== '-');
+      const isDu = isNim || st.includes('Sudah Daftar Ulang');
+      const isLulus = isDu || st.includes('Lulus');
+
+      const jalurUpper = (item.jalur || '').toUpperCase();
+      const isMandiri = jalurUpper.includes('MANDIRI');
+      const isBeasiswa =
+        jalurUpper.includes('KIP') ||
+        jalurUpper.includes('BEASISWA') ||
+        jalurUpper.includes('PRESTASI') ||
+        Boolean(item.bidikmisi);
+      const isPasca =
+        jalurUpper.includes('PASCASARJANA') ||
+        /^(S2|S3)\b/i.test(item.prodi1 || '') ||
+        /^(S2|S3)\b/i.test(item.prodiDiterima || '');
+      const isReguler = (item.sistemKuliah || '').toLowerCase() === 'reguler';
+
+      if (isAktif) {
+        totalPendaftar += 1;
+        if (isFinal) lengkapAdm += 1;
+        else belumLengkapAdm += 1;
+      }
+
+      if (isMandiri && isLulus) lulusMandiri += 1;
+      if (isBeasiswa && isAktif) prosesBeasiswa += 1;
+      if (isBeasiswa && isLulus) lulusBeasiswa += 1;
+      if (isBeasiswa && isAktif && !isLulus) tidakLulusBeasiswa += 1;
+      if (isMandiri && isDu) daftarUlangMandiri += 1;
+      if (isReguler && isLulus && !isPasca) regulerDiterima += 1;
+      if (isPasca && isLulus) pascaDiterima += 1;
+    });
+
+    return [
+      totalPeminat,
+      totalPendaftar,
+      lengkapAdm,
+      belumLengkapAdm,
+      lulusMandiri,
+      prosesBeasiswa,
+      lulusBeasiswa,
+      tidakLulusBeasiswa,
+      daftarUlangMandiri,
+      regulerDiterima,
+      pascaDiterima,
+    ];
+  };
+
+  const [p1, p2, p3] = targetPeriods.map(calcStatsForPeriod);
+  const labels = [
+    'Total Peminat',
+    'Total Pendaftar',
+    'Lengkap Administrasi',
+    'Belum Lengkap Administrasi',
+    'Lulus Seleksi Mandiri',
+    'Proses Beasiswa',
+    'Lulus Seleksi Beasiswa',
+    'Tidak Lulus / Belum Seleksi Beasiswa',
+    'Total Mahasiswa Daftar Ulang Mandiri',
+    'Total Mahasiswa Reguler yang di Terima',
+    'Total Mahasiswa Pascasarjana yang di Terima',
+  ];
+
+  return labels.map((keterangan, idx) => ({
+    no: idx + 1,
+    keterangan,
+    periode1: p1[idx],
+    periode2: p2[idx],
+    periode3: p3[idx],
+  }));
+};
+
+const normalizeProdiKey = (str = '') =>
+  String(str)
+    .toLowerCase()
+    .replace(/[`'’]/g, "'")
+    .replace(/umroh/g, 'umrah')
+    .replace(/\(2\)/g, '(s2)')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 const applyCommonFilters = (list, filters) =>
   list.filter((item) => {
@@ -1197,11 +2345,28 @@ export const LAPORAN_CONFIGS = {
             : [item.prodi1].filter(Boolean);
         const jkShort =
           (f.jenisKelamin || item.jenisKelamin || '').toLowerCase().startsWith('p') ? 'P' : 'L';
-        const nimVal = item.nim && item.nim !== '-' ? item.nim : '-';
-        const noUjianVal = item.noUjian || item.kode;
+        const statuses = item.statuses || [];
+        const isFinalisasi =
+          statuses.includes('Sudah Finalisasi') ||
+          statuses.includes('Lulus') ||
+          statuses.includes('Sudah Daftar Ulang') ||
+          statuses.includes('Sudah Memiliki NIM');
+        const isDiterima =
+          statuses.includes('Lulus') ||
+          statuses.includes('Sudah Daftar Ulang') ||
+          statuses.includes('Sudah Memiliki NIM');
+        const nimVal = item.nim && item.nim !== '-' ? item.nim : '';
+        const noUjianVal = isFinalisasi ? item.kode : '';
+        const prodiDiterimaVal = isDiterima
+          ? item.prodiDiterima && item.prodiDiterima !== '-'
+            ? item.prodiDiterima
+            : prodiArr[0] || ''
+          : '';
 
         return {
           ...item,
+          noUjian: noUjianVal,
+          nim: nimVal,
           pendaftarDisplay: [
             f.nama || item.nama,
             `No. Pendaftar: ${item.kode}`,
@@ -1215,8 +2380,7 @@ export const LAPORAN_CONFIGS = {
             `Sistem Kuliah: ${item.sistemKuliah}`,
           ].join('\n'),
           prodiPilihan: prodiArr.map((pr, idx) => `Pilihan ${idx + 1}: ${pr}`).join('\n'),
-          prodiDiterima:
-            item.prodiDiterima && item.prodiDiterima !== '-' ? item.prodiDiterima : prodiArr[0] || '-',
+          prodiDiterima: prodiDiterimaVal,
           jenisKelamin: jkShort,
           identitas: [
             `Tempat Lahir: ${(f.tempatLahir || 'BOGOR').toUpperCase()}`,
@@ -1247,6 +2411,10 @@ export const LAPORAN_CONFIGS = {
     groupKey: 'pendaftar',
     groupLabel: 'Pendaftar',
     title: 'Laporan UKT Pendaftar',
+    reportTitle: 'Laporan UKT Pendaftar',
+    underlineTitle: true,
+    emptyBannerAboveKop: true,
+    hideNoColumn: true,
     breadcrumbLabel: 'UKT',
     siakadPath: 'repp_uktpendaftar',
     repPath: 'rep_uktpendaftar',
@@ -1254,103 +2422,253 @@ export const LAPORAN_CONFIGS = {
     defaultJalur: 'SBMPTN',
     defaultGelombang: 'Gelombang 1',
     defaultSistemKuliah: 'Reguler',
+    defaultProdiDiterima: '-- Pilih Prodi Diterima --',
     fields: [
       'periodeNoPrefix',
       'jalurUktNoPrefix',
       'gelombangNoPrefix',
       'sistemKuliahNoPrefix',
-      'prodiDiterima',
+      'prodiDiterimaTree',
       'kelompokUkt',
     ],
-    columns: [
-      { key: 'kode', label: 'ID Pendaftar', align: 'center' },
-      { key: 'nama', label: 'Nama Pendaftar' },
-      { key: 'prodiDiterima', label: 'Prodi Diterima' },
-      { key: 'uktKelompok', label: 'Kelompok UKT' },
-      { key: 'nominalFormatted', label: 'Nominal UKT', align: 'right' },
-      { key: 'statusValidasi', label: 'Status Validasi', align: 'center' },
-    ],
+    getReportHeaderTitle: (filters) =>
+      `Laporan UKT Pendaftar\nPeriode ${filters.periode || '2027 Genap'}`,
+    getTopBannerRow: (filters) =>
+      `Kelompok : ${
+        !filters.kelompokUkt || filters.kelompokUkt.startsWith('--')
+          ? 'Semua Kelompok UKT'
+          : filters.kelompokUkt
+      }`,
+    isEmptyData: (rows) =>
+      rows.every(
+        (r) =>
+          Number(r.daftarUlang || 0) === 0 &&
+          Number(r.memilikiNim || 0) === 0 &&
+          Number(r.menjadiMahasiswa || 0) === 0
+      ),
     getMetaGrid: (filters) => ({
       left: [
-        { label: 'Jalur', value: filters.jalur || 'Semua Jalur' },
-        { label: 'Sistem Kuliah', value: filters.sistemKuliah || 'Semua Sistem Kuliah' },
-        {
-          label: 'Kelompok UKT',
-          value:
-            filters.kelompokUkt && !filters.kelompokUkt.startsWith('--')
-              ? filters.kelompokUkt
-              : 'Semua Kelompok UKT',
-        },
-      ],
-      right: [
-        { label: 'Gelombang', value: filters.gelombang || 'Semua Gelombang' },
+        { label: 'Periode', value: filters.periode || '-' },
+        { label: 'Jalur', value: filters.jalur || '-' },
         {
           label: 'Prodi Diterima',
           value:
-            filters.prodiDiterima && !filters.prodiDiterima.startsWith('--')
-              ? filters.prodiDiterima
-              : 'Semua Prodi',
+            !filters.prodiDiterima ||
+            filters.prodiDiterima.startsWith('--') ||
+            filters.prodiDiterima === 'Universitas Ibn Khaldun'
+              ? 'Semua Prodi'
+              : filters.prodiDiterima,
         },
       ],
+      right: [
+        { label: 'Gelombang', value: filters.gelombang || '-' },
+        { label: 'Sistem Kuliah', value: filters.sistemKuliah || '-' },
+      ],
     }),
-    buildRows: (filters) =>
-      applyCommonFilters(NORMALIZED_PENDAFTAR, {
-        ...filters,
-        prodi: filters.prodiDiterima,
-      })
-        .filter((item) => {
-          if (
-            filters.kelompokUkt &&
-            !filters.kelompokUkt.startsWith('--') &&
-            item.uktKelompok !== filters.kelompokUkt
-          ) {
-            return false;
-          }
-          return true;
-        })
-        .slice(0, 35)
-        .map((item, idx) => ({
-          ...item,
-          nominalFormatted: formatRupiah(item.uktNominal),
-          statusValidasi: idx % 3 === 0 ? 'Menunggu Verifikasi' : 'Tervalidasi',
-        })),
+    columns: [
+      { key: 'programStudi', label: 'Program Studi' },
+      { key: 'daftarUlang', label: 'Daftar Ulang', align: 'center' },
+      { key: 'memilikiNim', label: 'Memiliki NIM', align: 'center' },
+      { key: 'menjadiMahasiswa', label: 'Menjadi Mahasiswa', align: 'center' },
+    ],
+    buildRows: (filters) => {
+      const matched = NORMALIZED_PENDAFTAR.filter((item) => {
+        if (
+          filters.periode &&
+          !filters.periode.startsWith('--') &&
+          item.periode !== filters.periode
+        ) {
+          return false;
+        }
+        if (
+          filters.jalur &&
+          !filters.jalur.startsWith('--') &&
+          item.jalur.toLowerCase() !== filters.jalur.toLowerCase()
+        ) {
+          return false;
+        }
+        if (
+          filters.gelombang &&
+          !filters.gelombang.startsWith('--') &&
+          item.gelombang !== filters.gelombang
+        ) {
+          return false;
+        }
+        if (
+          filters.sistemKuliah &&
+          !filters.sistemKuliah.startsWith('--') &&
+          item.sistemKuliah.toLowerCase() !== filters.sistemKuliah.toLowerCase()
+        ) {
+          return false;
+        }
+        if (
+          filters.kelompokUkt &&
+          !filters.kelompokUkt.startsWith('--') &&
+          item.uktKelompok !== filters.kelompokUkt
+        ) {
+          return false;
+        }
+        return true;
+      });
+
+      const countsByProdi = new Map();
+      matched.forEach((item) => {
+        const key = (
+          item.prodiDiterima && item.prodiDiterima !== '-' ? item.prodiDiterima : item.prodi1 || ''
+        )
+          .trim()
+          .toLowerCase();
+        if (!key) return;
+        const cur = countsByProdi.get(key) || { du: 0, nim: 0, mhs: 0 };
+        const statuses = item.statuses || [];
+        const hasNim = statuses.includes('Sudah Memiliki NIM') || (item.nim && item.nim !== '-');
+        const hasDu = hasNim || statuses.includes('Sudah Daftar Ulang');
+        if (hasDu) cur.du += 1;
+        if (hasNim) {
+          cur.nim += 1;
+          cur.mhs += 1;
+        }
+        countsByProdi.set(key, cur);
+      });
+
+      // Bangun pohon hierarki: Universitas -> Fakultas -> Prodi
+      const treeItems = SELEKSI_PRODI_DITERIMA_TREE.filter(
+        (opt) => opt !== '-- Semua Prodi Diterima --'
+      );
+      const faculties = [];
+      let currentFac = null;
+
+      treeItems.forEach((raw) => {
+        if (raw === 'Universitas Ibn Khaldun') return;
+        if (raw.startsWith('-- ') && !raw.startsWith('--- ')) {
+          const facName = raw.replace(/^--\s*/, '').trim();
+          currentFac = { name: facName, prodis: [], du: 0, nim: 0, mhs: 0 };
+          faculties.push(currentFac);
+        } else if (raw.startsWith('--- ') && currentFac) {
+          const prodiName = raw.replace(/^---\s*/, '').trim();
+          const stats = countsByProdi.get(prodiName.toLowerCase()) || { du: 0, nim: 0, mhs: 0 };
+          currentFac.prodis.push({
+            name: prodiName,
+            du: stats.du,
+            nim: stats.nim,
+            mhs: stats.mhs,
+          });
+          currentFac.du += stats.du;
+          currentFac.nim += stats.nim;
+          currentFac.mhs += stats.mhs;
+        }
+      });
+
+      const selectedProdi = filters.prodiDiterima;
+      const hasSpecificFilter =
+        selectedProdi &&
+        !selectedProdi.startsWith('--') &&
+        selectedProdi !== 'Universitas Ibn Khaldun';
+
+      const visibleFaculties = hasSpecificFilter
+        ? faculties
+            .map((fac) => {
+              if (fac.name.toLowerCase() === selectedProdi.toLowerCase()) return fac;
+              const matchedProdis = fac.prodis.filter(
+                (p) => p.name.toLowerCase() === selectedProdi.toLowerCase()
+              );
+              if (matchedProdis.length === 0) return null;
+              return {
+                name: fac.name,
+                prodis: matchedProdis,
+                du: matchedProdis.reduce((s, p) => s + p.du, 0),
+                nim: matchedProdis.reduce((s, p) => s + p.nim, 0),
+                mhs: matchedProdis.reduce((s, p) => s + p.mhs, 0),
+              };
+            })
+            .filter(Boolean)
+        : faculties;
+
+      const totalDu = visibleFaculties.reduce((s, f) => s + f.du, 0);
+      const totalNim = visibleFaculties.reduce((s, f) => s + f.nim, 0);
+      const totalMhs = visibleFaculties.reduce((s, f) => s + f.mhs, 0);
+
+      const rows = [
+        {
+          id: 'ukt-univ',
+          programStudi: 'Universitas Ibn Khaldun',
+          daftarUlang: totalDu,
+          memilikiNim: totalNim,
+          menjadiMahasiswa: totalMhs,
+          rowBold: true,
+          rowIndent: 0,
+        },
+      ];
+
+      visibleFaculties.forEach((fac, fIdx) => {
+        rows.push({
+          id: `ukt-fac-${fIdx}`,
+          programStudi: fac.name,
+          daftarUlang: fac.du,
+          memilikiNim: fac.nim,
+          menjadiMahasiswa: fac.mhs,
+          rowBold: true,
+          rowIndent: 1,
+        });
+        fac.prodis.forEach((pr, pIdx) => {
+          rows.push({
+            id: `ukt-prodi-${fIdx}-${pIdx}`,
+            programStudi: pr.name,
+            daftarUlang: pr.du,
+            memilikiNim: pr.nim,
+            menjadiMahasiswa: pr.mhs,
+            rowBold: false,
+            rowIndent: 2,
+          });
+        });
+      });
+
+      return rows;
+    },
   },
   'pendaftar/bidikmisi': {
     groupKey: 'pendaftar',
     groupLabel: 'Pendaftar',
     title: 'Laporan Pendaftar KIP Kuliah',
+    reportTitle: 'Laporan Pendaftar KIP Kuliah',
     breadcrumbLabel: 'Bidikmisi',
     siakadPath: 'repp_pendaftarbidikmisi',
     repPath: 'rep_pendaftarbidikmisi',
-    defaultPeriode: '-- Pilih Periode --',
+    defaultPeriode: '2027 Genap',
+    defaultProdiDiterima: '-- Pilih Prodi Diterima --',
     fields: [
       'periodePilih',
       'gelombang',
       'jalur',
       'sistemKuliah',
-      'prodiDiterima',
+      'prodiDiterimaTree',
       'statusBidikmisi',
     ],
+    getReportHeaderTitle: (filters) =>
+      filters.periode && !filters.periode.startsWith('--')
+        ? `Laporan Pendaftar KIP Kuliah Periode ${filters.periode}`
+        : 'Laporan Pendaftar KIP Kuliah',
     columns: [
-      { key: 'kode', label: 'ID Pendaftar', align: 'center' },
-      { key: 'nama', label: 'Nama Pendaftar' },
-      { key: 'sekolah', label: 'Asal Sekolah' },
-      { key: 'prodiDiterima', label: 'Prodi Diterima' },
-      { key: 'skorKip', label: 'Poin KIP', align: 'center' },
-      { key: 'rekomendasiKip', label: 'Status KIP Kuliah', align: 'center' },
+      { key: 'kode', label: 'Kode Pendaftar', align: 'center' },
+      { key: 'nama', label: 'Nama' },
+      { key: 'jkShort', label: 'JK', align: 'center' },
+      { key: 'prodiDiterimaDisplay', label: 'Prodi Diterima' },
+      { key: 'isLulusKip', label: 'Lulus?', align: 'center', isBoolMark: true },
     ],
     getMetaGrid: (filters) => ({
       left: [
         {
-          label: 'Jalur Pendaftar',
-          value: filters.jalur && !filters.jalur.startsWith('--') ? filters.jalur : 'Semua Jalur',
+          label: 'Unit Kerja',
+          value:
+            filters.prodiDiterima &&
+            !filters.prodiDiterima.startsWith('--') &&
+            filters.prodiDiterima !== 'Universitas Ibn Khaldun'
+              ? filters.prodiDiterima
+              : 'Semua',
         },
         {
-          label: 'Sistem Kuliah',
-          value:
-            filters.sistemKuliah && !filters.sistemKuliah.startsWith('--')
-              ? filters.sistemKuliah
-              : 'Semua Sistem Kuliah',
+          label: 'Jalur',
+          value: filters.jalur && !filters.jalur.startsWith('--') ? filters.jalur : 'Semua Jalur',
         },
         {
           label: 'Status',
@@ -1369,24 +2687,50 @@ export const LAPORAN_CONFIGS = {
               : 'Semua Gelombang',
         },
         {
-          label: 'Prodi Diterima',
+          label: 'Sistem',
           value:
-            filters.prodiDiterima && !filters.prodiDiterima.startsWith('--')
-              ? filters.prodiDiterima
-              : 'Semua Prodi',
+            filters.sistemKuliah && !filters.sistemKuliah.startsWith('--')
+              ? filters.sistemKuliah
+              : 'Semua Sistem',
         },
       ],
     }),
     buildRows: (filters) =>
       applyCommonFilters(NORMALIZED_PENDAFTAR, {
         ...filters,
-        prodi: filters.prodiDiterima,
+        prodi:
+          filters.prodiDiterima &&
+          !filters.prodiDiterima.startsWith('--') &&
+          filters.prodiDiterima !== 'Universitas Ibn Khaldun'
+            ? filters.prodiDiterima
+            : '-- Pilih Unit / Program Studi --',
       })
         .filter((item) => item.isKip)
-        .map((item) => ({
-          ...item,
-          rekomendasiKip: item.skorKip >= 75 ? 'Direkomendasikan' : 'Dalam Peninjauan',
-        }))
+        .map((item, idx) => {
+          const statuses = item.statuses || [];
+          const isLulusKip =
+            statuses.includes('Lulus') ||
+            statuses.includes('Sudah Daftar Ulang') ||
+            statuses.includes('Sudah Memiliki NIM');
+          const hasProdiDiterima = isLulusKip || idx % 5 !== 4;
+          const rekomendasiKip = isLulusKip
+            ? 'Diterima'
+            : item.skorKip >= 75
+              ? 'Direkomendasikan'
+              : 'Dalam Peninjauan';
+
+          return {
+            ...item,
+            jkShort: item.jenisKelamin === 'Perempuan' ? 'P' : 'L',
+            prodiDiterimaDisplay: hasProdiDiterima
+              ? item.prodiDiterima && item.prodiDiterima !== '-'
+                ? item.prodiDiterima
+                : item.prodi1 || ''
+              : '',
+            isLulusKip,
+            rekomendasiKip,
+          };
+        })
         .filter((item) => {
           if (
             filters.statusBidikmisi &&
@@ -1403,6 +2747,10 @@ export const LAPORAN_CONFIGS = {
     groupKey: 'pendaftar',
     groupLabel: 'Pendaftar',
     title: 'Laporan Tahap Pendaftar',
+    reportTitle: 'Laporan Tahap Pendaftar',
+    underlineTitle: true,
+    hideEmptyBanner: true,
+    emptyRowText: 'Data Pendaftar Tidak Ditemukan',
     breadcrumbLabel: 'Pendaftar Per Tahap',
     siakadPath: 'repp_tahappendaftar',
     repPath: 'rep_tahappendaftar',
@@ -1410,73 +2758,106 @@ export const LAPORAN_CONFIGS = {
     defaultJalur: 'SBMPTN',
     defaultGelombang: 'Gelombang 1',
     defaultSistemKuliah: 'Reguler',
+    defaultProdiDiterima: '-- Pilih Prodi Diterima --',
     fields: [
       'periodeNoPrefix',
       'jalurNoPrefix',
       'gelombangNoPrefix',
       'sistemKuliahNoPrefix',
-      'prodiDiterima',
+      'prodiDiterimaTree',
       'tampilkanTanggal',
       'tglDaftarAwal',
       'tglDaftarAkhir',
     ],
+    getReportHeaderTitle: (filters) =>
+      `Laporan Tahap Pendaftar\nPeriode ${filters.periode || '2027 Genap'}`,
     columns: [
       { key: 'kode', label: 'ID Pendaftar', align: 'center' },
       { key: 'nama', label: 'Nama Pendaftar' },
-      { key: 'prodiDiterima', label: 'Prodi Diterima' },
-      { key: 'tahapDaftar', label: 'Daftar', align: 'center' },
-      { key: 'tahapFinalisasi', label: 'Finalisasi', align: 'center' },
-      { key: 'tahapLulus', label: 'Lulus', align: 'center' },
-      { key: 'tahapDaftarUlang', label: 'Daftar Ulang', align: 'center' },
+      { key: 'nimDisplay', label: 'NIM Pendaftar', align: 'center' },
+      { key: 'email', label: 'Email' },
+      { key: 'telepon', label: 'No. HP' },
+      { key: 'telpon', label: 'Telpon' },
+      { key: 'kipKuliahCol', label: 'KIP Kuliah', align: 'center' },
+      { key: 'sumber', label: 'Sumber', align: 'center' },
+      { key: 'daftarUlangCol', label: 'Daftar Ulang', align: 'center' },
+      { key: 'finalisasiCol', label: 'Finalisasi Data', align: 'center' },
+      { key: 'biodataCol', label: 'Mengisi Biodata', align: 'center' },
+      { key: 'aktifCol', label: 'Aktif', align: 'center' },
+      { key: 'sistemKuliah', label: 'Sesi Kuliah', align: 'center' },
+      { key: 'gelombang', label: 'Gelombang', align: 'center' },
+      { key: 'jalur', label: 'Jalur Pendaftaran' },
+      { key: 'prodiDiterimaDisplay', label: 'Pilihan diterima' },
     ],
-    getColumns: (filters) => {
-      const base = [
-        { key: 'kode', label: 'ID Pendaftar', align: 'center' },
-        { key: 'nama', label: 'Nama Pendaftar' },
-        { key: 'prodiDiterima', label: 'Prodi Diterima' },
-        { key: 'tahapDaftar', label: 'Daftar', align: 'center' },
-        { key: 'tahapFinalisasi', label: 'Finalisasi', align: 'center' },
-        { key: 'tahapLulus', label: 'Lulus', align: 'center' },
-        { key: 'tahapDaftarUlang', label: 'Daftar Ulang', align: 'center' },
-      ];
-      if (filters.tampilkanTanggal) {
-        return [
-          ...base,
-          { key: 'tglDaftar', label: 'Tgl. Daftar', align: 'center' },
-          { key: 'tglDaftarUlang', label: 'Tgl. Daftar Ulang', align: 'center' },
-        ];
-      }
-      return base;
-    },
     getMetaGrid: (filters) => ({
       left: [
-        { label: 'Jalur Pendaftar', value: filters.jalur || 'Semua Jalur' },
-        { label: 'Sistem Kuliah', value: filters.sistemKuliah || 'Semua Sistem Kuliah' },
-      ],
-      right: [
-        { label: 'Gelombang', value: filters.gelombang || 'Semua Gelombang' },
+        { label: 'Periode', value: filters.periode || '-' },
+        { label: 'Jalur', value: filters.jalur || 'Semua Jalur' },
         {
           label: 'Prodi Diterima',
           value:
-            filters.prodiDiterima && !filters.prodiDiterima.startsWith('--')
+            filters.prodiDiterima &&
+            !filters.prodiDiterima.startsWith('--') &&
+            filters.prodiDiterima !== 'Universitas Ibn Khaldun'
               ? filters.prodiDiterima
               : 'Semua Prodi',
         },
       ],
+      right: [
+        { label: 'Gelombang', value: filters.gelombang || 'Semua Gelombang' },
+        { label: 'Sistem Kuliah', value: filters.sistemKuliah || 'Semua Sistem Kuliah' },
+      ],
     }),
-    buildRows: (filters) =>
-      applyCommonFilters(NORMALIZED_PENDAFTAR, {
+    buildRows: (filters) => {
+      const sumberPool = ['Website', 'Online', 'ODS', 'Maukuliah'];
+      const showDates = Boolean(filters.tampilkanTanggal);
+
+      return applyCommonFilters(NORMALIZED_PENDAFTAR, {
         ...filters,
-        prodi: filters.prodiDiterima,
+        prodi:
+          filters.prodiDiterima &&
+          !filters.prodiDiterima.startsWith('--') &&
+          filters.prodiDiterima !== 'Universitas Ibn Khaldun'
+            ? filters.prodiDiterima
+            : '-- Pilih Unit / Program Studi --',
       })
         .slice(0, 40)
-        .map((item) => ({
-          ...item,
-          tahapDaftar: item.statuses.includes('Akun Aktif (Pendaftar)') ? '✓' : '-',
-          tahapFinalisasi: item.statuses.includes('Sudah Finalisasi') ? '✓' : '-',
-          tahapLulus: item.statuses.includes('Lulus') ? '✓' : '-',
-          tahapDaftarUlang: item.statuses.includes('Sudah Daftar Ulang') ? '✓' : '-',
-        })),
+        .map((item, idx) => {
+          const statuses = item.statuses || [];
+          const isAktif =
+            statuses.includes('Akun Aktif (Pendaftar)') ||
+            statuses.includes('Sudah Finalisasi') ||
+            statuses.includes('Lulus') ||
+            statuses.includes('Sudah Daftar Ulang') ||
+            statuses.includes('Sudah Memiliki NIM');
+          const isBiodata = isAktif;
+          const isFinalisasi =
+            statuses.includes('Sudah Finalisasi') ||
+            statuses.includes('Lulus') ||
+            statuses.includes('Sudah Daftar Ulang') ||
+            statuses.includes('Sudah Memiliki NIM');
+          const isDU =
+            statuses.includes('Sudah Daftar Ulang') || statuses.includes('Sudah Memiliki NIM');
+          const isLulus = isDU || statuses.includes('Lulus');
+
+          return {
+            ...item,
+            nimDisplay: item.nim && item.nim !== '-' ? item.nim : '-',
+            telpon: '-',
+            kipKuliahCol: item.isKip ? 'Ya' : 'Tidak',
+            sumber: sumberPool[idx % sumberPool.length],
+            daftarUlangCol: isDU ? (showDates ? item.tglDaftarUlang || item.tglDaftar : '✓') : '-',
+            finalisasiCol: isFinalisasi ? (showDates ? item.tglDaftar : '✓') : '-',
+            biodataCol: isBiodata ? (showDates ? item.tglDaftar : '✓') : '-',
+            aktifCol: isAktif ? (showDates ? item.tglDaftar : '✓') : '-',
+            prodiDiterimaDisplay: isLulus
+              ? item.prodiDiterima && item.prodiDiterima !== '-'
+                ? item.prodiDiterima
+                : item.prodi1 || ''
+              : '',
+          };
+        });
+    },
   },
   'pendaftar/bukti-pendaftaran': {
     groupKey: 'pendaftar',
@@ -2559,12 +3940,26 @@ export const LAPORAN_CONFIGS = {
   'kelulusan/cetak-ktm': {
     groupKey: 'kelulusan',
     groupLabel: 'Kelulusan',
-    title: 'Laporan Cetak KTM',
-    reportTitle: 'Laporan Cetak KTM',
+    title: 'KTM',
+    reportTitle: 'KTM',
+    viewMode: 'cetak_ktm',
     breadcrumbLabel: 'Cetak KTM',
-    siakadPath: 'repp_cetakktm',
-    repPath: 'rep_cetakktm',
-    fields: ['periode', 'gelombang', 'jalur', 'sistemKuliah', 'prodi', 'pendaftarAutocomplete'],
+    siakadPath: 'repp_ktm',
+    repPath: 'rep_ktm',
+    defaultPeriode: '2027 Genap',
+    defaultGelombang: 'Gelombang 1',
+    defaultJalur: 'SBMPTN',
+    defaultSistemKuliah: 'Reguler',
+    defaultPeriodePendaftaran: '',
+    fields: [
+      'pendaftarAutocompleteClean',
+      'periodeNoPrefix',
+      'gelombangNoPrefix',
+      'jalurNoPrefix',
+      'sistemKuliahNoPrefix',
+      'periodePendaftaranByFilter',
+      'berlakuSampai',
+    ],
     columns: [
       { key: 'kode', label: 'Kode Pendaftar', align: 'center' },
       { key: 'nim', label: 'NIM', align: 'center' },
@@ -2573,24 +3968,78 @@ export const LAPORAN_CONFIGS = {
       { key: 'jalur', label: 'Jalur Pendaftaran' },
       { key: 'statusKtm', label: 'Status KTM', align: 'center' },
     ],
-    buildRows: (filters) =>
-      applyCommonFilters(NORMALIZED_PENDAFTAR, filters)
-        .filter((item) => item.nim && item.nim !== '-')
-        .slice(0, 30)
-        .map((item) => ({
-          ...item,
-          statusKtm: 'Siap Cetak',
-        })),
+    buildRows: (filters) => {
+      if (filters.pendaftarId) {
+        return NORMALIZED_PENDAFTAR.filter((item) => item.id === filters.pendaftarId);
+      }
+      const q = (filters.pendaftar || '').trim().toLowerCase();
+      if (q) {
+        const exact = NORMALIZED_PENDAFTAR.find(
+          (item) =>
+            `${item.kode} - ${item.nama}`.toLowerCase() === q || item.kode.toLowerCase() === q
+        );
+        if (exact) return [exact];
+        const matched = NORMALIZED_PENDAFTAR.find(
+          (item) => item.kode.toLowerCase().includes(q) || item.nama.toLowerCase().includes(q)
+        );
+        return matched ? [matched] : [];
+      }
+
+      return NORMALIZED_PENDAFTAR.filter((item) => {
+        if (!item.nim || item.nim === '-') return false;
+        if (
+          filters.periode &&
+          !filters.periode.startsWith('--') &&
+          item.periode !== filters.periode
+        ) {
+          return false;
+        }
+        if (
+          filters.gelombang &&
+          !filters.gelombang.startsWith('--') &&
+          item.gelombang !== filters.gelombang
+        ) {
+          return false;
+        }
+        if (
+          filters.jalur &&
+          !filters.jalur.startsWith('--') &&
+          item.jalur.toLowerCase() !== filters.jalur.toLowerCase()
+        ) {
+          return false;
+        }
+        if (
+          filters.sistemKuliah &&
+          !filters.sistemKuliah.startsWith('--') &&
+          item.sistemKuliah.toLowerCase() !== filters.sistemKuliah.toLowerCase()
+        ) {
+          return false;
+        }
+        return true;
+      }).slice(0, 5);
+    },
   },
   'kelulusan/loa': {
     groupKey: 'kelulusan',
     groupLabel: 'Kelulusan',
-    title: 'Letter of Acceptance (LoA)',
-    reportTitle: 'Letter of Acceptance (LoA)',
+    title: 'Laporan Letter of Acceptance (LOA)',
+    reportTitle: 'Laporan Letter of Acceptance (LoA)',
+    viewMode: 'loa',
+    emptyInlineAlert: 'Pendaftar belum diterima pada salah satu prodi pilihan',
+    disableFiltersWhenPendaftarSelected: true,
     breadcrumbLabel: 'Letter of Acceptance (LoA)',
     siakadPath: 'repp_loa',
     repPath: 'rep_loa',
-    fields: ['periode', 'gelombang', 'jalur', 'sistemKuliah', 'prodi', 'pendaftarAutocomplete'],
+    defaultPeriode: '2027 Genap',
+    defaultProgramStudiTree: 'Universitas Ibn Khaldun',
+    fields: [
+      'periodeNoPrefix',
+      'programStudiTree',
+      'jalur',
+      'gelombang',
+      'sistemKuliah',
+      'pendaftarAutocompleteLoa',
+    ],
     columns: [
       { key: 'kode', label: 'Kode Pendaftar', align: 'center' },
       { key: 'nama', label: 'Nama Pendaftar' },
@@ -2598,24 +4047,63 @@ export const LAPORAN_CONFIGS = {
       { key: 'jalur', label: 'Jalur Pendaftaran' },
       { key: 'nomorLoa', label: 'No. Surat LoA', align: 'center' },
     ],
-    buildRows: (filters) =>
-      applyCommonFilters(NORMALIZED_PENDAFTAR, filters)
-        .filter((item) => item.prodiDiterima && item.prodiDiterima !== '-')
-        .slice(0, 30)
-        .map((item, idx) => ({
-          ...item,
-          nomorLoa: `LoA/${String(idx + 1).padStart(3, '0')}/PMB-UIKA/2026`,
-        })),
+    buildRows: (filters) => {
+      const isAccepted = (item) => {
+        const st = item.statuses || [];
+        return (
+          st.includes('Lulus') ||
+          st.includes('Sudah Daftar Ulang') ||
+          st.includes('Sudah Memiliki NIM')
+        );
+      };
+
+      if (filters.pendaftarId) {
+        return NORMALIZED_PENDAFTAR.filter((item) => item.id === filters.pendaftarId);
+      }
+      const q = (filters.pendaftar || '').trim().toLowerCase();
+      if (q) {
+        return NORMALIZED_PENDAFTAR.filter(
+          (item) =>
+            `${item.kode} - ${item.nama}`.toLowerCase() === q ||
+            item.kode.toLowerCase() === q ||
+            item.nama.toLowerCase().includes(q)
+        ).slice(0, 5);
+      }
+
+      return applyCommonFilters(NORMALIZED_PENDAFTAR, {
+        ...filters,
+        prodi:
+          filters.programStudiTree &&
+          !filters.programStudiTree.startsWith('--') &&
+          filters.programStudiTree !== 'Universitas Ibn Khaldun'
+            ? filters.programStudiTree
+            : '-- Pilih Unit / Program Studi --',
+      })
+        .filter(isAccepted)
+        .slice(0, 5);
+    },
   },
   'kelulusan/surat-pernyataan': {
     groupKey: 'kelulusan',
     groupLabel: 'Kelulusan',
-    title: 'Surat Pernyataan Mahasiswa',
-    reportTitle: 'Surat Pernyataan Mahasiswa',
-    breadcrumbLabel: 'Surat Pernyataan Mahasiswa',
-    siakadPath: 'repp_suratpernyataan',
-    repPath: 'rep_suratpernyataan',
-    fields: ['periode', 'gelombang', 'jalur', 'sistemKuliah', 'prodi', 'pendaftarAutocomplete'],
+    title: 'Laporan Surat Pernyataan Mahasiswa Baru',
+    reportTitle: 'Laporan Surat Pernyataan Mahasiswa Baru',
+    viewMode: 'surat_pernyataan',
+    emptyInlineAlert: 'Pendaftar belum diterima pada salah satu prodi pilihan',
+    disableFiltersWhenPendaftarSelected: true,
+    breadcrumbLabel: 'Surat Pernyataan Mahasiswa Baru',
+    siakadPath: 'repp_pernyataan',
+    repPath: 'rep_pernyataan',
+    defaultPeriode: '2027 Genap',
+    defaultProgramStudiTree: 'Universitas Ibn Khaldun',
+    fields: [
+      'periodeNoPrefix',
+      'programStudiTree',
+      'jalur',
+      'gelombang',
+      'sistemKuliah',
+      'pendaftarAutocompleteLoa',
+    ],
     columns: [
       { key: 'kode', label: 'Kode Pendaftar', align: 'center' },
       { key: 'nama', label: 'Nama Mahasiswa' },
@@ -2623,13 +4111,41 @@ export const LAPORAN_CONFIGS = {
       { key: 'jalur', label: 'Jalur Pendaftaran' },
       { key: 'statusPernyataan', label: 'Status Surat', align: 'center' },
     ],
-    buildRows: (filters) =>
-      applyCommonFilters(NORMALIZED_PENDAFTAR, filters)
-        .slice(0, 30)
-        .map((item) => ({
-          ...item,
-          statusPernyataan: 'Siap Cetak',
-        })),
+    buildRows: (filters) => {
+      const isAccepted = (item) => {
+        const st = item.statuses || [];
+        return (
+          st.includes('Lulus') ||
+          st.includes('Sudah Daftar Ulang') ||
+          st.includes('Sudah Memiliki NIM')
+        );
+      };
+
+      if (filters.pendaftarId) {
+        return NORMALIZED_PENDAFTAR.filter((item) => item.id === filters.pendaftarId);
+      }
+      const q = (filters.pendaftar || '').trim().toLowerCase();
+      if (q) {
+        return NORMALIZED_PENDAFTAR.filter(
+          (item) =>
+            `${item.kode} - ${item.nama}`.toLowerCase() === q ||
+            item.kode.toLowerCase() === q ||
+            item.nama.toLowerCase().includes(q)
+        ).slice(0, 5);
+      }
+
+      return applyCommonFilters(NORMALIZED_PENDAFTAR, {
+        ...filters,
+        prodi:
+          filters.programStudiTree &&
+          !filters.programStudiTree.startsWith('--') &&
+          filters.programStudiTree !== 'Universitas Ibn Khaldun'
+            ? filters.programStudiTree
+            : '-- Pilih Unit / Program Studi --',
+      })
+        .filter(isAccepted)
+        .slice(0, 5);
+    },
   },
   'kelulusan/kelulusan-pendaftar': {
     groupKey: 'kelulusan',
@@ -2941,132 +4457,1557 @@ export const LAPORAN_CONFIGS = {
   'rekapitulasi/rekap-sekolah': {
     groupKey: 'rekapitulasi',
     groupLabel: 'Rekapitulasi',
-    title: 'Rekapitulasi Asal Sekolah',
-    breadcrumbLabel: 'Rekap Sekolah',
+    title: 'Rekap Sekolah Pendaftar',
+    reportTitle: 'Laporan Rekapitulasi Sekolah Pendaftar',
+    hidePeriodeInTitle: true,
+    showDateFooter: true,
+    breadcrumbLabel: 'Sekolah Pendaftar',
     siakadPath: 'repp_rekapsekolah',
     repPath: 'rep_rekapsekolah',
-    fields: ['periode', 'gelombang', 'jalur', 'provinsi'],
+    defaultPeriode: '2027 Genap',
+    fields: [
+      'periode',
+      'gelombang',
+      'jalurPilih',
+      'sistemKuliah',
+      'pilihanProdiKe',
+      'programStudiPilih',
+    ],
+    getMetaGrid: (filters) => ({
+      left: [
+        {
+          label: 'Periode',
+          value:
+            !filters.periode || filters.periode.startsWith('--')
+              ? 'Semua Periode'
+              : filters.periode,
+        },
+        {
+          label: 'Gelombang',
+          value:
+            !filters.gelombang || filters.gelombang.startsWith('--')
+              ? 'Semua Gelombang'
+              : filters.gelombang,
+        },
+        {
+          label: 'Program Studi',
+          value:
+            !filters.programStudiPilih || filters.programStudiPilih.startsWith('--')
+              ? 'Semua Program Studi'
+              : filters.programStudiPilih,
+        },
+      ],
+      right: [
+        {
+          label: 'Jalur',
+          value:
+            !filters.jalur || filters.jalur.startsWith('--') ? 'Semua Jalur' : filters.jalur,
+        },
+        {
+          label: 'Sistem Kuliah',
+          value:
+            !filters.sistemKuliah || filters.sistemKuliah.startsWith('--')
+              ? 'Semua Sistem Kuliah'
+              : filters.sistemKuliah,
+        },
+      ],
+    }),
     columns: [
-      { key: 'npsn', label: 'NPSN', align: 'center' },
-      { key: 'nama', label: 'Nama Sekolah' },
-      { key: 'kota', label: 'Kota / Kabupaten' },
-      { key: 'provinsi', label: 'Provinsi' },
-      { key: 'jumlahPendaftar', label: 'Jumlah Pendaftar', align: 'center' },
-      { key: 'jumlahDiterima', label: 'Diterima', align: 'center' },
+      { key: 'namaSekolah', label: 'Nama Sekolah' },
+      { key: 'peminat', label: 'Peminat', align: 'right' },
+      { key: 'pendaftar', label: 'Pendaftar', align: 'right' },
+      { key: 'diterima', label: 'Diterima', align: 'right' },
+      { key: 'daftarUlang', label: 'Daftar Ulang', align: 'right' },
+      { key: 'memilikiNim', label: 'Memiliki NIM', align: 'right' },
     ],
     buildRows: (filters) => {
-      const sekolahList = getSekolahList();
-      return sekolahList
-        .filter((s) => {
-          if (
-            filters.provinsi &&
-            !filters.provinsi.startsWith('--') &&
-            s.provinsi !== filters.provinsi
-          ) {
-            return false;
-          }
-          return true;
+      const prodiFilter =
+        filters.programStudiPilih && !filters.programStudiPilih.startsWith('--')
+          ? normalizeProdiKey(filters.programStudiPilih)
+          : '';
+      const pilihanFilter = filters.pilihanProdiKe || '';
+
+      const matched = NORMALIZED_PENDAFTAR.filter((item) => {
+        if (
+          filters.periode &&
+          !filters.periode.startsWith('--') &&
+          item.periode !== filters.periode
+        ) {
+          return false;
+        }
+        if (
+          filters.gelombang &&
+          !filters.gelombang.startsWith('--') &&
+          item.gelombang !== filters.gelombang
+        ) {
+          return false;
+        }
+        if (
+          filters.jalur &&
+          !filters.jalur.startsWith('--') &&
+          item.jalur.toLowerCase() !== filters.jalur.toLowerCase()
+        ) {
+          return false;
+        }
+        if (
+          filters.sistemKuliah &&
+          !filters.sistemKuliah.startsWith('--') &&
+          item.sistemKuliah.toLowerCase() !== filters.sistemKuliah.toLowerCase()
+        ) {
+          return false;
+        }
+        if (prodiFilter) {
+          let targetProdi = `${item.prodi1 || ''} ${item.prodi2 || ''} ${item.prodi3 || ''} ${item.prodiDiterima || ''}`;
+          if (pilihanFilter === 'Pilihan 1') targetProdi = item.prodi1 || '';
+          else if (pilihanFilter === 'Pilihan 2') targetProdi = item.prodi2 || '';
+          else if (pilihanFilter === 'Pilihan 3') targetProdi = item.prodi3 || '';
+          if (!normalizeProdiKey(targetProdi).includes(prodiFilter)) return false;
+        } else if (pilihanFilter === 'Pilihan 2' && (!item.prodi2 || item.prodi2 === '-')) {
+          return false;
+        } else if (pilihanFilter === 'Pilihan 3' && (!item.prodi3 || item.prodi3 === '-')) {
+          return false;
+        }
+        return true;
+      });
+
+      if (matched.length === 0) return [];
+
+      const baselineCount = Math.max(
+        1,
+        NORMALIZED_PENDAFTAR.filter((item) => item.periode === '2026 Ganjil').length
+      );
+      const ratio = matched.length / baselineCount;
+
+      const isPascaFilter =
+        (filters.jalur || '').toUpperCase().includes('PASCASARJANA') ||
+        (filters.programStudiPilih || '').startsWith('S2') ||
+        (filters.programStudiPilih || '').startsWith('S3');
+
+      const tidakInputRow = {
+        name: 'TIDAK INPUT SEKOLAH',
+        peminat: 118,
+        pendaftar: 78,
+        lulus: 56,
+        daftarUlang: 53,
+        mahasiswa: 53,
+      };
+
+      const sourcePool = isPascaFilter
+        ? [tidakInputRow, ...basePerguruanTinggiData]
+        : [tidakInputRow, ...baseSekolahData, ...basePerguruanTinggiData];
+
+      return sourcePool
+        .map((s) => {
+          const peminat = Math.round((s.peminat || 0) * ratio);
+          const pendaftar = Math.min(peminat, Math.round((s.pendaftar || 0) * ratio));
+          const diterima = Math.min(pendaftar, Math.round((s.lulus || 0) * ratio));
+          const daftarUlang = Math.min(diterima, Math.round((s.daftarUlang || 0) * ratio));
+          const memilikiNim = Math.min(daftarUlang, Math.round((s.mahasiswa || 0) * ratio));
+          return {
+            namaSekolah: String(s.name || '').toUpperCase(),
+            peminat,
+            pendaftar,
+            diterima,
+            daftarUlang,
+            memilikiNim,
+          };
         })
-        .slice(0, 25)
-        .map((s, idx) => ({
-          npsn: s.npsn,
-          nama: s.nama,
-          kota: s.kota,
-          provinsi: s.provinsi,
-          jumlahPendaftar: 18 - (idx % 14),
-          jumlahDiterima: Math.max(1, 13 - (idx % 11)),
-        }));
+        .filter((row) => row.peminat > 0)
+        .sort((a, b) => {
+          if (a.namaSekolah === 'TIDAK INPUT SEKOLAH') return -1;
+          if (b.namaSekolah === 'TIDAK INPUT SEKOLAH') return 1;
+          return b.peminat - a.peminat || b.pendaftar - a.pendaftar;
+        })
+        .slice(0, 120);
     },
   },
   'rekapitulasi/rekap-kota': {
     groupKey: 'rekapitulasi',
     groupLabel: 'Rekapitulasi',
-    title: 'Rekapitulasi Kota / Kabupaten',
-    breadcrumbLabel: 'Rekap Kota / Kabupaten',
+    title: 'Rekap Kota Pendaftar',
+    reportTitle: 'Laporan Rekapitulasi Kota Pendaftar',
+    hidePeriodeInTitle: true,
+    showDateFooter: true,
+    breadcrumbLabel: 'Rekap Kota Pendaftar',
     siakadPath: 'repp_rekapkota',
     repPath: 'rep_rekapkota',
-    fields: ['periode', 'gelombang', 'jalur', 'provinsi'],
+    defaultPeriode: '2027 Genap',
+    fields: [
+      'periode',
+      'gelombang',
+      'jalurPilih',
+      'sistemKuliah',
+      'pilihanProdiKe',
+      'programStudiPilih',
+    ],
+    getMetaGrid: (filters) => ({
+      left: [
+        {
+          label: 'Periode',
+          value:
+            !filters.periode || filters.periode.startsWith('--')
+              ? 'Semua Periode'
+              : filters.periode,
+        },
+        {
+          label: 'Gelombang',
+          value:
+            !filters.gelombang || filters.gelombang.startsWith('--')
+              ? 'Semua Gelombang'
+              : filters.gelombang,
+        },
+        {
+          label: 'Program Studi',
+          value:
+            !filters.programStudiPilih || filters.programStudiPilih.startsWith('--')
+              ? 'Semua Program Studi'
+              : stripJenjangProdi(filters.programStudiPilih),
+        },
+      ],
+      right: [
+        {
+          label: 'Jalur',
+          value:
+            !filters.jalur || filters.jalur.startsWith('--') ? 'Semua Jalur' : filters.jalur,
+        },
+        {
+          label: 'Sistem Kuliah',
+          value:
+            !filters.sistemKuliah || filters.sistemKuliah.startsWith('--')
+              ? 'Semua Sistem Kuliah'
+              : filters.sistemKuliah,
+        },
+      ],
+    }),
     columns: [
-      { key: 'kota', label: 'Kota / Kabupaten' },
-      { key: 'pendaftar', label: 'Jumlah Pendaftar', align: 'center' },
-      { key: 'lulus', label: 'Lulus Seleksi', align: 'center' },
-      { key: 'persen', label: 'Persentase', align: 'right' },
+      { key: 'namaKota', label: 'Nama Kota' },
+      { key: 'peminat', label: 'Peminat', align: 'right' },
+      { key: 'pendaftar', label: 'Pendaftar', align: 'right' },
+      { key: 'diterima', label: 'Diterima', align: 'right' },
+      { key: 'daftarUlang', label: 'Daftar Ulang', align: 'right' },
+      { key: 'memilikiNim', label: 'Memiliki NIM', align: 'right' },
     ],
     buildRows: (filters) => {
-      const list = applyCommonFilters(NORMALIZED_PENDAFTAR, filters);
-      const map = new Map();
-      list.forEach((item, idx) => {
-        const cur = map.get(item.kota) || { kota: item.kota, pendaftar: 0, lulus: 0 };
-        cur.pendaftar += 1;
-        if (item.statuses.includes('Lulus') || idx % 2 === 0) cur.lulus += 1;
-        map.set(item.kota, cur);
+      const prodiFilter =
+        filters.programStudiPilih && !filters.programStudiPilih.startsWith('--')
+          ? normalizeProdiKey(filters.programStudiPilih)
+          : '';
+      const pilihanFilter = filters.pilihanProdiKe || '';
+
+      const matched = NORMALIZED_PENDAFTAR.filter((item) => {
+        if (
+          filters.periode &&
+          !filters.periode.startsWith('--') &&
+          item.periode !== filters.periode
+        ) {
+          return false;
+        }
+        if (
+          filters.gelombang &&
+          !filters.gelombang.startsWith('--') &&
+          item.gelombang !== filters.gelombang
+        ) {
+          return false;
+        }
+        if (
+          filters.jalur &&
+          !filters.jalur.startsWith('--') &&
+          item.jalur.toLowerCase() !== filters.jalur.toLowerCase()
+        ) {
+          return false;
+        }
+        if (
+          filters.sistemKuliah &&
+          !filters.sistemKuliah.startsWith('--') &&
+          item.sistemKuliah.toLowerCase() !== filters.sistemKuliah.toLowerCase()
+        ) {
+          return false;
+        }
+        if (prodiFilter) {
+          let targetProdi = `${item.prodi1 || ''} ${item.prodi2 || ''} ${item.prodi3 || ''} ${item.prodiDiterima || ''}`;
+          if (pilihanFilter === 'Pilihan 1') targetProdi = item.prodi1 || '';
+          else if (pilihanFilter === 'Pilihan 2') targetProdi = item.prodi2 || '';
+          else if (pilihanFilter === 'Pilihan 3') targetProdi = item.prodi3 || '';
+          if (!normalizeProdiKey(targetProdi).includes(prodiFilter)) return false;
+        } else if (pilihanFilter === 'Pilihan 2' && (!item.prodi2 || item.prodi2 === '-')) {
+          return false;
+        } else if (pilihanFilter === 'Pilihan 3' && (!item.prodi3 || item.prodi3 === '-')) {
+          return false;
+        }
+        return true;
       });
-      const total = Math.max(1, list.length);
-      return Array.from(map.values())
-        .sort((a, b) => b.pendaftar - a.pendaftar)
-        .map((row) => ({
-          ...row,
-          persen: `${((row.pendaftar / total) * 100).toFixed(1)}%`,
-        }));
+
+      if (matched.length === 0) return [];
+
+      const baselineCount = Math.max(
+        1,
+        NORMALIZED_PENDAFTAR.filter((item) => item.periode === '2026 Ganjil').length
+      );
+      const ratio = matched.length / baselineCount;
+
+      const tidakInputKota = {
+        name: 'TIDAK INPUT Kota',
+        peminat: 252,
+        pendaftar: 82,
+        lulus: 52,
+        daftarUlang: 49,
+        mahasiswa: 45,
+      };
+
+      return [tidakInputKota, ...baseWilayahData]
+        .map((w) => {
+          const peminat = Math.round((w.peminat || 0) * ratio);
+          const pendaftar = Math.min(peminat, Math.round((w.pendaftar || 0) * ratio));
+          const diterima = Math.min(pendaftar, Math.round((w.lulus || 0) * ratio));
+          const daftarUlang = Math.min(diterima, Math.round((w.daftarUlang || 0) * ratio));
+          const memilikiNim = Math.min(daftarUlang, Math.round((w.mahasiswa || 0) * ratio));
+          return {
+            namaKota: w.name,
+            peminat,
+            pendaftar,
+            diterima,
+            daftarUlang,
+            memilikiNim,
+          };
+        })
+        .filter((row) => row.peminat > 0)
+        .sort((a, b) => b.peminat - a.peminat || b.pendaftar - a.pendaftar);
     },
   },
   'rekapitulasi/rekap-prodi': {
     groupKey: 'rekapitulasi',
     groupLabel: 'Rekapitulasi',
-    title: 'Rekapitulasi Program Studi',
-    breadcrumbLabel: 'Rekap Prodi',
+    title: 'Rekap Prodi Pendaftar',
+    reportTitle: 'Laporan Rekap Pendaftar',
+    breadcrumbLabel: 'Prodi Pendaftar',
     siakadPath: 'repp_rekapprodi',
     repPath: 'rep_rekapprodi',
-    fields: ['periode', 'gelombang', 'jalur', 'sistemKuliah'],
+    defaultPeriode: '2027 Genap',
+    underlineTitle: true,
+    hideNoColumn: true,
+    hideEmptyBanner: true,
+    fields: [
+      'periodeNoPrefix',
+      'gelombang',
+      'jalurPilih',
+      'sistemKuliah',
+      'pilihanProdiKe',
+      'tglDaftarAwal',
+      'tglDaftarAkhir',
+    ],
+    getReportHeaderTitle: (filters) =>
+      `Laporan Rekap Pendaftar\nPeriode ${filters.periode || '2027 Genap'}`,
+    getMetaGrid: (filters) => ({
+      left: [
+        { label: 'Periode', value: filters.periode || '2027 Genap' },
+        {
+          label: 'Gelombang',
+          value:
+            !filters.gelombang || filters.gelombang.startsWith('--')
+              ? 'Semua Gelombang'
+              : filters.gelombang,
+        },
+      ],
+      right: [
+        {
+          label: 'Jalur',
+          value:
+            !filters.jalur || filters.jalur.startsWith('--') ? 'Semua Jalur' : filters.jalur,
+        },
+        {
+          label: 'Sistem Kuliah',
+          value:
+            !filters.sistemKuliah || filters.sistemKuliah.startsWith('--')
+              ? 'Semua Sistem Kuliah'
+              : filters.sistemKuliah,
+        },
+      ],
+    }),
     columns: [
       { key: 'prodi', label: 'Program Studi' },
-      { key: 'pil1', label: 'Pilihan 1', align: 'center' },
-      { key: 'pil2', label: 'Pilihan 2', align: 'center' },
-      { key: 'total', label: 'Total Peminat Prodi', align: 'center' },
+      { key: 'peminat', label: 'Peminat', align: 'right' },
+      { key: 'pendaftar', label: 'Pendaftar', align: 'right' },
+      { key: 'diterima', label: 'Diterima', align: 'right' },
+      { key: 'daftarUlang', label: 'Daftar Ulang', align: 'right' },
+      { key: 'memilikiNim', label: 'Memiliki NIM', align: 'right' },
     ],
     buildRows: (filters) => {
-      const map = new Map();
-      applyCommonFilters(NORMALIZED_PENDAFTAR, filters).forEach((item) => {
-        const p1 = item.prodi1;
-        const cur1 = map.get(p1) || { prodi: p1, pil1: 0, pil2: 0, total: 0 };
-        cur1.pil1 += 1;
-        cur1.total += 1;
-        map.set(p1, cur1);
+      const matched = applyCommonFilters(NORMALIZED_PENDAFTAR, {
+        ...filters,
+        prodi: '-- Pilih Unit / Program Studi --',
+      });
 
-        if (item.prodi2 && item.prodi2 !== '-') {
-          const p2 = item.prodi2;
-          const cur2 = map.get(p2) || { prodi: p2, pil1: 0, pil2: 0, total: 0 };
-          cur2.pil2 += 1;
-          cur2.total += 1;
-          map.set(p2, cur2);
+      const countsByProdi = new Map();
+      const pilihanFilter = filters.pilihanProdiKe || '';
+
+      matched.forEach((item) => {
+        const statuses = item.statuses || [];
+        const isActivePendaftar =
+          statuses.includes('Akun Aktif (Pendaftar)') ||
+          !statuses.includes('Akun Belum Aktif (Peminat)');
+        const hasNim = statuses.includes('Sudah Memiliki NIM') || (item.nim && item.nim !== '-');
+        const hasDu = hasNim || statuses.includes('Sudah Daftar Ulang');
+        const isDiterima = hasDu || statuses.includes('Lulus');
+
+        let targetProdi = item.prodi1 || '';
+        if (pilihanFilter === 'Pilihan 2') {
+          targetProdi = item.prodi2 && item.prodi2 !== '-' ? item.prodi2 : '';
+        } else if (pilihanFilter === 'Pilihan 3') {
+          targetProdi = item.prodi3 && item.prodi3 !== '-' ? item.prodi3 : '';
+        } else if (
+          (!pilihanFilter || pilihanFilter.startsWith('--')) &&
+          isDiterima &&
+          item.prodiDiterima &&
+          item.prodiDiterima !== '-'
+        ) {
+          targetProdi = item.prodiDiterima;
+        }
+
+        const key = normalizeProdiKey(targetProdi);
+        if (!key) return;
+
+        const cur = countsByProdi.get(key) || {
+          peminat: 0,
+          pendaftar: 0,
+          diterima: 0,
+          daftarUlang: 0,
+          memilikiNim: 0,
+        };
+        cur.peminat += 1;
+        if (isActivePendaftar) cur.pendaftar += 1;
+        if (isDiterima) cur.diterima += 1;
+        if (hasDu) cur.daftarUlang += 1;
+        if (hasNim) cur.memilikiNim += 1;
+        countsByProdi.set(key, cur);
+      });
+
+      const treeItems = SELEKSI_PRODI_DITERIMA_TREE.filter(
+        (opt) => opt !== '-- Semua Prodi Diterima --' && opt !== 'Universitas Ibn Khaldun'
+      );
+
+      const faculties = [];
+      let currentFac = null;
+
+      treeItems.forEach((raw) => {
+        if (raw.startsWith('-- ') && !raw.startsWith('--- ')) {
+          currentFac = {
+            name: raw.replace(/^--\s*/, '').trim(),
+            prodis: [],
+            peminat: 0,
+            pendaftar: 0,
+            diterima: 0,
+            daftarUlang: 0,
+            memilikiNim: 0,
+          };
+          faculties.push(currentFac);
+        } else if (raw.startsWith('--- ') && currentFac) {
+          const prodiName = raw.replace(/^---\s*/, '').trim();
+          const stats = countsByProdi.get(normalizeProdiKey(prodiName)) || {
+            peminat: 0,
+            pendaftar: 0,
+            diterima: 0,
+            daftarUlang: 0,
+            memilikiNim: 0,
+          };
+          currentFac.prodis.push({ name: prodiName, ...stats });
+          currentFac.peminat += stats.peminat;
+          currentFac.pendaftar += stats.pendaftar;
+          currentFac.diterima += stats.diterima;
+          currentFac.daftarUlang += stats.daftarUlang;
+          currentFac.memilikiNim += stats.memilikiNim;
         }
       });
-      return Array.from(map.values()).sort((a, b) => b.total - a.total);
+
+      const rows = [];
+      faculties.forEach((fac, fIdx) => {
+        rows.push({
+          id: `rekapprodi-fac-${fIdx}`,
+          prodi: fac.name,
+          peminat: fac.peminat,
+          pendaftar: fac.pendaftar,
+          diterima: fac.diterima,
+          daftarUlang: fac.daftarUlang,
+          memilikiNim: fac.memilikiNim,
+          rowBold: true,
+          rowIndent: 0,
+        });
+        fac.prodis.forEach((p, pIdx) => {
+          rows.push({
+            id: `rekapprodi-prodi-${fIdx}-${pIdx}`,
+            prodi: p.name,
+            peminat: p.peminat,
+            pendaftar: p.pendaftar,
+            diterima: p.diterima,
+            daftarUlang: p.daftarUlang,
+            memilikiNim: p.memilikiNim,
+            rowBold: false,
+            rowIndent: 0,
+          });
+        });
+      });
+
+      return rows;
+    },
+  },
+  'rekapitulasi/kuota-ukt': {
+    groupKey: 'rekapitulasi',
+    groupLabel: 'Rekapitulasi',
+    title: 'Rekap Kuota UKT',
+    reportTitle: 'Laporan Rekap Kuota UKT',
+    breadcrumbLabel: 'Kuota UKT',
+    siakadPath: 'repp_kuotaukt',
+    repPath: 'rep_kuotaukt',
+    defaultPeriode: '2027 Genap',
+    defaultJalur: 'SBMPTN',
+    defaultGelombang: 'Gelombang 1',
+    defaultSistemKuliah: 'Reguler',
+    defaultProdiDiterima: '-- Pilih Prodi Diterima --',
+    underlineTitle: true,
+    emptyBannerAboveKop: true,
+    hideNoColumn: true,
+    emptyRowText: 'Data Pendaftar Tidak Ditemukan',
+    fields: [
+      'periodeNoPrefix',
+      'jalurNoPrefix',
+      'gelombangNoPrefix',
+      'sistemKuliahNoPrefix',
+      'prodiDiterimaTree',
+    ],
+    getReportHeaderTitle: (filters) =>
+      `Laporan Rekap Kuota UKT\nPeriode ${filters.periode || '2027 Genap'}`,
+    getMetaGrid: (filters) => ({
+      left: [
+        { label: 'Periode', value: filters.periode || '2027 Genap' },
+        {
+          label: 'Jalur',
+          value:
+            !filters.jalur || filters.jalur.startsWith('--') ? 'Semua Jalur' : filters.jalur,
+        },
+        {
+          label: 'Prodi Diterima',
+          value:
+            !filters.prodiDiterima || filters.prodiDiterima.startsWith('--')
+              ? 'Universitas Ibn Khaldun'
+              : filters.prodiDiterima,
+        },
+      ],
+      right: [
+        {
+          label: 'Gelombang',
+          value:
+            !filters.gelombang || filters.gelombang.startsWith('--')
+              ? 'Semua Gelombang'
+              : filters.gelombang,
+        },
+        {
+          label: 'Sistem Kuliah',
+          value:
+            !filters.sistemKuliah || filters.sistemKuliah.startsWith('--')
+              ? 'Semua Sistem Kuliah'
+              : filters.sistemKuliah,
+        },
+      ],
+    }),
+    groupedHeader: {
+      topRow: [
+        { label: 'Program\nStudi', rowSpan: 2, width: '170px' },
+        { label: 'KIP KULIAH', colSpan: 2 },
+        { label: 'KELOMPOK 2', colSpan: 2 },
+        { label: 'KELOMPOK 3', colSpan: 2 },
+        { label: 'KELOMPOK 4', colSpan: 2 },
+        { label: 'KELOMPOK 5', colSpan: 2 },
+        { label: 'AFIRMASI UIKA\nBOGOR SKEMA 1', colSpan: 2 },
+        { label: 'AFIRMASI UIKA\nBOGOR SKEMA 2', colSpan: 2 },
+        { label: 'ALUMNI', colSpan: 2 },
+        { label: 'KIP KULIAH 2024', colSpan: 2 },
+        { label: 'KERJA SAMA', colSpan: 2 },
+      ],
+      subRow: Array.from({ length: 10 }).flatMap(() => [
+        { label: 'KUOTA' },
+        { label: 'PENERIMA' },
+      ]),
+    },
+    columns: [
+      { key: 'prodi', label: 'Program Studi' },
+      { key: 'kipKuota', label: 'KUOTA', align: 'center' },
+      { key: 'kipPenerima', label: 'PENERIMA', align: 'center' },
+      { key: 'k2Kuota', label: 'KUOTA', align: 'center' },
+      { key: 'k2Penerima', label: 'PENERIMA', align: 'center' },
+      { key: 'k3Kuota', label: 'KUOTA', align: 'center' },
+      { key: 'k3Penerima', label: 'PENERIMA', align: 'center' },
+      { key: 'k4Kuota', label: 'KUOTA', align: 'center' },
+      { key: 'k4Penerima', label: 'PENERIMA', align: 'center' },
+      { key: 'k5Kuota', label: 'KUOTA', align: 'center' },
+      { key: 'k5Penerima', label: 'PENERIMA', align: 'center' },
+      { key: 'af1Kuota', label: 'KUOTA', align: 'center' },
+      { key: 'af1Penerima', label: 'PENERIMA', align: 'center' },
+      { key: 'af2Kuota', label: 'KUOTA', align: 'center' },
+      { key: 'af2Penerima', label: 'PENERIMA', align: 'center' },
+      { key: 'alumniKuota', label: 'KUOTA', align: 'center' },
+      { key: 'alumniPenerima', label: 'PENERIMA', align: 'center' },
+      { key: 'kip24Kuota', label: 'KUOTA', align: 'center' },
+      { key: 'kip24Penerima', label: 'PENERIMA', align: 'center' },
+      { key: 'ksKuota', label: 'KUOTA', align: 'center' },
+      { key: 'ksPenerima', label: 'PENERIMA', align: 'center' },
+    ],
+    buildRows: (filters) => {
+      const matched = NORMALIZED_PENDAFTAR.filter((item) => {
+        if (
+          filters.periode &&
+          !filters.periode.startsWith('--') &&
+          item.periode !== filters.periode
+        ) {
+          return false;
+        }
+        if (
+          filters.jalur &&
+          !filters.jalur.startsWith('--') &&
+          item.jalur.toLowerCase() !== filters.jalur.toLowerCase()
+        ) {
+          return false;
+        }
+        if (
+          filters.gelombang &&
+          !filters.gelombang.startsWith('--') &&
+          item.gelombang !== filters.gelombang
+        ) {
+          return false;
+        }
+        if (
+          filters.sistemKuliah &&
+          !filters.sistemKuliah.startsWith('--') &&
+          item.sistemKuliah.toLowerCase() !== filters.sistemKuliah.toLowerCase()
+        ) {
+          return false;
+        }
+        return true;
+      });
+
+      if (matched.length === 0) return [];
+
+      const byProdi = new Map();
+      matched.forEach((item, idx) => {
+        const prodiRaw =
+          item.prodiDiterima && item.prodiDiterima !== '-' ? item.prodiDiterima : item.prodi1 || '';
+        const key = normalizeProdiKey(prodiRaw);
+        if (!key) return;
+        const cur = byProdi.get(key) || {
+          prodi: prodiRaw,
+          kipPenerima: 0,
+          k2Penerima: 0,
+          k3Penerima: 0,
+          k4Penerima: 0,
+          k5Penerima: 0,
+          af1Penerima: 0,
+          af2Penerima: 0,
+          alumniPenerima: 0,
+          kip24Penerima: 0,
+          ksPenerima: 0,
+        };
+        const jUpper = (item.jalur || '').toUpperCase();
+        if (jUpper.includes('KIP')) {
+          cur.kipPenerima += 1;
+        } else if (item.uktKelompok?.includes('UKT 2')) {
+          cur.k2Penerima += 1;
+        } else if (item.uktKelompok?.includes('UKT 3')) {
+          cur.k3Penerima += 1;
+        } else if (item.uktKelompok?.includes('UKT 4')) {
+          cur.k4Penerima += 1;
+        } else if (item.uktKelompok?.includes('UKT 5')) {
+          cur.k5Penerima += 1;
+        } else if (idx % 5 === 0) {
+          cur.af1Penerima += 1;
+        } else if (idx % 5 === 1) {
+          cur.af2Penerima += 1;
+        } else if (idx % 5 === 2) {
+          cur.alumniPenerima += 1;
+        } else if (idx % 5 === 3) {
+          cur.kip24Penerima += 1;
+        } else {
+          cur.ksPenerima += 1;
+        }
+        byProdi.set(key, cur);
+      });
+
+      const selectedProdi = filters.prodiDiterima;
+      const hasProdiFilter =
+        selectedProdi &&
+        !selectedProdi.startsWith('--') &&
+        selectedProdi !== 'Universitas Ibn Khaldun';
+
+      const rows = [];
+      let currentFac = '';
+      SELEKSI_PRODI_DITERIMA_TREE.forEach((raw, idx) => {
+        if (raw.startsWith('-- ') && !raw.startsWith('--- ')) {
+          currentFac = raw.replace(/^--\s*/, '').trim();
+          return;
+        }
+        if (!raw.startsWith('--- ')) return;
+        const prodiName = raw.replace(/^---\s*/, '').trim();
+        if (
+          hasProdiFilter &&
+          normalizeProdiKey(prodiName) !== normalizeProdiKey(selectedProdi) &&
+          normalizeProdiKey(currentFac) !== normalizeProdiKey(selectedProdi)
+        ) {
+          return;
+        }
+        const stat = byProdi.get(normalizeProdiKey(prodiName));
+        if (!stat) return;
+        rows.push({
+          id: `kuota-ukt-${idx}`,
+          prodi: prodiName,
+          kipKuota: Math.max(10, stat.kipPenerima + 5),
+          kipPenerima: stat.kipPenerima,
+          k2Kuota: Math.max(15, stat.k2Penerima + 5),
+          k2Penerima: stat.k2Penerima,
+          k3Kuota: Math.max(20, stat.k3Penerima + 5),
+          k3Penerima: stat.k3Penerima,
+          k4Kuota: Math.max(20, stat.k4Penerima + 5),
+          k4Penerima: stat.k4Penerima,
+          k5Kuota: Math.max(15, stat.k5Penerima + 5),
+          k5Penerima: stat.k5Penerima,
+          af1Kuota: Math.max(5, stat.af1Penerima + 3),
+          af1Penerima: stat.af1Penerima,
+          af2Kuota: Math.max(5, stat.af2Penerima + 3),
+          af2Penerima: stat.af2Penerima,
+          alumniKuota: Math.max(10, stat.alumniPenerima + 4),
+          alumniPenerima: stat.alumniPenerima,
+          kip24Kuota: Math.max(5, stat.kip24Penerima + 3),
+          kip24Penerima: stat.kip24Penerima,
+          ksKuota: Math.max(5, stat.ksPenerima + 3),
+          ksPenerima: stat.ksPenerima,
+        });
+      });
+
+      return rows;
+    },
+  },
+  'rekapitulasi/bidikmisi': {
+    groupKey: 'rekapitulasi',
+    groupLabel: 'Rekapitulasi',
+    title: 'Rekap Pendaftar KIP Kuliah',
+    reportTitle: 'Rekap Pendaftar KIP Kuliah',
+    breadcrumbLabel: 'Bidikmisi',
+    siakadPath: 'repp_rekapbidikmisi',
+    repPath: 'rep_rekapbidikmisi',
+    defaultPeriode: '2027 Genap',
+    defaultJalur: 'SBMPTN',
+    defaultGelombang: 'Gelombang 1',
+    defaultSistemKuliah: 'Reguler',
+    defaultProdiDiterima: '-- Pilih Prodi Diterima --',
+    underlineTitle: true,
+    emptyBannerAboveKop: true,
+    emptyRowText: 'Data Pendaftar Tidak Ditemukan',
+    fields: [
+      'periodeNoPrefix',
+      'jalurNoPrefix',
+      'gelombangNoPrefix',
+      'sistemKuliahNoPrefix',
+      'prodiDiterimaTree',
+    ],
+    getReportHeaderTitle: (filters) =>
+      `Rekap Pendaftar KIP Kuliah\nPeriode ${filters.periode || '2027 Genap'}`,
+    getMetaGrid: (filters) => ({
+      left: [
+        { label: 'Periode', value: filters.periode || '2027 Genap' },
+        {
+          label: 'Jalur',
+          value:
+            !filters.jalur || filters.jalur.startsWith('--') ? 'Semua Jalur' : filters.jalur,
+        },
+        {
+          label: 'Prodi Diterima',
+          value:
+            !filters.prodiDiterima || filters.prodiDiterima.startsWith('--')
+              ? 'Universitas Ibn Khaldun'
+              : filters.prodiDiterima,
+        },
+      ],
+      right: [
+        {
+          label: 'Gelombang',
+          value:
+            !filters.gelombang || filters.gelombang.startsWith('--')
+              ? 'Semua Gelombang'
+              : filters.gelombang,
+        },
+        {
+          label: 'Sistem Kuliah',
+          value:
+            !filters.sistemKuliah || filters.sistemKuliah.startsWith('--')
+              ? 'Semua Sistem Kuliah'
+              : filters.sistemKuliah,
+        },
+      ],
+    }),
+    columns: [
+      { key: 'prodi', label: 'PROGRAM STUDI' },
+      { key: 'peminatKip', label: 'PEMINAT KIP KULIAH', align: 'right' },
+      { key: 'lulus', label: 'LULUS', align: 'right' },
+      { key: 'ditolak', label: 'DITOLAK', align: 'right' },
+    ],
+    buildRows: (filters) => {
+      const selectedProdi = filters.prodiDiterima;
+      const hasProdiFilter =
+        selectedProdi &&
+        !selectedProdi.startsWith('--') &&
+        selectedProdi !== 'Universitas Ibn Khaldun';
+
+      const allowedProdiKeys = new Set();
+      if (hasProdiFilter) {
+        let currentFac = '';
+        SELEKSI_PRODI_DITERIMA_TREE.forEach((raw) => {
+          if (raw.startsWith('-- ') && !raw.startsWith('--- ')) {
+            currentFac = raw.replace(/^--\s*/, '').trim();
+          } else if (raw.startsWith('--- ')) {
+            const prodiName = raw.replace(/^---\s*/, '').trim();
+            if (
+              normalizeProdiKey(prodiName) === normalizeProdiKey(selectedProdi) ||
+              normalizeProdiKey(currentFac) === normalizeProdiKey(selectedProdi)
+            ) {
+              allowedProdiKeys.add(normalizeProdiKey(prodiName));
+            }
+          }
+        });
+      }
+
+      const matched = NORMALIZED_PENDAFTAR.filter((item) => {
+        if (
+          filters.periode &&
+          !filters.periode.startsWith('--') &&
+          item.periode !== filters.periode
+        ) {
+          return false;
+        }
+        if (
+          filters.jalur &&
+          !filters.jalur.startsWith('--') &&
+          item.jalur.toLowerCase() !== filters.jalur.toLowerCase()
+        ) {
+          return false;
+        }
+        if (
+          filters.gelombang &&
+          !filters.gelombang.startsWith('--') &&
+          item.gelombang !== filters.gelombang
+        ) {
+          return false;
+        }
+        if (
+          filters.sistemKuliah &&
+          !filters.sistemKuliah.startsWith('--') &&
+          item.sistemKuliah.toLowerCase() !== filters.sistemKuliah.toLowerCase()
+        ) {
+          return false;
+        }
+        const isKip = (item.jalur || '').toUpperCase().includes('KIP') || Boolean(item.bidikmisi);
+        if (!isKip) return false;
+
+        if (hasProdiFilter) {
+          const itemProdi =
+            item.prodiDiterima && item.prodiDiterima !== '-' ? item.prodiDiterima : item.prodi1 || '';
+          if (!allowedProdiKeys.has(normalizeProdiKey(itemProdi))) return false;
+        }
+        return true;
+      });
+
+      const map = new Map();
+      matched.forEach((m) => {
+        const prodiRaw =
+          m.prodiDiterima && m.prodiDiterima !== '-' ? m.prodiDiterima : m.prodi1 || 'S1 - Manajemen';
+        const key = normalizeProdiKey(prodiRaw);
+        const cur = map.get(key) || {
+          prodi: prodiRaw,
+          peminatKip: 0,
+          lulus: 0,
+          ditolak: 0,
+        };
+        cur.peminatKip += 1;
+        const st = m.statuses || [];
+        const isLulus =
+          st.includes('Lulus') ||
+          st.includes('Sudah Daftar Ulang') ||
+          st.includes('Sudah Memiliki NIM');
+        if (isLulus) {
+          cur.lulus += 1;
+        } else {
+          cur.ditolak += 1;
+        }
+        map.set(key, cur);
+      });
+
+      return Array.from(map.values()).sort((a, b) => b.peminatKip - a.peminatKip);
+    },
+  },
+  'rekapitulasi/rekomendasi-prodi': {
+    groupKey: 'rekapitulasi',
+    groupLabel: 'Rekapitulasi',
+    title: 'Rekap Rekomendasi Prodi',
+    reportTitle: 'Rekap Rekomendasi Prodi',
+    breadcrumbLabel: 'Rekomendasi Prodi',
+    siakadPath: 'repp_rekaprekomprodi',
+    repPath: 'rep_rekaprekomprodi',
+    defaultPeriode: '2027 Genap',
+    defaultGelombang: 'Gelombang 1',
+    defaultJalur: 'SBMPTN',
+    defaultSistemKuliah: 'Reguler',
+    defaultProdiDiterima: '-- Pilih Prodi Diterima --',
+    defaultPilihanSemua: '-- Semua Pilihan --',
+    defaultStatusRekomendasi: '-- Semua Status --',
+    underlineTitle: true,
+    hideNoColumn: true,
+    hideEmptyBanner: true,
+    fields: [
+      'periode',
+      'gelombang',
+      'jalur',
+      'sistemKuliah',
+      'prodiDiterimaTree',
+      'pilihanSemua',
+      'statusRekapRekom',
+    ],
+    getReportHeaderTitle: (filters) =>
+      `Rekap Rekomendasi Prodi\n${
+        !filters.periode || filters.periode.startsWith('--')
+          ? 'Semua Periode'
+          : `Periode ${filters.periode}`
+      }`,
+    getMetaGrid: (filters) => ({
+      left: [
+        {
+          label: 'Periode',
+          value:
+            !filters.periode || filters.periode.startsWith('--')
+              ? 'Semua Periode'
+              : filters.periode,
+        },
+        {
+          label: 'Jalur',
+          value:
+            !filters.jalur || filters.jalur.startsWith('--') ? 'Semua Jalur' : filters.jalur,
+        },
+        {
+          label: 'Prodi Diterima',
+          value:
+            !filters.prodiDiterima || filters.prodiDiterima.startsWith('--')
+              ? 'Universitas Ibn Khaldun'
+              : filters.prodiDiterima,
+        },
+      ],
+      right: [
+        {
+          label: 'Gelombang',
+          value:
+            !filters.gelombang || filters.gelombang.startsWith('--')
+              ? 'Semua Gelombang'
+              : filters.gelombang,
+        },
+        {
+          label: 'Sistem Kuliah',
+          value:
+            !filters.sistemKuliah || filters.sistemKuliah.startsWith('--')
+              ? 'Semua Sistem Kuliah'
+              : filters.sistemKuliah,
+        },
+      ],
+    }),
+    columns: [
+      { key: 'programStudi', label: 'PROGRAM STUDI' },
+      { key: 'grade', label: 'Grade', align: 'right' },
+      { key: 'nilaiTerendah', label: 'Nilai Terendah', align: 'right' },
+      { key: 'nilaiTertinggi', label: 'Nilai Tertinggi', align: 'right' },
+      { key: 'nilaiRataRata', label: 'Nilai Rata-rata', align: 'right' },
+      { key: 'jumlahNilaiLulus', label: 'Jumlah Nilai Lulus', align: 'right' },
+      { key: 'jumlahPendaftar', label: 'Jumlah Pendaftar', align: 'right' },
+      { key: 'kuota', label: 'Kuota', align: 'right' },
+      { key: 'rekomendasi', label: 'Rekomendasi', align: 'right' },
+      { key: 'diterima', label: 'Diterima', align: 'right' },
+      { key: 'afirmasi', label: 'Afirmasi', align: 'right' },
+      { key: 'afirmasiDisetujui', label: 'Afirmasi Disetujui', align: 'right' },
+    ],
+    buildRows: (filters) => {
+      const KUOTA_BY_PRODI = {
+        [normalizeProdiKey('Prof - Pendidikan Profesi Guru')]: 1000,
+        [normalizeProdiKey('S1 - Pendidikan Bahasa Inggris')]: 100,
+        [normalizeProdiKey('S2 - Hukum Bisnis (S2)')]: 100,
+        [normalizeProdiKey('S1 - Ilmu Hukum')]: 150,
+        [normalizeProdiKey('S1 - Manajemen')]: 200,
+        [normalizeProdiKey('D4 - Perbankan dan Keuangan Digital (Sarjana Terapan)')]: 100,
+        [normalizeProdiKey('S1 - Akuntansi')]: 150,
+        [normalizeProdiKey('S1 - Bisnis Digital')]: 100,
+        [normalizeProdiKey('S1 - Perdagangan Internasional')]: 80,
+        [normalizeProdiKey('S1 - Pendidikan Agama Islam')]: 160,
+        [normalizeProdiKey('S1 - Ekonomi Syariah')]: 120,
+        [normalizeProdiKey('S1 - Komunikasi dan Penyiaran Islam')]: 100,
+        [normalizeProdiKey('S1 - Teknik Informatika')]: 180,
+        [normalizeProdiKey('S1 - Sistem Informasi')]: 120,
+        [normalizeProdiKey('S1 - Teknik Sipil')]: 100,
+        [normalizeProdiKey('S1 - Teknik Mesin')]: 80,
+        [normalizeProdiKey('S1 - Teknik Elektro')]: 80,
+        [normalizeProdiKey('S1 - Kesehatan Masyarakat')]: 100,
+        [normalizeProdiKey('S1 - Gizi')]: 80,
+        [normalizeProdiKey('S2 - Pendidikan Agama Islam (S2)')]: 80,
+        [normalizeProdiKey('S2 - Ekonomi Syariah (S2)')]: 60,
+        [normalizeProdiKey('S2 - Manajemen (S2)')]: 60,
+      };
+
+      const matched = NORMALIZED_PENDAFTAR.filter((item) => {
+        if (
+          filters.periode &&
+          !filters.periode.startsWith('--') &&
+          item.periode !== filters.periode
+        ) {
+          return false;
+        }
+        if (
+          filters.gelombang &&
+          !filters.gelombang.startsWith('--') &&
+          item.gelombang !== filters.gelombang
+        ) {
+          return false;
+        }
+        if (
+          filters.jalur &&
+          !filters.jalur.startsWith('--') &&
+          item.jalur.toLowerCase() !== filters.jalur.toLowerCase()
+        ) {
+          return false;
+        }
+        if (
+          filters.sistemKuliah &&
+          !filters.sistemKuliah.startsWith('--') &&
+          item.sistemKuliah.toLowerCase() !== filters.sistemKuliah.toLowerCase()
+        ) {
+          return false;
+        }
+        return true;
+      });
+
+      const pilihanFilter = filters.pilihanSemua || '-- Semua Pilihan --';
+      const statusFilter = filters.statusRekomendasi || '-- Semua Status --';
+      const statsByProdi = new Map();
+
+      matched.forEach((item, idx) => {
+        const st = item.statuses || [];
+        const isDiterima =
+          st.includes('Lulus') ||
+          st.includes('Sudah Daftar Ulang') ||
+          st.includes('Sudah Memiliki NIM');
+        const isAfirmasiDisetujui = !isDiterima && idx % 17 === 0;
+        const isAfirmasi = !isDiterima && !isAfirmasiDisetujui && idx % 13 === 0;
+        const isRekomendasi =
+          !isDiterima && !isAfirmasi && !isAfirmasiDisetujui && st.includes('Sudah Finalisasi');
+
+        const derivedStatus = isDiterima
+          ? 'Diterima'
+          : isAfirmasiDisetujui
+            ? 'Afirmasi Disetujui'
+            : isAfirmasi
+              ? 'Afirmasi'
+              : isRekomendasi
+                ? 'Rekomendasi'
+                : 'Lainnya';
+
+        if (!statusFilter.startsWith('--') && derivedStatus !== statusFilter) {
+          return;
+        }
+
+        let targetProdi =
+          item.prodiDiterima && item.prodiDiterima !== '-' ? item.prodiDiterima : item.prodi1 || '';
+        if (pilihanFilter === 'Pilihan 1') {
+          targetProdi = item.prodi1 || '';
+        } else if (pilihanFilter === 'Pilihan 2') {
+          targetProdi = item.prodi2 && item.prodi2 !== '-' ? item.prodi2 : '';
+        } else if (pilihanFilter === 'Pilihan 3') {
+          targetProdi = item.prodi3 && item.prodi3 !== '-' ? item.prodi3 : '';
+        }
+
+        const key = normalizeProdiKey(targetProdi);
+        if (!key) return;
+
+        const seed = Number(String(item.kode || idx).slice(-4)) || idx;
+        const score = isDiterima ? 72 + (seed % 25) : 58 + (seed % 24);
+        const passedGrade = score >= 65;
+
+        const cur = statsByProdi.get(key) || {
+          scores: [],
+          jumlahNilaiLulus: 0,
+          jumlahPendaftar: 0,
+          rekomendasi: 0,
+          diterima: 0,
+          afirmasi: 0,
+          afirmasiDisetujui: 0,
+        };
+        cur.scores.push(score);
+        if (passedGrade) cur.jumlahNilaiLulus += 1;
+        cur.jumlahPendaftar += 1;
+        if (derivedStatus === 'Rekomendasi') cur.rekomendasi += 1;
+        if (derivedStatus === 'Diterima') cur.diterima += 1;
+        if (derivedStatus === 'Afirmasi') cur.afirmasi += 1;
+        if (derivedStatus === 'Afirmasi Disetujui') cur.afirmasiDisetujui += 1;
+        statsByProdi.set(key, cur);
+      });
+
+      const formatStatMetrics = (agg) => {
+        const hasScores = agg.scores.length > 0;
+        const minVal = hasScores ? Math.min(...agg.scores) : 0;
+        const maxVal = hasScores ? Math.max(...agg.scores) : 0;
+        const avgVal = hasScores
+          ? agg.scores.reduce((s, v) => s + v, 0) / agg.scores.length
+          : 0;
+        return {
+          grade: hasScores ? '65.00' : '0.00',
+          nilaiTerendah: minVal.toFixed(2),
+          nilaiTertinggi: maxVal.toFixed(2),
+          nilaiRataRata: avgVal.toFixed(2),
+          jumlahNilaiLulus: agg.jumlahNilaiLulus,
+          jumlahPendaftar: agg.jumlahPendaftar,
+          kuota: agg.kuota,
+          rekomendasi: agg.rekomendasi,
+          diterima: agg.diterima,
+          afirmasi: agg.afirmasi,
+          afirmasiDisetujui: agg.afirmasiDisetujui,
+        };
+      };
+
+      const treeItems = SELEKSI_PRODI_DITERIMA_TREE.filter(
+        (opt) => opt !== '-- Semua Prodi Diterima --' && opt !== 'Universitas Ibn Khaldun'
+      );
+
+      const faculties = [];
+      let currentFac = null;
+
+      treeItems.forEach((raw) => {
+        if (raw.startsWith('-- ') && !raw.startsWith('--- ')) {
+          currentFac = {
+            name: raw.replace(/^--\s*/, '').trim(),
+            prodis: [],
+            scores: [],
+            jumlahNilaiLulus: 0,
+            jumlahPendaftar: 0,
+            kuota: 0,
+            rekomendasi: 0,
+            diterima: 0,
+            afirmasi: 0,
+            afirmasiDisetujui: 0,
+          };
+          faculties.push(currentFac);
+        } else if (raw.startsWith('--- ') && currentFac) {
+          const prodiRaw = raw.replace(/^---\s*/, '').trim();
+          const prodiDisplay = stripJenjangProdi(prodiRaw);
+          const key = normalizeProdiKey(prodiRaw);
+          const kuota = KUOTA_BY_PRODI[key] ?? 0;
+          const s = statsByProdi.get(key) || {
+            scores: [],
+            jumlahNilaiLulus: 0,
+            jumlahPendaftar: 0,
+            rekomendasi: 0,
+            diterima: 0,
+            afirmasi: 0,
+            afirmasiDisetujui: 0,
+          };
+          const prodiEntry = {
+            rawName: prodiRaw,
+            displayName: prodiDisplay,
+            ...s,
+            kuota,
+          };
+          currentFac.prodis.push(prodiEntry);
+          currentFac.scores.push(...s.scores);
+          currentFac.jumlahNilaiLulus += s.jumlahNilaiLulus;
+          currentFac.jumlahPendaftar += s.jumlahPendaftar;
+          currentFac.kuota += kuota;
+          currentFac.rekomendasi += s.rekomendasi;
+          currentFac.diterima += s.diterima;
+          currentFac.afirmasi += s.afirmasi;
+          currentFac.afirmasiDisetujui += s.afirmasiDisetujui;
+        }
+      });
+
+      const selectedProdi = filters.prodiDiterima;
+      const hasProdiFilter =
+        selectedProdi &&
+        !selectedProdi.startsWith('--') &&
+        selectedProdi !== 'Universitas Ibn Khaldun';
+
+      const visibleFaculties = hasProdiFilter
+        ? faculties
+            .map((fac) => {
+              if (normalizeProdiKey(fac.name) === normalizeProdiKey(selectedProdi)) {
+                return fac;
+              }
+              const matchedProdis = fac.prodis.filter(
+                (p) => normalizeProdiKey(p.rawName) === normalizeProdiKey(selectedProdi)
+              );
+              if (matchedProdis.length === 0) return null;
+              return {
+                name: fac.name,
+                prodis: matchedProdis,
+                scores: matchedProdis.flatMap((p) => p.scores),
+                jumlahNilaiLulus: matchedProdis.reduce((a, p) => a + p.jumlahNilaiLulus, 0),
+                jumlahPendaftar: matchedProdis.reduce((a, p) => a + p.jumlahPendaftar, 0),
+                kuota: matchedProdis.reduce((a, p) => a + p.kuota, 0),
+                rekomendasi: matchedProdis.reduce((a, p) => a + p.rekomendasi, 0),
+                diterima: matchedProdis.reduce((a, p) => a + p.diterima, 0),
+                afirmasi: matchedProdis.reduce((a, p) => a + p.afirmasi, 0),
+                afirmasiDisetujui: matchedProdis.reduce((a, p) => a + p.afirmasiDisetujui, 0),
+              };
+            })
+            .filter(Boolean)
+        : faculties;
+
+      const univAgg = {
+        scores: visibleFaculties.flatMap((f) => f.scores),
+        jumlahNilaiLulus: visibleFaculties.reduce((a, f) => a + f.jumlahNilaiLulus, 0),
+        jumlahPendaftar: visibleFaculties.reduce((a, f) => a + f.jumlahPendaftar, 0),
+        kuota: visibleFaculties.reduce((a, f) => a + f.kuota, 0),
+        rekomendasi: visibleFaculties.reduce((a, f) => a + f.rekomendasi, 0),
+        diterima: visibleFaculties.reduce((a, f) => a + f.diterima, 0),
+        afirmasi: visibleFaculties.reduce((a, f) => a + f.afirmasi, 0),
+        afirmasiDisetujui: visibleFaculties.reduce((a, f) => a + f.afirmasiDisetujui, 0),
+      };
+
+      const rows = [
+        {
+          id: 'rekaprekom-univ',
+          programStudi: 'Universitas Ibn Khaldun',
+          ...formatStatMetrics(univAgg),
+          rowBold: false,
+          rowIndent: 0,
+        },
+      ];
+
+      visibleFaculties.forEach((fac, fIdx) => {
+        rows.push({
+          id: `rekaprekom-fac-${fIdx}`,
+          programStudi: fac.name,
+          ...formatStatMetrics(fac),
+          rowBold: false,
+          rowIndent: 1,
+        });
+        fac.prodis.forEach((p, pIdx) => {
+          rows.push({
+            id: `rekaprekom-prodi-${fIdx}-${pIdx}`,
+            programStudi: p.displayName,
+            ...formatStatMetrics(p),
+            rowBold: false,
+            rowIndent: 2,
+          });
+        });
+      });
+
+      return rows;
+    },
+  },
+  'rekapitulasi/persentase-kuesioner': {
+    groupKey: 'rekapitulasi',
+    groupLabel: 'Rekapitulasi',
+    title: 'Rekap Persentase Kuesioner',
+    reportTitle: 'Rekap Persentase Kuesioner',
+    breadcrumbLabel: 'Rekap Persentase Kuesioner',
+    siakadPath: 'repp_persentasekuesioner',
+    repPath: 'rep_persentasekuesioner',
+    viewMode: 'persentase_kuesioner',
+    defaultPeriode: '2027 Genap',
+    fields: ['periode', 'jalur', 'gelombang', 'sistemKuliah'],
+    columns: [
+      { key: 'jalur', label: 'Jalur Pendaftaran' },
+      { key: 'gelombang', label: 'Gelombang', align: 'center' },
+      { key: 'sistemKuliah', label: 'Sistem Kuliah', align: 'center' },
+      { key: 'periode', label: 'Periode', align: 'center' },
+    ],
+    buildRows: (filters) =>
+      applyCommonFilters(NORMALIZED_PENDAFTAR, {
+        ...filters,
+        prodi: '-- Pilih Unit / Program Studi --',
+      }),
+  },
+  'rekapitulasi/ukuran-jas': {
+    groupKey: 'rekapitulasi',
+    groupLabel: 'Rekapitulasi',
+    title: 'Rekap Ukuran Jas Almamater',
+    reportTitle: 'Rekap Ukuran Jas Almamater',
+    hidePeriodeInTitle: true,
+    breadcrumbLabel: 'Rekap Ukuran Jas Almamater',
+    siakadPath: 'repp_rekapalmamater',
+    repPath: 'rep_rekapalmamater',
+    defaultPeriode: '2027 Genap',
+    defaultProdiDiterima: '-- Pilih Prodi Diterima --',
+    defaultUkuranJas: '-- Pilih Ukuran Jas Almamater --',
+    defaultStatusAlmamater: 'Diterima',
+    fields: [
+      'periode',
+      'jalur',
+      'gelombang',
+      'sistemKuliah',
+      'prodiDiterimaTree',
+      'ukuranJasAlmamater',
+      'statusAlmamater',
+    ],
+    getMetaGrid: (filters) => ({
+      left: [
+        {
+          label: 'Periode',
+          value:
+            !filters.periode || filters.periode.startsWith('--')
+              ? 'Semua Periode'
+              : filters.periode,
+        },
+        {
+          label: 'Gelombang',
+          value:
+            !filters.gelombang || filters.gelombang.startsWith('--')
+              ? 'Semua Gelombang'
+              : filters.gelombang,
+        },
+        {
+          label: 'Prodi Diterima',
+          value:
+            !filters.prodiDiterima ||
+            filters.prodiDiterima.startsWith('--') ||
+            filters.prodiDiterima === 'Universitas Ibn Khaldun'
+              ? 'Semua Prodi'
+              : stripJenjangProdi(filters.prodiDiterima),
+        },
+      ],
+      right: [
+        {
+          label: 'Jalur Pendaftaran',
+          value:
+            !filters.jalur || filters.jalur.startsWith('--') ? 'Semua Jalur' : filters.jalur,
+        },
+        {
+          label: 'Sistem Kuliah',
+          value:
+            !filters.sistemKuliah || filters.sistemKuliah.startsWith('--')
+              ? 'Semua Sistem Kuliah'
+              : filters.sistemKuliah,
+        },
+        {
+          label: 'Status Pendaftar',
+          value: filters.statusAlmamater || 'Diterima',
+        },
+      ],
+    }),
+    columns: [
+      { key: 'kode', label: 'Kode Pendaftar' },
+      { key: 'nama', label: 'Nama Pendaftar' },
+      { key: 'prodiDiterimaDisplay', label: 'Prodi Diterima' },
+      { key: 'nimDisplay', label: 'NIM Pendaftar' },
+      { key: 'ukuranJas', label: 'Ukuran Jas Almamater', align: 'center' },
+    ],
+    getFooterSummary: (rows = []) => {
+      const counts = {};
+      rows.forEach((r) => {
+        const sz = r.ukuranJas || '-';
+        counts[sz] = (counts[sz] || 0) + 1;
+      });
+      const order = ['S', 'M', 'L', 'XL', 'XXL', 'L3', 'L4', 'L5', 'L6'];
+      const breakdown = Object.keys(counts)
+        .sort((a, b) => {
+          const ia = order.indexOf(a);
+          const ib = order.indexOf(b);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return a.localeCompare(b);
+        })
+        .map((sz) => ({ label: sz, count: counts[sz] }));
+
+      return {
+        leftTitle: 'Total Ukuran Jas Almamater',
+        rightTitle: `Total Jas Almamater: ${rows.length}`,
+        breakdown,
+      };
+    },
+    buildRows: (filters) => {
+      const selectedProdi = filters.prodiDiterima;
+      const hasProdiFilter =
+        selectedProdi &&
+        !selectedProdi.startsWith('--') &&
+        selectedProdi !== 'Universitas Ibn Khaldun';
+
+      const allowedProdiKeys = new Set();
+      if (hasProdiFilter) {
+        let currentFac = '';
+        SELEKSI_PRODI_DITERIMA_TREE.forEach((raw) => {
+          if (raw.startsWith('-- ') && !raw.startsWith('--- ')) {
+            currentFac = raw.replace(/^--\s*/, '').trim();
+          } else if (raw.startsWith('--- ')) {
+            const prodiName = raw.replace(/^---\s*/, '').trim();
+            if (
+              normalizeProdiKey(prodiName) === normalizeProdiKey(selectedProdi) ||
+              normalizeProdiKey(currentFac) === normalizeProdiKey(selectedProdi)
+            ) {
+              allowedProdiKeys.add(normalizeProdiKey(prodiName));
+            }
+          }
+        });
+      }
+
+      const statusFilter = filters.statusAlmamater || 'Diterima';
+      const ukuranFilter =
+        filters.ukuranJasAlmamater && !filters.ukuranJasAlmamater.startsWith('--')
+          ? filters.ukuranJasAlmamater
+          : '';
+
+      const hashCode = (str = '') => {
+        let h = 0;
+        for (let i = 0; i < str.length; i += 1) {
+          h = (h * 31 + str.charCodeAt(i)) >>> 0;
+        }
+        return h;
+      };
+
+      const matched = [];
+      for (let i = 0; i < NORMALIZED_PENDAFTAR.length; i += 1) {
+        const item = NORMALIZED_PENDAFTAR[i];
+        if (
+          filters.periode &&
+          !filters.periode.startsWith('--') &&
+          item.periode !== filters.periode
+        ) {
+          continue;
+        }
+        if (
+          filters.jalur &&
+          !filters.jalur.startsWith('--') &&
+          item.jalur.toLowerCase() !== filters.jalur.toLowerCase()
+        ) {
+          continue;
+        }
+        if (
+          filters.gelombang &&
+          !filters.gelombang.startsWith('--') &&
+          item.gelombang !== filters.gelombang
+        ) {
+          continue;
+        }
+        if (
+          filters.sistemKuliah &&
+          !filters.sistemKuliah.startsWith('--') &&
+          item.sistemKuliah.toLowerCase() !== filters.sistemKuliah.toLowerCase()
+        ) {
+          continue;
+        }
+
+        const st = item.statuses || [];
+        const hasNim = st.includes('Sudah Memiliki NIM') || (item.nim && item.nim !== '-');
+        const isDu = hasNim || st.includes('Sudah Daftar Ulang');
+        const isDiterima = isDu || st.includes('Lulus');
+        if (!isDiterima) continue;
+        if (statusFilter === 'Diterima & Sudah Daftar Ulang' && !isDu) continue;
+        if (statusFilter === 'Diterima & Belum Daftar Ulang' && isDu) continue;
+
+        const prodiRaw =
+          item.prodiDiterima && item.prodiDiterima !== '-' ? item.prodiDiterima : item.prodi1 || '';
+        if (hasProdiFilter && !allowedProdiKeys.has(normalizeProdiKey(prodiRaw))) {
+          continue;
+        }
+
+        const h = hashCode(`${item.id || ''}-${item.kode || ''}`);
+        const ukuranJas = ['S', 'M', 'L', 'XL'][h % 4];
+        if (ukuranFilter && ukuranJas !== ukuranFilter) continue;
+
+        const prodiClean = stripJenjangProdi(prodiRaw);
+        const nimVal = hasNim
+          ? item.nim && item.nim !== '-'
+            ? item.nim
+            : `26110${String(4050001 + (h % 99999)).slice(0, 7)}`
+          : '';
+
+        matched.push({
+          id: item.id,
+          kode: item.kode,
+          nama: (item.nama || '').toUpperCase(),
+          prodiDiterimaDisplay: prodiClean,
+          nimDisplay: nimVal,
+          ukuranJas,
+        });
+      }
+
+      return matched
+        .sort(
+          (a, b) =>
+            a.prodiDiterimaDisplay.localeCompare(b.prodiDiterimaDisplay) ||
+            a.kode.localeCompare(b.kode)
+        )
+        .slice(0, 150);
     },
   },
   'rekapitulasi/rekap-kuesioner': {
     groupKey: 'rekapitulasi',
     groupLabel: 'Rekapitulasi',
-    title: 'Rekapitulasi Kuesioner Pendaftar',
-    breadcrumbLabel: 'Rekap Kuesioner',
-    siakadPath: 'repp_rekapkuesioner',
-    repPath: 'rep_rekapkuesioner',
-    fields: ['periode', 'gelombang', 'jalur'],
-    columns: [
-      { key: 'kode', label: 'Kode', align: 'center' },
-      { key: 'pertanyaan', label: 'Pertanyaan Kuesioner' },
-      { key: 'jenis', label: 'Jenis', align: 'center' },
-      { key: 'jumlahJawaban', label: 'Opsi Jawaban', align: 'center' },
-      { key: 'responden', label: 'Total Responden', align: 'center' },
+    title: 'Laporan Kuesioner Pendaftar',
+    reportTitle: 'Laporan Daftar Kuesioner Pendaftar',
+    breadcrumbLabel: 'Laporan Daftar Kuesioner Pendaftar',
+    siakadPath: 'repp_kuisionerpendaftar',
+    repPath: 'rep_kuisionerpendaftar',
+    viewMode: 'kuesioner_pendaftar',
+    defaultPeriode: '2027 Genap',
+    fields: [
+      'periode',
+      'jalur',
+      'gelombang',
+      'sistemKuliah',
+      'pendaftarAutocompleteClean',
     ],
-    buildRows: () =>
-      getKuesionerList().map((q, idx) => ({
-        kode: q.kode,
-        pertanyaan: q.nama,
-        jenis: q.jenis,
-        jumlahJawaban: Array.isArray(q.jawaban) ? q.jawaban.length : 0,
-        responden: 145 - idx * 4,
-      })),
+    getMetaGrid: (filters) => ({
+      left: [
+        {
+          label: 'Periode Pendaftaran',
+          value:
+            !filters.periode || filters.periode.startsWith('--')
+              ? 'Semua Periode'
+              : filters.periode,
+        },
+        {
+          label: 'Sistem Kuliah',
+          value:
+            !filters.sistemKuliah || filters.sistemKuliah.startsWith('--')
+              ? 'Semua Sistem Kuliah'
+              : filters.sistemKuliah,
+        },
+      ],
+      right: [
+        {
+          label: 'Jalur Pendaftaran',
+          value:
+            !filters.jalur || filters.jalur.startsWith('--') ? 'Semua Jalur' : filters.jalur,
+        },
+        {
+          label: 'Gelombang',
+          value:
+            !filters.gelombang || filters.gelombang.startsWith('--')
+              ? 'Semua Gelombang'
+              : filters.gelombang,
+        },
+      ],
+    }),
+    columns: [
+      { key: 'kode', label: 'Kode Pendaftar', align: 'center' },
+      { key: 'nama', label: 'Nama Pendaftar' },
+      { key: 'periode', label: 'Periode', align: 'center' },
+      { key: 'jalur', label: 'Jalur' },
+    ],
+    buildRows: (filters) => {
+      if (filters.pendaftarId) {
+        return NORMALIZED_PENDAFTAR.filter((item) => item.id === filters.pendaftarId);
+      }
+      const q = (filters.pendaftar || '').trim().toLowerCase();
+      if (q) {
+        return NORMALIZED_PENDAFTAR.filter(
+          (item) =>
+            `${item.kode} - ${item.nama}`.toLowerCase() === q ||
+            item.kode.toLowerCase().includes(q) ||
+            item.nama.toLowerCase().includes(q)
+        ).slice(0, 20);
+      }
+      return applyCommonFilters(NORMALIZED_PENDAFTAR, {
+        ...filters,
+        prodi: '-- Pilih Unit / Program Studi --',
+      }).slice(0, 25);
+    },
   },
   'rekapitulasi/rekap-rekomendasi': {
     groupKey: 'rekapitulasi',

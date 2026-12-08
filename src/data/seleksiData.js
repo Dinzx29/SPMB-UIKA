@@ -367,6 +367,192 @@ const buildDefaultKelengkapanBerkas = (kode, nama) => {
   ];
 };
 
+const stripProdiPrefix = (name = '') =>
+  String(name)
+    .replace(/^(D\d|S1|S2|S3|Prof)\s*[-–]?\s+/i, '')
+    .trim();
+
+const PENGALAMAN_KERJA_POOL = [
+  'Helper - PT Mutiara Global Industri (2026 - sekarang)',
+  'Staff Administrasi - PT Bogor Sejahtera Mandiri (2024 - sekarang)',
+  'Teknisi Produksi - PT Karya Nusantara Teknik (2023 - sekarang)',
+  'Operator QC - PT Indofood Sukses Makmur (2024 - sekarang)',
+  'Staff Operasional - CV Bina Utama Bogor (2025 - sekarang)',
+];
+
+const SERTIFIKAT_POOL = [
+  'Ijazah - Dinas pendidikan',
+  'Sertifikat Kompetensi Keahlian - BNSP',
+  'Sertifikat Pelatihan Kerja - Balai Latihan Kerja Bogor',
+  'Sertifikat Penghargaan Profesi - Dinas Pendidikan',
+];
+
+const buildRplKelengkapanBerkas = (kode, nama = 'PENDAFTAR') => {
+  const upperNama = String(nama || 'PENDAFTAR').toUpperCase();
+  return [
+    {
+      id: `${kode}-rpl-1`,
+      jenisSyarat: 'Administrasi',
+      syarat: 'Ijazah atau Fotocopy Ijazah yang telah dilegalisir',
+      fileName: `${kode} - IJAZAH.jpg`,
+      keterangan: '',
+      status: 'Diproses',
+    },
+    {
+      id: `${kode}-rpl-2`,
+      jenisSyarat: 'Administrasi',
+      syarat: 'Kartu Keluarga',
+      fileName: `${kode} - KK.jpg`,
+      keterangan: '',
+      status: 'Diproses',
+    },
+    {
+      id: `${kode}-rpl-3`,
+      jenisSyarat: 'Administrasi',
+      syarat: 'KTP',
+      fileName: `${kode} - KTP.jpg`,
+      keterangan: '',
+      status: 'Diproses',
+    },
+    {
+      id: `${kode}-rpl-4`,
+      jenisSyarat: 'Administrasi',
+      syarat: 'Pasfoto Formal Warna Terbaru (Tidak Selfie)',
+      fileName: `${kode} - FOTO.jpg`,
+      keterangan: '',
+      status: 'Diproses',
+    },
+    {
+      id: `${kode}-rpl-5`,
+      jenisSyarat: 'Administrasi',
+      syarat: 'Pengalaman Kerja',
+      subOptions: ['CV', 'Surat Keterangan Kerja', 'SK Pengangkatan'],
+      selectedSubOption: 'CV',
+      fileName: `CV ${upperNama}.pdf`,
+      keterangan: '',
+      status: 'Diproses',
+    },
+    {
+      id: `${kode}-rpl-6`,
+      jenisSyarat: 'Administrasi',
+      syarat: 'Portopolio RPL',
+      fileName: `IMG-20251104-WA0003.jpg`,
+      keterangan: '',
+      status: 'Diproses',
+    },
+  ];
+};
+
+const buildKelengkapanExtraSections = (kode, nama, pendidikanAsal, idx, isRplOrPasca) => {
+  const upperNama = String(nama || 'PENDAFTAR').toUpperCase();
+  const pengalamanTitle = PENGALAMAN_KERJA_POOL[idx % PENGALAMAN_KERJA_POOL.length];
+  const sertifikatTitle = SERTIFIKAT_POOL[idx % SERTIFIKAT_POOL.length];
+
+  if (isRplOrPasca) {
+    return [
+      {
+        key: 'pendidikan',
+        sectionTitle: 'Pendidikan',
+        cardHeader: pendidikanAsal,
+        rows: [
+          {
+            id: `${kode}-extra-pend-1`,
+            syarat: 'Portopolio RPL',
+            wajib: true,
+            subtitle: 'Portopolio RPL',
+            fileName: 'IMG-20251104-WA0003.jpg',
+            keterangan: '',
+            status: 'Diproses',
+          },
+        ],
+      },
+      {
+        key: 'pengalaman',
+        sectionTitle: 'Pengalaman Kerja',
+        cardHeader: pengalamanTitle,
+        rows: [
+          {
+            id: `${kode}-extra-kerja-1`,
+            syarat: 'Pengalaman Kerja',
+            wajib: true,
+            subtitle: 'CV',
+            fileName: `CV ${upperNama}.pdf`,
+            keterangan: '',
+            status: 'Diproses',
+          },
+        ],
+      },
+      {
+        key: 'sertifikat',
+        sectionTitle: 'Sertifikat',
+        cardHeader: sertifikatTitle,
+        rows: [
+          {
+            id: `${kode}-extra-sert-1`,
+            syarat: 'Sertifikat pendukung',
+            wajib: true,
+            subtitle: 'Sertifikat pendukung',
+            fileName: `${kode} - SERTIFIKAT.pdf`,
+            keterangan: '',
+            status: 'Diproses',
+          },
+        ],
+      },
+    ];
+  }
+
+  return [
+    {
+      key: 'pendidikan',
+      sectionTitle: 'Pendidikan',
+      cardHeader: pendidikanAsal,
+      rows: [
+        {
+          id: `${kode}-extra-pend-1`,
+          syarat: 'Ijazah / Surat Keterangan Lulus',
+          wajib: true,
+          subtitle: 'Ijazah / SKL',
+          fileName: `${kode} - IJAZAH.jpg`,
+          keterangan: '',
+          status: 'Diproses',
+        },
+      ],
+    },
+    {
+      key: 'pengalaman',
+      sectionTitle: 'Pengalaman Kerja',
+      cardHeader: pengalamanTitle,
+      rows: [
+        {
+          id: `${kode}-extra-kerja-1`,
+          syarat: 'Pengalaman Kerja',
+          wajib: true,
+          subtitle: 'CV',
+          fileName: `CV ${upperNama}.pdf`,
+          keterangan: '',
+          status: 'Diproses',
+        },
+      ],
+    },
+    {
+      key: 'sertifikat',
+      sectionTitle: 'Sertifikat',
+      cardHeader: sertifikatTitle,
+      rows: [
+        {
+          id: `${kode}-extra-sert-1`,
+          syarat: 'Sertifikat pendukung',
+          wajib: true,
+          subtitle: 'Sertifikat pendukung',
+          fileName: `${kode} - SERTIFIKAT.pdf`,
+          keterangan: '',
+          status: 'Diproses',
+        },
+      ],
+    },
+  ];
+};
+
 export const buildKelengkapanSyaratPendaftarList = () =>
   basePendaftarList.map((p, idx) => {
     const [periode = '2026 Genap', gelombang = 'Gelombang 1'] = (p.jalur || '').split(' - ');
@@ -376,9 +562,15 @@ export const buildKelengkapanSyaratPendaftarList = () =>
     const statuses = p.filterStatuses || [];
     const isMahasiswa = statuses.includes('Sudah Memiliki NIM');
     const isLulus = statuses.includes('Lulus') || isMahasiswa;
-    const prodiList = Array.isArray(p.prodi) && p.prodi.length > 0 ? p.prodi : [];
+    const prodiList = (Array.isArray(p.prodi) && p.prodi.length > 0 ? p.prodi : []).map(
+      stripProdiPrefix
+    );
     const prodiDiterima = isLulus ? prodiList[0] || '' : '';
     const kode = p.kode || `262110${String(idx + 1).padStart(4, '0')}`;
+    const isRplOrPasca =
+      jalur.toUpperCase().includes('RPL') ||
+      jalur.toUpperCase().includes('PASCASARJANA');
+    const pendidikanAsal = PENDIDIKAN_ASAL_LIST[idx % PENDIDIKAN_ASAL_LIST.length];
 
     return {
       id: p.id,
@@ -390,8 +582,11 @@ export const buildKelengkapanSyaratPendaftarList = () =>
       informasi: `${periode} - ${jalur} - ${gelombang} - ${sistemKuliah}`,
       prodiPilihan: prodiList,
       isMahasiswa,
-      pendidikanAsal: PENDIDIKAN_ASAL_LIST[idx % PENDIDIKAN_ASAL_LIST.length],
-      berkasList: buildDefaultKelengkapanBerkas(kode, p.nama),
+      pendidikanAsal,
+      berkasList: isRplOrPasca
+        ? buildRplKelengkapanBerkas(kode, p.nama)
+        : buildDefaultKelengkapanBerkas(kode, p.nama),
+      extraSections: buildKelengkapanExtraSections(kode, p.nama, pendidikanAsal, idx, isRplOrPasca),
     };
   });
 
