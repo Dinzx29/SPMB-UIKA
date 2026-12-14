@@ -1,0 +1,156 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap");
+@import "tailwindcss";
+/* Mematikan ikon mata bawaan browser di input password */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear,
+input::-webkit-credentials-auto-fill-button,
+input::-webkit-textfield-decoration-container,
+input[type="password"]::-webkit-caps-lock-indicator {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  background-color: #f8fafc;
+}
+
+/* Sembunyikan scrollbar menu navbar tapi tetap bisa digeser */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Scrollbar Halus & Rapi untuk List Tabel */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #f8fafc;
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+
+/* Animasi Standar Modal (Cepat & Responsif 150ms Buka / 120ms Tutup) */
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes modalPopOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+
+.modal-backdrop-enter {
+  animation: modalFadeIn 0.15s ease-out forwards;
+}
+
+.modal-backdrop-exit {
+  animation: modalFadeOut 0.12s ease-in forwards;
+}
+
+.modal-content-enter {
+  animation: modalPopIn 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.modal-content-exit {
+  animation: modalPopOut 0.12s ease-in forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Standar Tampilan Tabel SIAKAD: Header Biru Tua Garis Putih & Grid Body Abu Halus */
+@layer base {
+  table:has(> thead > tr.bg-\[\#004b87\]) {
+    border-collapse: collapse;
+  }
+
+  table:has(> thead > tr.bg-\[\#004b87\]) > thead > tr > th {
+    border-color: #ffffff;
+  }
+
+  table:has(> thead > tr.bg-\[\#004b87\]) > thead > tr > th + th {
+    border-left: 1px solid #ffffff;
+  }
+
+  table:has(> thead > tr.bg-\[\#004b87\]) > thead > tr + tr > th {
+    border-top: 1px solid #ffffff;
+  }
+
+  table:has(> thead > tr.bg-\[\#004b87\]) > tbody > tr > td {
+    border: 1px solid #e5e7eb;
+  }
+}
+
+@theme {
+  /* Warna utama portal */
+  --color-coklat-900: #402c07;
+  --color-coklat-800: #4c2e0c;
+  --color-coklat-700: #5c3a0f;
+  --color-coklat-100: #f5f0e8;
+  --color-coklat-50:  #faf7f2;
+  --color-brand: #5C3A12;
+  --color-brand-dark: #3B2409;
+  --color-brand-light: #F5EFE8;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+
+  /* Warna sorotan dari pengaturan admin */
+  --color-highlight: #402c07;
+}
+
+@layer base {
+  body {
+    @apply font-sans bg-coklat-50 text-gray-800 antialiased;
+    margin: 0;
+  }
+}
+
